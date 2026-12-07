@@ -10,7 +10,7 @@ import { FaApple, FaGooglePlay, FaMobileAlt } from 'react-icons/fa'
 //   https://apps.apple.com/app/idXXXXXXXXXX
 //   https://play.google.com/store/apps/details?id=com.yourcompany.app
 const APP_STORE_URL = '#'
-const PLAY_STORE_URL = '#'
+const PLAY_STORE_URL =  "https://play.google.com/store/apps/details?id=com.markazedurood.app"
 
 export default function DownloadAppSection() {
   return (
@@ -51,7 +51,7 @@ export default function DownloadAppSection() {
 
           {/* Google Play badge */}
           <a
-            href={PLAY_STORE_URLhttps://play.google.com/store/apps/details?id=com.markazedurood.app}
+            href={PLAY_STORE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="group flex items-center gap-3 bg-black hover:bg-gray-900 border border-white/15 hover:border-gold-500/40 rounded-xl px-5 py-3 transition-all"
