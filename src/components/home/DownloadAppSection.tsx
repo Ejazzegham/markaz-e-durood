@@ -51,7 +51,7 @@ export default function DownloadAppSection() {
 
           {/* Google Play badge */}
           <a
-            href={PLAY_STORE_URL}
+            href={PLAY_STORE_URLhttps://play.google.com/store/apps/details?id=com.markazedurood.app}
             target="_blank"
             rel="noopener noreferrer"
             className="group flex items-center gap-3 bg-black hover:bg-gray-900 border border-white/15 hover:border-gold-500/40 rounded-xl px-5 py-3 transition-all"
