@@ -227,13 +227,20 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* Live Durood Counter — same colourful counter as the app */}
-            <div className="mt-8 flex justify-center">
-              <div className="w-full max-w-md">
-                <LiveDuroodCounter total={liveDuroodCount} justAdded={justAdded} tickKey={tickKey} />
-              </div>
-            </div>
           </div>
+        </div>
+      </section>
+
+      {/* ============================================
+          LIVE DUROOD COUNTER — full-width band right below the hero.
+          Desktop: all four blocks in one wide row. Mobile: stacked in two rows.
+          ============================================ */}
+      <section
+        className="relative w-full border-y border-gold-500/20 px-3 sm:px-6 py-6 sm:py-8"
+        style={{ background: 'linear-gradient(to bottom, #090d12, #071018)' }}
+      >
+        <div className="max-w-7xl mx-auto">
+          <LiveDuroodCounter wide total={liveDuroodCount} justAdded={justAdded} tickKey={tickKey} />
         </div>
       </section>
 

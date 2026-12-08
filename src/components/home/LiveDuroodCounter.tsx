@@ -27,16 +27,16 @@ function compactTotal(n: number) {
   return n.toLocaleString('en-IN')
 }
 
-function RollDigit({ ch, color, animate }: { ch: string; color: string; animate: boolean }) {
+function RollDigit({ ch, color, animate, wide }: { ch: string; color: string; animate: boolean; wide?: boolean }) {
   return (
     <div
-      className="relative w-[22px] h-[34px] sm:w-8 sm:h-12 overflow-hidden flex items-center justify-center border"
+      className={`relative w-[22px] h-[34px] sm:w-8 sm:h-12 ${wide ? 'lg:w-11 lg:h-16' : ''} overflow-hidden flex items-center justify-center border`}
       style={{ backgroundColor: `${color}26`, borderColor: `${color}88` }}
     >
       {/* key={ch}: a new digit remounts the span, which replays the roll-in */}
       <span
         key={ch}
-        className="font-extrabold tabular-nums text-xl sm:text-3xl leading-none"
+        className={`font-extrabold tabular-nums text-xl sm:text-3xl ${wide ? 'lg:text-4xl' : ''} leading-none`}
         style={{ color, animation: animate ? 'ldc-roll 420ms cubic-bezier(.22,1,.36,1)' : undefined }}
       >
         {ch}
@@ -46,7 +46,7 @@ function RollDigit({ ch, color, animate }: { ch: string; color: string; animate:
 }
 
 function UnitBlock({
-  digits, label, color, animate, comma, dim, grow,
+  digits, label, color, animate, comma, dim, grow, wide,
 }: {
   digits: string
   label: string
@@ -55,6 +55,7 @@ function UnitBlock({
   comma?: boolean
   dim?: boolean
   grow?: number
+  wide?: boolean
 }) {
   return (
     <div
@@ -70,11 +71,11 @@ function UnitBlock({
         {digits.split('').map((ch, i) => (
           <span key={i} className="contents">
             {comma && i === 2 && <span className="text-white/60 text-lg font-extrabold -mx-px">,</span>}
-            <RollDigit ch={ch} color={color} animate={animate} />
+            <RollDigit ch={ch} color={color} animate={animate} wide={wide} />
           </span>
         ))}
       </div>
-      <span className="mt-2 text-white/70 text-[10px] sm:text-xs tracking-[0.12em]">{label}</span>
+      <span className={`mt-2 text-white/70 text-[10px] sm:text-xs ${wide ? 'lg:text-sm' : ''} tracking-[0.12em]`}>{label}</span>
     </div>
   )
 }
@@ -83,10 +84,13 @@ export default function LiveDuroodCounter({
   total,
   justAdded,
   tickKey,
+  wide = false,
 }: {
   total: number | null
   justAdded: number
   tickKey: number
+  /** Full-width layout: all four blocks in one row from tablet size up */
+  wide?: boolean
 }) {
   const [shown, setShown] = useState(0)
   const [intro, setIntro] = useState(true)
@@ -151,7 +155,7 @@ export default function LiveDuroodCounter({
           </span>
           <span className="text-[#ff8a8a] text-[10px] font-extrabold tracking-[0.1em]">LIVE</span>
         </span>
-        <span className="flex-1 min-w-0 truncate text-white/70 text-[10px] sm:text-[11px] uppercase tracking-wider">
+        <span className={`flex-1 min-w-0 truncate text-white/70 text-[10px] sm:text-[11px] ${wide ? 'md:text-sm' : ''} uppercase tracking-wider`}>
           Durood Shareef sent worldwide
         </span>
         {justAdded > 0 && (
@@ -166,15 +170,17 @@ export default function LiveDuroodCounter({
         <p className="text-white text-2xl font-extrabold mt-3">—</p>
       ) : (
         <>
-          <div className="flex gap-1.5 mt-3">
-            <UnitBlock digits={p.arab} label="ARAB" color={BLOCK_COLORS.arab} animate={animate} dim={p.arab === '0'} />
-            <UnitBlock digits={p.crore} label="CRORE" color={BLOCK_COLORS.crore} animate={animate} />
-            <UnitBlock digits={p.lakh} label="LAKH" color={BLOCK_COLORS.lakh} animate={animate} />
+          <div className={wide ? 'flex flex-col gap-2 mt-3 md:flex-row md:gap-1.5' : ''}>
+            <div className={`flex gap-1.5 ${wide ? 'md:flex-[3]' : 'mt-3'}`}>
+              <UnitBlock digits={p.arab} label="ARAB" color={BLOCK_COLORS.arab} animate={animate} dim={p.arab === '0'} wide={wide} />
+              <UnitBlock digits={p.crore} label="CRORE" color={BLOCK_COLORS.crore} animate={animate} wide={wide} />
+              <UnitBlock digits={p.lakh} label="LAKH" color={BLOCK_COLORS.lakh} animate={animate} wide={wide} />
+            </div>
+            <div className={`flex gap-1.5 ${wide ? 'md:flex-[2]' : 'mt-2'}`}>
+              <UnitBlock digits={p.rest} label="THOUSANDS" color={BLOCK_COLORS.rest} animate={animate} comma wide={wide} />
+            </div>
           </div>
-          <div className="flex gap-1.5 mt-2">
-            <UnitBlock digits={p.rest} label="THOUSANDS" color={BLOCK_COLORS.rest} animate={animate} comma />
-          </div>
-          <div className="flex justify-between mt-3 text-xs">
+          <div className={`flex justify-between mt-3 text-xs ${wide ? 'md:text-sm' : ''}`}>
             <span className="text-white/70">Total</span>
             <span className="text-white font-extrabold tabular-nums">{compactTotal(shown)}</span>
           </div>
