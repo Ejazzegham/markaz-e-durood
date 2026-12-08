@@ -1,6 +1,7 @@
 'use client'
 
 import TopSendersLeaderboard from '@/components/home/TopSendersLeaderboard'
+import LiveDuroodCounter from '@/components/home/LiveDuroodCounter'
 import DownloadAppSection from '@/components/home/DownloadAppSection'
 import MissionSection from '@/components/home/MissionSection'
 import FacebookSection from '@/components/home/FacebookSection'
@@ -92,7 +93,7 @@ function AnimatedStat({
 
 export default function Home() {
   // Live Durood Counter State — real total, polled periodically
-  const [liveDuroodCount, setLiveDuroodCount] = useState(0)
+  const [liveDuroodCount, setLiveDuroodCount] = useState<number | null>(null)
   const [justAdded, setJustAdded] = useState(0)
   const [tickKey, setTickKey] = useState(0)
 
@@ -104,7 +105,7 @@ export default function Home() {
           try { if (typeof data?.total === 'number') localStorage.setItem('markaz-durood-total', String(data.total)) } catch {}
           setLiveDuroodCount((prev) => {
             const next = typeof data?.total === 'number' ? data.total : prev
-            if (prev && next > prev) {
+            if (prev && next !== null && next > prev) {
               setJustAdded(next - prev)
               setTickKey((k) => k + 1)
             }
@@ -226,50 +227,11 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* Live Durood Counter */}
+            {/* Live Durood Counter — same colourful counter as the app */}
             <div className="mt-8 flex justify-center">
-              <Link
-                href="/durood-count"
-                className="group relative w-full max-w-md"
-                aria-label="View live Durood count"
-              >
-                <div className="relative overflow-hidden rounded-2xl border border-gold-500/25 bg-gradient-to-b from-white/[0.06] to-black/30 backdrop-blur-xl px-6 sm:px-8 py-5 transition-all duration-300 hover:border-gold-500/50 hover:from-white/[0.09] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]">
-                  {/* Thin top accent line — replaces the old blurred glow */}
-                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-400/70 to-transparent"></div>
-
-                  <div className="flex items-center justify-between gap-4 sm:gap-6">
-                    {/* Live badge */}
-                    <div className="flex flex-col items-center gap-1.5 shrink-0">
-                      <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-60"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-                      </span>
-                      <span className="text-red-400/90 text-[9px] font-bold tracking-[0.15em] uppercase">Live</span>
-                    </div>
-
-                    <div className="w-px h-9 bg-white/10 shrink-0"></div>
-
-                    {/* Count */}
-                    <div className="text-left flex-1 min-w-0">
-                      <p className="text-gray-400 text-[10px] sm:text-[11px] uppercase tracking-wider mb-1">
-                        Durood Shareef Sent Worldwide
-                      </p>
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-gold-400 text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight">
-                          {liveDuroodCount.toLocaleString('en-US')}
-                        </span>
-                        {justAdded > 0 && (
-                          <span key={tickKey} className="text-green-400 text-xs font-semibold animate-fadeIn">
-                            +{justAdded}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <FaArrowRight className="text-gold-500/40 group-hover:text-gold-500 group-hover:translate-x-1 transition-all duration-300 text-sm shrink-0" />
-                  </div>
-                </div>
-              </Link>
+              <div className="w-full max-w-md">
+                <LiveDuroodCounter total={liveDuroodCount} justAdded={justAdded} tickKey={tickKey} />
+              </div>
             </div>
           </div>
         </div>

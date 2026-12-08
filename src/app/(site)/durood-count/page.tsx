@@ -1,13 +1,10 @@
 'use client'
 
-import { useState, useEffect, type ReactNode } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import {
   ResponsiveContainer,
   AreaChart,
   Area,
-  BarChart,
-  Bar,
-  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -17,7 +14,6 @@ import {
   FaHeart,
   FaMosque,
   FaChartLine,
-  FaStar,
   FaCrown,
   FaUserFriends,
   FaCalendarDay,
@@ -26,32 +22,27 @@ import {
   FaPaperPlane,
   FaSpinner,
   FaClock,
-  FaListUl,
-  FaQuran,
-  FaBookOpen,
-  FaTint,
-  FaMoon,
-  FaGem,
-  FaEllipsisH
+  FaPlus,
+  FaRedo,
+  FaCalendarCheck
 } from 'react-icons/fa'
 import { DUROOD_CATEGORIES, DUROOD_CATEGORY_OTHER } from '@/constants/duroodCategories'
-import PremiumSelect from '@/components/ui/PremiumSelect'
 
-const CATEGORY_COLORS = ['#D4AF37', '#8BC34A', '#4FD1C5', '#F6C453']
+// Same palette the mobile app uses — colours are handed out by rank, so the
+// biggest category is gold, the next blue, then green, and so on.
+const CAT_COLORS = ['#f5b942', '#38bdf8', '#4ade80', '#f472b6', '#a78bfa', '#fb923c', '#2dd4bf', '#f87171', '#facc15', '#60a5fa']
 
-// Icon shown on each category card — keyed by the exact category name so it
-// lines up with DUROOD_CATEGORIES (and with whatever the stats API sends
-// back in categoryBreakdown).
-const CATEGORY_ICONS: Record<string, ReactNode> = {
-  'Surah Yaseen': <FaBookOpen />,
-  'Surah Rehman': <FaTint />,
-  'Surah Mulk': <FaCrown />,
-  'Surah Muzammil': <FaMoon />,
-  'Complete Quran': <FaQuran />,
-  'Durood e Taj': <FaGem />,
-  'Durood': <FaHeart />,
-  [DUROOD_CATEGORY_OTHER]: <FaEllipsisH />,
-}
+// Colours of the stat cards and the "Durood sent" bars — same as the app.
+const STAT_COLORS = { total: '#f5b942', today: '#4ade80', week: '#38bdf8', month: '#a78bfa', year: '#fb923c' }
+const RAINBOW = ['#f5b942', '#fb923c', '#f472b6', '#a78bfa', '#38bdf8', '#2dd4bf', '#4ade80']
+
+// A traditional tasbeeh loop is 33 beads: the ring lights up fully every 33
+// counts, then starts again, like sliding a strand of prayer beads.
+const BEAD_COUNT = 33
+const RING_SIZE = 260
+const BEAD_ORBIT_RADIUS = RING_SIZE / 2 - 30
+const MAX_DUROOD = 10000000 // 1 crore per send — keep in sync with /api/durood/submit
+const QUICK_COUNTS = [1, 10, 33, 100, 1000]
 
 function ChartTooltip({ active, payload, label }: any) {
   if (!active || !payload || !payload.length) return null
@@ -68,10 +59,14 @@ function ChartTooltip({ active, payload, label }: any) {
 function formatNumber(n: number) {
   return new Intl.NumberFormat('en-US').format(n || 0)
 }
+// Indian digit grouping (4,82,300) — used in the category list, as in the app.
+function formatIN(n: number) {
+  return new Intl.NumberFormat('en-IN').format(n || 0)
+}
 
 function timeAgo(dateStr: string) {
   const seconds = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000)
-  if (seconds < 60) return 'just now'
+  if (seconds < 120) return 'just now'
   const minutes = Math.floor(seconds / 60)
   if (minutes < 60) return `${minutes}m ago`
   const hours = Math.floor(minutes / 60)
@@ -79,14 +74,29 @@ function timeAgo(dateStr: string) {
   return `${Math.floor(hours / 24)}d ago`
 }
 
+interface CatTotal {
+  type: string
+  total: number
+}
+interface RecentItem {
+  name: string
+  count: number
+  type: string
+  createdAt: string
+  city?: string
+  country?: string
+}
+
 interface Stats {
   total: number
   today: number
   week: number
   month: number
+  year: number
   totalSubmissions: number
   dailyTrend: { date: string; count: number }[]
   categoryBreakdown: { category: string; count: number }[]
+  categories?: { type: string; total: number; submissions: number; custom: boolean }[]
   recentActivity: { name: string; count: number; type: string; createdAt: string }[]
   leaderboard: {
     weekly: { name: string; count: number }[]
@@ -97,17 +107,24 @@ interface Stats {
 
 export default function DuroodCount() {
   const [stats, setStats] = useState<Stats | null>(null)
+  const [cats, setCats] = useState<CatTotal[]>([])
+  const [recent, setRecent] = useState<RecentItem[]>([])
   const [loading, setLoading] = useState(true)
 
-  // Submission widget state
+  // Counter state
   const [name, setName] = useState('')
-  const [count, setCount] = useState(33)
-  const [category, setCategory] = useState<string>(DUROOD_CATEGORIES[6]) // "Durood" default
+  const [category, setCategory] = useState<string>('Durood')
   const [otherCategory, setOtherCategory] = useState('')
   const [anonymous, setAnonymous] = useState(false)
+  const [localCount, setLocalCount] = useState(0)
+  const [pulse, setPulse] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitMessage, setSubmitMessage] = useState('')
   const [submitError, setSubmitError] = useState('')
+
+  // Categories / recent filter
+  const [sel, setSel] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState(false)
 
   const loadStats = () => {
     fetch('/api/durood/stats')
@@ -126,19 +143,85 @@ export default function DuroodCount() {
         } catch {}
       })
       .finally(() => setLoading(false))
+
+    // Every category (incl. custom "Other" names) and the latest senders.
+    fetch('/api/durood/categories')
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('categories unavailable'))))
+      .then((data) => {
+        const list: CatTotal[] = (data?.categories ?? []).map((c: any) => ({ type: String(c.type), total: Number(c.total) || 0 }))
+        if (list.length) setCats(list)
+      })
+      .catch(() => {})
+    fetch('/api/durood/recent')
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('recent unavailable'))))
+      .then((data) => {
+        if (Array.isArray(data?.recent)) setRecent(data.recent)
+      })
+      .catch(() => {})
   }
 
   useEffect(() => {
     loadStats()
-    const interval = setInterval(() => { if (!document.hidden) loadStats() }, 120000)
+    const interval = setInterval(() => { if (!document.hidden) loadStats() }, 60000)
     return () => clearInterval(interval)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  // ----- tasbeeh dial -----
+  const litBeads = localCount === 0 ? 0 : ((localCount - 1) % BEAD_COUNT) + 1
+  const lapsCompleted = Math.floor(localCount / BEAD_COUNT)
+  const lastTap = useRef(0)
+
+  const buzz = (ms: number | number[]) => {
+    try { if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(ms) } catch {}
+  }
+
+  const handleTapCount = () => {
+    if (localCount >= MAX_DUROOD) {
+      setSubmitError(`Maximum is ${formatNumber(MAX_DUROOD)} per send. Please send this count first.`)
+      return
+    }
+    const next = localCount + 1
+    if (next % BEAD_COUNT === 0) buzz([30, 40, 30])
+    else if (next % 11 === 0) buzz(18)
+    else buzz(8)
+    setPulse(true)
+    window.clearTimeout(lastTap.current)
+    lastTap.current = window.setTimeout(() => setPulse(false), 110)
+    setSubmitError('')
+    setLocalCount(next)
+  }
+
+  const handleReset = () => {
+    buzz(15)
+    setLocalCount(0)
+  }
+
+  const beads = useMemo(() => {
+    const list: { cx: number; cy: number; index: number }[] = []
+    for (let i = 0; i < BEAD_COUNT; i++) {
+      const angle = -Math.PI / 2 + i * ((2 * Math.PI) / BEAD_COUNT)
+      list.push({
+        cx: RING_SIZE / 2 + BEAD_ORBIT_RADIUS * Math.cos(angle),
+        cy: RING_SIZE / 2 + BEAD_ORBIT_RADIUS * Math.sin(angle),
+        index: i,
+      })
+    }
+    return list
+  }, [])
+
+  const handleSubmit = async () => {
     setSubmitError('')
     setSubmitMessage('')
 
+    if (localCount < 1) {
+      setSubmitError('Count at least once before submitting.')
+      return
+    }
+    if (localCount > MAX_DUROOD) {
+      setSubmitError(`Maximum is ${formatNumber(MAX_DUROOD)} per send.`)
+      return
+    }
     if (category === DUROOD_CATEGORY_OTHER && !otherCategory.trim()) {
       setSubmitError('Please tell us which Surah/Durood you recited.')
       return
@@ -152,45 +235,62 @@ export default function DuroodCount() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userName: anonymous ? undefined : name || undefined,
-          duroodCount: count,
+          duroodCount: localCount,
           duroodType,
           isAnonymous: anonymous,
         }),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setSubmitError(data.error || 'Could not submit. Please try again.')
+        setSubmitError(data?.error || 'Could not submit. Please try again.')
         return
       }
-      setSubmitMessage(`Jazak Allah Khair! ${count.toLocaleString()} added to the global count.`)
-      setCount(33)
-      setCategory(DUROOD_CATEGORIES[6])
+      buzz([30, 40, 30])
+      setSubmitMessage(`Jazak Allah Khair! ${formatNumber(localCount)} added to the global count.`)
+      setLocalCount(0)
       setOtherCategory('')
       loadStats()
       setTimeout(() => setSubmitMessage(''), 4000)
     } catch {
-      setSubmitError('Could not submit. Please try again.')
+      setSubmitError('Could not submit. Check your connection and try again.')
     } finally {
       setSubmitting(false)
     }
   }
 
-  const quickCounts = [1, 10, 33, 100, 1000]
+  // ----- categories: EVERY category is listed, built-in ones even at 0 -----
+  const source: CatTotal[] = useMemo(() => {
+    if (cats.length > 0) return cats
+    // Older/limited API: fall back to what the stats payload carries.
+    if (stats?.categories?.length) return stats.categories.map((c) => ({ type: c.type, total: c.total }))
+    return (stats?.categoryBreakdown ?? []).map((c) => ({ type: c.category, total: c.count }))
+  }, [cats, stats])
 
-  // Build the fixed set of category cards (Complete Quran, every Surah, the
-  // Durood variants, and an aggregated "Other" bucket) from the live
-  // categoryBreakdown — so a card always exists for each option in the
-  // submission dropdown, even before anyone has submitted under it (shows 0).
-  const categoryBreakdown = stats?.categoryBreakdown ?? []
-  const categoryCountMap = new Map(categoryBreakdown.map((c) => [c.category, c.count]))
-  const knownCategorySet = new Set<string>(DUROOD_CATEGORIES)
-  const otherCategoryTotal = categoryBreakdown
-    .filter((c) => !knownCategorySet.has(c.category))
-    .reduce((sum, c) => sum + c.count, 0)
-  const categoryCards = [
-    ...DUROOD_CATEGORIES.map((cat) => ({ name: cat, count: categoryCountMap.get(cat) || 0 })),
-    { name: DUROOD_CATEGORY_OTHER, count: otherCategoryTotal },
-  ]
+  const sortedCats = useMemo(() => {
+    const m = new Map<string, number>()
+    DUROOD_CATEGORIES.forEach((c) => m.set(c, 0))
+    source.forEach((c) => m.set(c.type, (m.get(c.type) ?? 0) + c.total))
+    const rank = (t: string) => ((DUROOD_CATEGORIES as readonly string[]).includes(t) ? (DUROOD_CATEGORIES as readonly string[]).indexOf(t) : 999)
+    return Array.from(m.entries())
+      .map(([type, total]) => ({ type, total }))
+      .sort((a, b) => b.total - a.total || rank(a.type) - rank(b.type) || a.type.localeCompare(b.type))
+  }, [source])
+
+  const colorOf = (t: string) => {
+    const i = sortedCats.findIndex((c) => c.type === t)
+    return CAT_COLORS[(i < 0 ? 0 : i) % CAT_COLORS.length]
+  }
+  const isCustom = (t: string) => !(DUROOD_CATEGORIES as readonly string[]).includes(t) && t !== 'General'
+
+  const grand = sortedCats.reduce((a, c) => a + c.total, 0) || 1
+  const maxCat = sortedCats[0]?.total || 1
+  const shownCats = expanded ? sortedCats : sortedCats.slice(0, 6)
+
+  const recentList: RecentItem[] = recent.length ? recent : (stats?.recentActivity ?? [])
+  const filteredRecent = recentList.filter((r) => sel === null || r.type === sel)
+  const visibleRecent = filteredRecent.slice(0, 8)
+
+  const catChips = [...DUROOD_CATEGORIES, DUROOD_CATEGORY_OTHER]
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-950 via-green-900 to-green-950 py-16 px-4">
@@ -213,105 +313,198 @@ export default function DuroodCount() {
         </div>
 
         {/* ============================================
-            SUBMISSION WIDGET
+            COUNTER — tasbeeh dial (tap to count), then send
             ============================================ */}
-        <div className="bg-green-850/80 border border-gold-500/20 rounded-2xl p-6 mb-10">
-          <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
+        <div className="bg-green-850/80 border border-gold-500/20 rounded-2xl p-6 sm:p-8 mb-10">
+          <h2 className="text-white font-semibold mb-6 flex items-center gap-2">
             <FaHeart className="text-gold-500" /> Send Your Durood Count
           </h2>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid sm:grid-cols-2 gap-4">
+
+          <div className="grid lg:grid-cols-2 gap-10 items-center">
+            {/* ---- dial + count button ---- */}
+            <div className="flex flex-col items-center">
+              <button
+                type="button"
+                onClick={handleTapCount}
+                aria-label="Tap to count"
+                className="relative rounded-full select-none touch-manipulation outline-none focus-visible:ring-2 focus-visible:ring-gold-500/70 [-webkit-tap-highlight-color:transparent] transition-transform duration-100 ease-out"
+                style={{
+                  width: RING_SIZE,
+                  height: RING_SIZE,
+                  transform: pulse ? 'scale(1.06)' : 'scale(1)',
+                  boxShadow: '0 10px 40px rgba(212,175,55,0.35)',
+                }}
+              >
+                <svg width={RING_SIZE} height={RING_SIZE} viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`} className="block">
+                  <defs>
+                    <linearGradient id="dcGoldRing" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stopColor="#f7e3a6" />
+                      <stop offset="0.35" stopColor="#D4AF37" />
+                      <stop offset="0.7" stopColor="#7a5a1c" />
+                      <stop offset="1" stopColor="#e9cf86" />
+                    </linearGradient>
+                    <radialGradient id="dcDisc" cx="50%" cy="38%" r="70%">
+                      <stop offset="0" stopColor="#112c1b" />
+                      <stop offset="1" stopColor="#050b07" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_SIZE / 2 - 2} fill="url(#dcGoldRing)" />
+                  <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_SIZE / 2 - 9} fill="#07110b" />
+                  <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_SIZE / 2 - 11} fill="url(#dcDisc)" />
+                  <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={BEAD_ORBIT_RADIUS} stroke="rgba(212,175,55,0.25)" strokeWidth={1} fill="none" />
+                  <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_SIZE / 2 - 62} stroke="rgba(212,175,55,0.18)" strokeWidth={1} fill="rgba(212,175,55,0.05)" />
+                  {beads.map((bead) => {
+                    const lit = bead.index < litBeads
+                    const isActive = bead.index === litBeads - 1
+                    return (
+                      <circle
+                        key={bead.index}
+                        cx={bead.cx}
+                        cy={bead.cy}
+                        r={isActive ? 7 : 4.5}
+                        fill={lit ? '#f1d27a' : 'rgba(255,255,255,0.1)'}
+                        stroke={isActive ? '#fff6df' : 'transparent'}
+                        strokeWidth={isActive ? 2 : 0}
+                      />
+                    )
+                  })}
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-12">
+                  <span
+                    className="font-black font-mono tabular-nums leading-none whitespace-nowrap text-[#fff6df]"
+                    style={{
+                      fontSize: (() => { const L = formatNumber(localCount).length; return L <= 3 ? 62 : L <= 5 ? 50 : L <= 7 ? 38 : L <= 9 ? 30 : 26 })(),
+                      textShadow: '0 0 14px rgba(212,175,55,0.8)',
+                    }}
+                  >
+                    {formatNumber(localCount)}
+                  </span>
+                  <span className="text-gold-500 text-xs font-bold mt-1.5">
+                    {lapsCompleted > 0 ? `${lapsCompleted} lap${lapsCompleted > 1 ? 's' : ''} · ` : ''}
+                    {litBeads}/{BEAD_COUNT}
+                  </span>
+                  <span className="text-white/40 text-[9.5px] font-bold tracking-[0.22em] mt-2">TAP TO COUNT</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleTapCount}
+                aria-label="Count"
+                className="mt-7 w-full max-w-sm h-16 rounded-xl border border-[#fff6df]/60 bg-gradient-to-b from-[#f7e3a6] via-gold-500 to-[#8a6a22] shadow-[0_6px_24px_rgba(212,175,55,0.35)] flex items-center justify-center gap-4 active:scale-[0.98] transition select-none touch-manipulation [-webkit-tap-highlight-color:transparent]"
+              >
+                <span className="w-10 h-10 rounded-lg bg-[#1a1405] flex items-center justify-center text-[#f7e3a6]">
+                  <FaPlus />
+                </span>
+                <span className="text-[#1a1405] text-xl font-black tracking-[0.3em]">COUNT</span>
+              </button>
+            </div>
+
+            {/* ---- category, quick set, name, send ---- */}
+            <div className="space-y-5">
               <div>
-                <label className="text-gray-400 text-xs block mb-1.5">Your Name (optional)</label>
-                <input
-                  type="text"
-                  value={name}
-                  disabled={anonymous}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Anonymous"
-                  className="w-full px-3 py-2.5 bg-green-950 border border-gold-500/20 rounded-lg focus:border-gold-500 outline-none text-white text-sm transition disabled:opacity-50"
-                />
-              </div>
-              <div>
-                <label className="text-gray-400 text-xs flex items-center gap-1.5 mb-1.5">
-                  <FaListUl className="text-gold-500/70 text-[10px]" /> Category
-                </label>
-                <PremiumSelect
-                  value={category}
-                  onChange={setCategory}
-                  options={[
-                    ...DUROOD_CATEGORIES.map((c) => ({ value: c, label: c })),
-                    { value: DUROOD_CATEGORY_OTHER, label: `${DUROOD_CATEGORY_OTHER} (specify below)` },
-                  ]}
-                />
+                <label className="text-gray-400 text-[11px] font-semibold uppercase tracking-wider block mb-2">Category</label>
+                <div className="flex flex-wrap gap-2">
+                  {catChips.map((c) => {
+                    const selected = category === c
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setCategory(c)}
+                        className={`px-3.5 py-2 text-[12.5px] font-semibold border transition ${
+                          selected
+                            ? 'bg-gold-500 border-gold-500 text-green-950'
+                            : 'bg-white/5 border-white/10 text-gray-200 hover:bg-white/10'
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    )
+                  })}
+                </div>
                 {category === DUROOD_CATEGORY_OTHER && (
                   <input
                     type="text"
                     value={otherCategory}
+                    maxLength={60}
                     onChange={(e) => setOtherCategory(e.target.value)}
                     placeholder="e.g. Surah Kahf, Durood-e-Ibrahimi..."
-                    className="w-full mt-2 px-3 py-2.5 bg-green-950 border border-gold-500/20 rounded-lg focus:border-gold-500 outline-none text-white text-sm transition"
+                    className="w-full mt-3 px-3 py-2.5 bg-green-950 border border-gold-500/20 focus:border-gold-500 outline-none text-white text-sm transition"
                   />
                 )}
               </div>
-            </div>
 
-            <div>
-              <label className="text-gray-400 text-xs block mb-1.5">Count</label>
-              <div className="flex flex-wrap gap-2 mb-2">
-                {quickCounts.map((qc) => (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-gray-500 text-[11px] font-semibold mr-1">Quick set:</span>
+                {QUICK_COUNTS.map((qc) => (
                   <button
                     key={qc}
                     type="button"
-                    onClick={() => setCount(qc)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                      count === qc ? 'bg-gold-500 text-green-950' : 'bg-white/5 text-gray-300 hover:bg-white/10'
+                    onClick={() => setLocalCount(qc)}
+                    className={`px-3 py-1.5 text-xs font-bold transition ${
+                      localCount === qc ? 'bg-gold-500 text-green-950' : 'bg-white/5 text-gray-200 hover:bg-white/10'
                     }`}
                   >
                     {qc}
                   </button>
                 ))}
               </div>
-              <input
-                type="number"
-                min={1}
-                max={100000}
-                value={count}
-                onChange={(e) => setCount(Math.max(1, Math.min(100000, Number(e.target.value) || 1)))}
-                className="w-full px-3 py-2.5 bg-green-950 border border-gold-500/20 rounded-lg focus:border-gold-500 outline-none text-white text-sm transition"
-              />
+
+              <div>
+                <label className="text-gray-400 text-[11px] font-semibold uppercase tracking-wider block mb-2">Your Name (optional)</label>
+                <input
+                  type="text"
+                  value={name}
+                  disabled={anonymous}
+                  maxLength={60}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Anonymous"
+                  className="w-full px-3 py-2.5 bg-green-950 border border-gold-500/20 focus:border-gold-500 outline-none text-white text-sm transition disabled:opacity-50"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={anonymous}
+                  onChange={(e) => setAnonymous(e.target.checked)}
+                  className="rounded border-white/20 bg-white/5"
+                />
+                Submit anonymously
+              </label>
+
+              {submitError && (
+                <div className="bg-red-500/10 border border-red-500/30 text-red-300 text-sm px-3 py-2">{submitError}</div>
+              )}
+              {submitMessage && (
+                <div className="bg-green-500/10 border border-green-500/30 text-green-300 text-sm px-3 py-2">{submitMessage}</div>
+              )}
+
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="w-28 h-12 border border-white/20 bg-white/5 hover:bg-white/10 text-gray-200 text-sm font-bold flex items-center justify-center gap-2 transition"
+                >
+                  <FaRedo className="text-xs" /> Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={submitting || localCount < 1}
+                  className={`flex-1 h-12 border border-white/10 text-sm font-extrabold flex items-center justify-center gap-2 transition ${
+                    submitting || localCount < 1
+                      ? 'bg-[#222e27] text-gray-500 cursor-not-allowed'
+                      : 'bg-gradient-to-b from-[#22a066] to-[#13633c] text-white hover:brightness-110'
+                  }`}
+                >
+                  {submitting ? <FaSpinner className="animate-spin" /> : <FaPaperPlane />}
+                  {submitting ? 'Sending...' : 'Send to the world'}
+                </button>
+              </div>
             </div>
-
-            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={anonymous}
-                onChange={(e) => setAnonymous(e.target.checked)}
-                className="rounded border-white/20 bg-white/5"
-              />
-              Submit anonymously
-            </label>
-
-            {submitError && (
-              <div className="bg-red-500/10 border border-red-500/30 text-red-300 text-sm rounded-lg px-3 py-2">
-                {submitError}
-              </div>
-            )}
-            {submitMessage && (
-              <div className="bg-green-500/10 border border-green-500/30 text-green-300 text-sm rounded-lg px-3 py-2">
-                {submitMessage}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-600 disabled:opacity-60 text-green-950 font-bold px-6 py-2.5 rounded-lg transition"
-            >
-              {submitting ? <FaSpinner className="animate-spin" /> : <FaPaperPlane />}
-              {submitting ? 'Submitting...' : 'Submit Count'}
-            </button>
-          </form>
+          </div>
         </div>
 
         {loading ? (
@@ -323,92 +516,233 @@ export default function DuroodCount() {
             {/* ============================================
                 TOTALS
                 ============================================ */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-              <div className="bg-green-850/80 border border-gold-500/20 rounded-2xl p-5 col-span-2 lg:col-span-1">
-                <div className="flex items-center gap-2 mb-2 text-gold-500">
-                  <FaMosque className="text-lg" />
-                  <span className="text-gray-300 text-xs font-medium">All-Time Total</span>
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
+              {[
+                { label: 'All-Time Total', value: stats.total, color: STAT_COLORS.total, icon: <FaMosque />, big: true },
+                { label: 'Today', value: stats.today, color: STAT_COLORS.today, icon: <FaCalendarDay /> },
+                { label: 'Current Week', value: stats.week, color: STAT_COLORS.week, icon: <FaCalendarWeek /> },
+                { label: 'Current Month', value: stats.month, color: STAT_COLORS.month, icon: <FaCalendarAlt /> },
+                { label: 'Current Year', value: stats.year, color: STAT_COLORS.year, icon: <FaCalendarCheck /> },
+              ].map((c) => (
+                <div
+                  key={c.label}
+                  className={`border border-t-[3px] p-5 ${c.big ? 'col-span-2 lg:col-span-1' : ''}`}
+                  style={{ backgroundColor: `${c.color}1a`, borderColor: `${c.color}55`, borderTopColor: c.color }}
+                >
+                  <div
+                    className="w-7 h-7 flex items-center justify-center text-sm mb-2"
+                    style={{ backgroundColor: `${c.color}2e`, color: c.color }}
+                  >
+                    {c.icon}
+                  </div>
+                  <div className="text-gray-300 text-xs font-semibold">{c.label}</div>
+                  <div
+                    className={`font-black font-mono tabular-nums mt-1 ${c.big ? 'text-2xl sm:text-3xl' : 'text-xl'}`}
+                    style={{ color: c.color }}
+                  >
+                    {formatNumber(c.value)}
+                  </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-gold-500 font-mono">{formatNumber(stats.total)}</div>
-              </div>
-              <div className="bg-green-850/80 border border-gold-500/20 rounded-xl p-5">
-                <div className="flex items-center gap-2 mb-2 text-gold-500">
-                  <FaCalendarDay className="text-sm" />
-                  <span className="text-gray-300 text-xs font-medium">Today</span>
-                </div>
-                <div className="text-xl font-bold text-gold-500 font-mono">{formatNumber(stats.today)}</div>
-              </div>
-              <div className="bg-green-850/80 border border-gold-500/20 rounded-xl p-5">
-                <div className="flex items-center gap-2 mb-2 text-gold-500">
-                  <FaCalendarWeek className="text-sm" />
-                  <span className="text-gray-300 text-xs font-medium">This Week</span>
-                </div>
-                <div className="text-xl font-bold text-gold-500 font-mono">{formatNumber(stats.week)}</div>
-              </div>
-              <div className="bg-green-850/80 border border-gold-500/20 rounded-xl p-5">
-                <div className="flex items-center gap-2 mb-2 text-gold-500">
-                  <FaCalendarAlt className="text-sm" />
-                  <span className="text-gray-300 text-xs font-medium">This Month</span>
-                </div>
-                <div className="text-xl font-bold text-gold-500 font-mono">{formatNumber(stats.month)}</div>
-              </div>
+              ))}
             </div>
 
-            {/* ============================================
-                CATEGORY COLLECTION — one card per Durood
-                category (Complete Quran, every Surah, Durood
-                variants, plus an aggregated "Other" card),
-                each showing its own live total.
-                ============================================ */}
-            <div className="mb-8">
-              <div className="flex items-center gap-2 mb-4">
-                <FaStar className="text-gold-500" />
-                <h3 className="text-white font-semibold">Durood Category Collection</h3>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {categoryCards.map((c) => {
-                  const isComplete = c.name === 'Complete Quran'
-                  return (
-                    <div
-                      key={c.name}
-                      className={`relative rounded-xl p-5 border transition-all duration-300 hover:-translate-y-1 ${
-                        isComplete
-                          ? 'bg-gradient-to-b from-gold-500/15 to-green-850/80 border-gold-500/40 shadow-[0_0_30px_rgba(212,175,55,0.1)]'
-                          : 'bg-green-850/80 border-gold-500/20 hover:border-gold-500/40'
-                      }`}
-                    >
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 text-lg ${
-                        isComplete ? 'bg-gold-500/20 text-gold-400' : 'bg-gold-500/10 text-gold-500'
-                      }`}>
-                        {CATEGORY_ICONS[c.name] || <FaHeart />}
+            {/* Colourful bar chart: today vs week vs month vs year */}
+            <div className="border border-gold-500/20 bg-white/[0.04] p-5 mb-8">
+              <h3 className="text-white font-bold text-sm mb-4">Durood sent</h3>
+              <div className="flex gap-3 sm:gap-6 h-44">
+                {(() => {
+                  const bars = [
+                    { label: 'Today', value: stats.today || 0, color: STAT_COLORS.today },
+                    { label: 'Week', value: stats.week || 0, color: STAT_COLORS.week },
+                    { label: 'Month', value: stats.month || 0, color: STAT_COLORS.month },
+                    { label: 'Year', value: stats.year || 0, color: STAT_COLORS.year },
+                  ]
+                  const max = Math.max(...bars.map((b) => b.value), 1)
+                  return bars.map((b) => (
+                    <div key={b.label} className="flex-1 flex flex-col items-center min-w-0">
+                      <span className="text-xs font-extrabold font-mono tabular-nums mb-1.5 truncate max-w-full" style={{ color: b.color }}>
+                        {formatNumber(b.value)}
+                      </span>
+                      <div className="flex-1 w-full flex items-end bg-white/5">
+                        <div
+                          className="w-full transition-all duration-700"
+                          style={{
+                            height: `${Math.max(6, Math.round((b.value / max) * 100))}%`,
+                            background: `linear-gradient(180deg, ${b.color}, ${b.color}55)`,
+                          }}
+                        />
                       </div>
-                      <div className="text-gray-300 text-xs font-medium mb-1 truncate" title={c.name}>
-                        {c.name}
-                      </div>
-                      <div className={`font-mono font-bold ${isComplete ? 'text-gold-400 text-2xl' : 'text-gold-500 text-xl'}`}>
-                        {formatNumber(c.count)}
-                      </div>
+                      <span className="text-gray-400 text-[11px] font-semibold mt-1.5">{b.label}</span>
                     </div>
-                  )
-                })}
+                  ))
+                })()}
               </div>
             </div>
 
             {/* ============================================
-                TREND + CATEGORY CHARTS
+                CATEGORIES (every category, incl. custom ones)
+                + RECENT DUROOD — same as the app
                 ============================================ */}
-            <div className="grid lg:grid-cols-2 gap-6 mb-8">
-              <div className="bg-green-850/80 border border-gold-500/20 rounded-xl p-5">
+            <div className="grid lg:grid-cols-2 gap-6 mb-8 items-start">
+              {/* ---- Categories ---- */}
+              <div className="border border-gold-500/20 bg-white/[0.03] p-4 sm:p-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <FaChartLine className="text-gold-500 text-sm" />
+                  <h3 className="text-white font-bold text-sm">Categories</h3>
+                  <div className="flex-1 h-px bg-gold-500/30" />
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 mb-4">
+                  {[null, ...sortedCats.map((c) => c.type)].map((n) => {
+                    const on = sel === n
+                    const col = n === null ? '#D4AF37' : colorOf(n)
+                    return (
+                      <button
+                        key={n ?? 'all'}
+                        type="button"
+                        onClick={() => setSel(on && n !== null ? null : n)}
+                        className="px-2.5 py-1.5 text-xs font-semibold border border-l-[3px] transition"
+                        style={{
+                          borderColor: on ? col : 'rgba(255,255,255,0.14)',
+                          borderLeftColor: col,
+                          backgroundColor: on ? col : 'rgba(255,255,255,0.05)',
+                          color: on ? '#10170f' : '#d8e0da',
+                          fontWeight: on ? 800 : 600,
+                        }}
+                      >
+                        {n ?? 'All'}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                <div className="border border-gold-500/20 bg-white/[0.04] p-3">
+                  {shownCats.map((c) => {
+                    const col = colorOf(c.type)
+                    const dim = sel !== null && sel !== c.type
+                    return (
+                      <button
+                        key={c.type}
+                        type="button"
+                        onClick={() => setSel(sel === c.type ? null : c.type)}
+                        className="block w-full text-left mb-3 transition-opacity"
+                        style={{ opacity: dim ? 0.35 : 1 }}
+                      >
+                        <div className="flex items-center gap-1.5 mb-1">
+                          <span className="text-white text-[12.5px] font-semibold truncate">{c.type}</span>
+                          {isCustom(c.type) && (
+                            <span className="border border-[rgba(245,185,66,0.4)] bg-[rgba(245,185,66,0.15)] text-[#f5d98a] text-[8.5px] font-extrabold tracking-[0.08em] px-1.5 py-px">
+                              CUSTOM
+                            </span>
+                          )}
+                          <span className="flex-1" />
+                          <span className="text-xs font-extrabold tabular-nums whitespace-nowrap" style={{ color: col }}>
+                            {formatIN(c.total)} · {Math.round((c.total / grand) * 100)}%
+                          </span>
+                        </div>
+                        <div className="h-[9px] bg-white/[0.07] overflow-hidden">
+                          <div
+                            className="h-full transition-all duration-500"
+                            style={{
+                              width: `${c.total > 0 ? Math.max(3, (c.total / maxCat) * 100) : 0}%`,
+                              background: `linear-gradient(90deg, ${col}, ${col}88)`,
+                            }}
+                          />
+                        </div>
+                      </button>
+                    )
+                  })}
+                  {sortedCats.length > 6 && (
+                    <button
+                      type="button"
+                      onClick={() => setExpanded((e) => !e)}
+                      className="w-full border border-gold-500/40 text-gold-500 text-xs font-bold py-2.5 hover:bg-gold-500/10 transition"
+                    >
+                      {expanded ? 'Show top 6 only' : `Show all ${sortedCats.length} categories`}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* ---- Recent Durood ---- */}
+              <div className="border border-gold-500/20 bg-white/[0.03] p-4 sm:p-5">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <FaClock className="text-gold-500 text-sm" />
+                  <h3 className="text-white font-bold text-sm">Recent Durood</h3>
+                  <div className="flex-1 h-px bg-gold-500/30" />
+                </div>
+                <p className="text-white/50 text-[11.5px] mb-3">
+                  {sel === null ? 'Showing all categories' : `Showing ${sel} only`}
+                </p>
+
+                {visibleRecent.length === 0 ? (
+                  <p className="text-white/50 text-sm text-center py-8">
+                    {recentList.length === 0 ? 'No Durood sent yet — be the first!' : 'No Durood sent in this category yet.'}
+                  </p>
+                ) : (
+                  <div className="space-y-2 max-h-[34rem] overflow-y-auto scrollbar-hide">
+                    {visibleRecent.map((r, i) => {
+                      const col = colorOf(r.type)
+                      const place = (r as RecentItem).city || (r as RecentItem).country || ''
+                      return (
+                        <div
+                          key={`${r.createdAt}-${i}`}
+                          className="flex items-center gap-3 p-2.5 border border-white/[0.08] border-l-[3px] bg-white/[0.03]"
+                          style={{ borderLeftColor: col }}
+                        >
+                          <div
+                            className="w-[30px] h-[30px] flex items-center justify-center text-[13px] font-extrabold text-[#10170f] flex-shrink-0"
+                            style={{ backgroundColor: col }}
+                          >
+                            {(r.name?.[0] ?? 'A').toUpperCase()}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-white text-[13px] font-bold truncate">
+                              {r.name}
+                              {place ? ` · ${place}` : ''}
+                            </p>
+                            <span
+                              className="inline-block mt-1 border px-1.5 py-0.5 text-[10.5px] font-bold"
+                              style={{ color: col, borderColor: `${col}66`, backgroundColor: `${col}1a` }}
+                            >
+                              {r.type}
+                              {isCustom(r.type) ? ' · custom' : ''}
+                            </span>
+                          </div>
+                          <div className="text-right flex-shrink-0">
+                            <p className="text-sm font-extrabold tabular-nums" style={{ color: col }}>
+                              {formatIN(r.count)}
+                            </p>
+                            <p className="text-white/50 text-[10.5px] mt-0.5">{timeAgo(r.createdAt)}</p>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* ============================================
+                TREND + LEADERBOARDS
+                ============================================ */}
+            <div className="grid lg:grid-cols-3 gap-6 mb-8">
+              <div className="bg-green-850/80 border border-gold-500/20 border-t-[3px] border-t-[#38bdf8] rounded-xl p-5">
                 <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                  <FaChartLine className="text-gold-500" /> Last 30 Days
+                  <FaChartLine className="text-[#38bdf8]" /> Last 30 Days
                 </h3>
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={stats.dailyTrend}>
                       <defs>
                         <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#D4AF37" stopOpacity={0.5} />
-                          <stop offset="95%" stopColor="#D4AF37" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#a78bfa" stopOpacity={0.45} />
+                          <stop offset="95%" stopColor="#38bdf8" stopOpacity={0} />
+                        </linearGradient>
+                        <linearGradient id="trendStroke" x1="0" y1="0" x2="1" y2="0">
+                          {RAINBOW.map((c, i) => (
+                            <stop key={c + i} offset={`${(i / (RAINBOW.length - 1)) * 100}%`} stopColor={c} />
+                          ))}
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#D4AF37" strokeOpacity={0.08} />
@@ -416,65 +750,13 @@ export default function DuroodCount() {
                         tickFormatter={(d) => new Date(d).getDate().toString()} />
                       <YAxis stroke="#9CA3AF" fontSize={10} tickLine={false} axisLine={false} />
                       <Tooltip content={<ChartTooltip />} />
-                      <Area type="monotone" dataKey="count" stroke="#D4AF37" strokeWidth={2} fill="url(#trendGradient)" />
+                      <Area type="monotone" dataKey="count" stroke="url(#trendStroke)" strokeWidth={2.5} fill="url(#trendGradient)" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
-              <div className="bg-green-850/80 border border-gold-500/20 rounded-xl p-5">
-                <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                  <FaStar className="text-gold-500" /> By Category
-                </h3>
-                <div className="h-56">
-                  {stats.categoryBreakdown.length === 0 ? (
-                    <div className="h-full flex items-center justify-center text-gray-500 text-sm">No submissions yet</div>
-                  ) : (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={stats.categoryBreakdown} layout="vertical" margin={{ left: 10 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#D4AF37" strokeOpacity={0.08} horizontal={false} />
-                        <XAxis type="number" stroke="#9CA3AF" fontSize={11} tickLine={false} axisLine={false} />
-                        <YAxis type="category" dataKey="category" stroke="#9CA3AF" fontSize={11} tickLine={false} axisLine={false} width={100} />
-                        <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(212,175,55,0.06)' }} />
-                        <Bar dataKey="count" radius={[0, 6, 6, 0]}>
-                          {stats.categoryBreakdown.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={CATEGORY_COLORS[index % CATEGORY_COLORS.length]} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* ============================================
-                RECENT ACTIVITY + LEADERBOARDS
-                ============================================ */}
-            <div className="grid lg:grid-cols-3 gap-6 mb-8">
-              <div className="bg-green-850/80 border border-gold-500/20 rounded-xl overflow-hidden">
-                <div className="px-5 py-4 border-b border-gold-500/10 flex items-center gap-2">
-                  <FaClock className="text-gold-500" />
-                  <h3 className="text-white font-semibold">Recent Activity</h3>
-                </div>
-                <div className="p-4 space-y-3 max-h-72 overflow-y-auto scrollbar-hide">
-                  {stats.recentActivity.length === 0 ? (
-                    <p className="text-gray-500 text-sm text-center py-6">No submissions yet — be the first!</p>
-                  ) : (
-                    stats.recentActivity.map((a, i) => (
-                      <div key={i} className="flex items-center justify-between text-sm">
-                        <div className="min-w-0">
-                          <p className="text-white truncate">{a.name}</p>
-                          <p className="text-gray-500 text-[11px]">{a.type} · {timeAgo(a.createdAt)}</p>
-                        </div>
-                        <span className="text-gold-500 font-mono flex-shrink-0">+{formatNumber(a.count)}</span>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-
-              <div className="bg-green-850/80 border border-gold-500/20 rounded-xl overflow-hidden">
+              <div className="bg-green-850/80 border border-gold-500/20 border-t-[3px] border-t-[#a78bfa] rounded-xl overflow-hidden">
                 <div className="px-5 py-4 border-b border-gold-500/10 flex items-center gap-2">
                   <FaCrown className="text-yellow-400" />
                   <h3 className="text-white font-semibold">Top This Month</h3>
@@ -500,7 +782,7 @@ export default function DuroodCount() {
                 </div>
               </div>
 
-              <div className="bg-green-850/80 border border-gold-500/20 rounded-xl overflow-hidden">
+              <div className="bg-green-850/80 border border-gold-500/20 border-t-[3px] border-t-[#4ade80] rounded-xl overflow-hidden">
                 <div className="px-5 py-4 border-b border-gold-500/10 flex items-center gap-2">
                   <FaUserFriends className="text-green-400" />
                   <h3 className="text-white font-semibold">Top This Week</h3>

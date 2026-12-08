@@ -18,3 +18,16 @@ export type DuroodCategory = (typeof DUROOD_CATEGORIES)[number]
 // field so a visitor can name any Surah/Durood not covered by the fixed list
 // above, without us having to guess every possible name in advance.
 export const DUROOD_CATEGORY_OTHER = 'Other' as const
+
+// Maps what someone typed under "Other" onto a built-in category when it is
+// just a different spelling/case of one (e.g. "durood" -> "Durood"), so the
+// same thing is never counted twice. Anything else is a custom category and
+// is returned trimmed, as typed.
+export function canonicalDuroodCategory(name: string): string {
+  const t = (name || '').trim()
+  return DUROOD_CATEGORIES.find((c) => c.toLowerCase() === t.toLowerCase()) ?? t
+}
+
+export function isBuiltInDuroodCategory(name: string): boolean {
+  return (DUROOD_CATEGORIES as readonly string[]).includes(name)
+}

@@ -3,10 +3,11 @@ import { z } from 'zod'
 import { Timestamp } from 'firebase-admin/firestore'
 import { getDb } from '@/lib/db/firestore'
 import { USER_COOKIE_NAME, verifyAdminToken } from '@/lib/auth/jwt'
+import { geolocateIp } from '@/lib/geo/ipGeolocate'
 
 const submitSchema = z.object({
   userName: z.string().trim().min(1).max(60).optional(),
-  duroodCount: z.number().int().min(1).max(100000),
+  duroodCount: z.number().int().min(1).max(10000000), // 1 crore per send
   duroodType: z.string().trim().max(60).optional(),
   isAnonymous: z.boolean().optional(),
 })
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Please enter a valid count (1–100,000) and try again.' },
+        { error: 'Please enter a valid count (1 to 10,000,000) and try again.' },
         { status: 400 }
       )
     }
@@ -75,6 +76,13 @@ export async function POST(request: NextRequest) {
       ? 'Anonymous'
       : (parsed.data.userName as string) || userPayload?.name || 'Anonymous'
 
+    // Approximate place (city/country) for the "Recent Durood" list. Never
+    // lets a slow or failed lookup hold up or break the submission.
+    const geo = await Promise.race([
+      geolocateIp(ipAddress),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+    ]).catch(() => null)
+
     const now = new Date()
     const data = {
       userId: userPayload?.userId ?? null,
@@ -83,6 +91,8 @@ export async function POST(request: NextRequest) {
       duroodType: parsed.data.duroodType || 'General',
       isAnonymous,
       ipAddress,
+      city: geo?.city || '',
+      country: geo?.country || '',
       status: 'APPROVED', // auto-approved so the counter updates immediately
       createdAt: now,
       updatedAt: now,

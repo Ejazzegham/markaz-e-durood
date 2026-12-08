@@ -10,7 +10,7 @@ import { FaApple, FaGooglePlay, FaMobileAlt } from 'react-icons/fa'
 //   https://apps.apple.com/app/idXXXXXXXXXX
 //   https://play.google.com/store/apps/details?id=com.yourcompany.app
 const APP_STORE_URL = '#'
-const PLAY_STORE_URL =  "https://play.google.com/store/apps/details?id=com.markazedurood.app"
+const PLAY_STORE_URL = '#'
 
 export default function DownloadAppSection() {
   return (
