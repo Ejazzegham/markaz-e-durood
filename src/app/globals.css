@@ -452,3 +452,27 @@ input[type="range"]::-moz-range-thumb {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Footer "Powered by Bahu Technology" — gold shimmer text + soft glow pulse */
+@keyframes powered-shimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes powered-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(212, 175, 55, 0); transform: translateY(0); }
+  50%      { box-shadow: 0 0 22px rgba(212, 175, 55, 0.28); transform: translateY(-2px); }
+}
+.powered-by-pill { animation: powered-glow 3s ease-in-out infinite; }
+.powered-by-shimmer {
+  background: linear-gradient(90deg, #b8912b 0%, #f7e3a6 25%, #D4AF37 50%, #f7e3a6 75%, #b8912b 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: powered-shimmer 3s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .powered-by-pill, .powered-by-shimmer { animation: none; }
+}

@@ -476,20 +476,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Stay Connected */}
-      <section className="py-16 bg-gradient-to-r from-green-800 to-green-900 text-white px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-4">Stay Connected</h2>
-          <p className="text-green-200 mb-8 text-lg">Subscribe to our newsletter and get updates on new content and resources.</p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <input type="email" placeholder="Enter your email" className="px-6 py-3 rounded-lg text-gray-900 w-full max-w-md" />
-            <button className="bg-yellow-500 hover:bg-yellow-600 text-green-900 px-8 py-3 rounded-lg font-semibold transition-colors">
-              Subscribe Now
-            </button>
-          </div>
-        </div>
-      </section>
-
       <StayConnectedAppSection />
     </div>
   )

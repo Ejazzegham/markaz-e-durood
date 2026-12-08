@@ -210,23 +210,29 @@ export default function Footer() {
 
         {/* Bottom Section */}
         <div className="border-t border-white/10 mt-10 sm:mt-12 pt-6 sm:pt-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-5 md:gap-4">
             <p className="text-gray-500 text-xs sm:text-sm text-center md:text-left order-1">
               © {new Date().getFullYear()} <span className="text-gold-400 font-semibold">Markaz E Durood</span>. All rights reserved.
             </p>
-            <p className="text-gray-600 text-xs flex items-center gap-1 text-center order-2">
+
+            {/* Powered by — centered, animated */}
+            <div className="order-3 md:order-2 flex justify-center">
+              <a
+                href="https://bahutechnology.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="powered-by-pill group inline-flex items-center gap-2 px-5 py-2 rounded-full border border-gold-500/30 bg-gold-500/5 hover:bg-gold-500/10 hover:border-gold-500/60 transition-colors"
+              >
+                <span className="text-gray-300 text-sm">Powered by</span>
+                <span className="powered-by-shimmer text-base sm:text-lg font-bold tracking-wide">
+                  Bahu Technology
+                </span>
+              </a>
+            </div>
+
+            <p className="text-gray-600 text-xs flex items-center justify-center md:justify-end gap-1 text-center order-2 md:order-3">
               Made with <FaHeart className="text-red-500 text-xs animate-pulse flex-shrink-0" /> for the love of Prophet ﷺ
             </p>
-          </div>
-          <div className="mt-4 pt-4 border-t border-white/5 text-center">
-            <a
-              href="https://bahutechnology.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-600 hover:text-gold-400 text-xs transition-colors"
-            >
-              Powered by <span className="font-semibold">Bahu Technology</span>
-            </a>
           </div>
         </div>
       </div>
