@@ -121,6 +121,7 @@ export default function DuroodCount() {
   const [submitting, setSubmitting] = useState(false)
   const [submitMessage, setSubmitMessage] = useState('')
   const [submitError, setSubmitError] = useState('')
+  const [customInput, setCustomInput] = useState('')
 
   // Categories / recent filter
   const [sel, setSel] = useState<string | null>(null)
@@ -190,6 +191,23 @@ export default function DuroodCount() {
     lastTap.current = window.setTimeout(() => setPulse(false), 110)
     setSubmitError('')
     setLocalCount(next)
+  }
+
+  // Custom amount box — lets someone type any number (e.g. 786 or 5,000)
+  // instead of tapping one count at a time.
+  const handleCustomSet = () => {
+    const n = parseInt(customInput.replace(/[^0-9]/g, ''), 10)
+    if (!n || n < 1) {
+      setSubmitError('Please type a number of 1 or more.')
+      return
+    }
+    if (n > MAX_DUROOD) {
+      setSubmitError(`Maximum is ${formatNumber(MAX_DUROOD)} per send.`)
+      return
+    }
+    setSubmitError('')
+    setLocalCount(n)
+    setCustomInput('')
   }
 
   const handleReset = () => {
@@ -449,6 +467,36 @@ export default function DuroodCount() {
                     {qc}
                   </button>
                 ))}
+              </div>
+
+              {/* Custom Durood send box — type any number you recited */}
+              <div>
+                <label className="text-gray-400 text-[11px] font-semibold uppercase tracking-wider block mb-2">
+                  Custom Durood Count
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={customInput}
+                    maxLength={8}
+                    onChange={(e) => setCustomInput(e.target.value.replace(/[^0-9]/g, ''))}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCustomSet() } }}
+                    placeholder="Type your own number, e.g. 786"
+                    className="flex-1 min-w-0 px-3 py-2.5 bg-green-950 border border-gold-500/20 focus:border-gold-500 outline-none text-white text-sm transition"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCustomSet}
+                    className="px-5 py-2.5 bg-gold-500 hover:bg-gold-600 text-green-950 text-sm font-bold transition"
+                  >
+                    Set
+                  </button>
+                </div>
+                <p className="text-gray-500 text-[11px] mt-1.5">
+                  Recited elsewhere? Type the total here, press Set, then Send. Up to {formatNumber(MAX_DUROOD)} per send.
+                </p>
               </div>
 
               <div>

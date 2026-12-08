@@ -2,9 +2,8 @@
 
 import TopSendersLeaderboard from '@/components/home/TopSendersLeaderboard'
 import LiveDuroodCounter from '@/components/home/LiveDuroodCounter'
-import DownloadAppSection from '@/components/home/DownloadAppSection'
+import StayConnectedAppSection from '@/components/home/StayConnectedAppSection'
 import MissionSection from '@/components/home/MissionSection'
-import FacebookSection from '@/components/home/FacebookSection'
 import YouTubeChannelSection from '@/components/home/YouTubeChannelSection'
 import DateCalendarsSection from '@/components/home/DateCalendarsSection'
 import PrayerTimesSection from '@/components/home/PrayerTimesSection'
@@ -303,10 +302,6 @@ export default function Home() {
       {/* Our Mission — bilingual (English/Urdu) statement with founder photo */}
       <MissionSection />
 
-      {/* Facebook Page + YouTube quick-look — live embeds side by side, always
-          in sync with new posts/videos as soon as they're posted */}
-      <FacebookSection />
-
       {/* Full YouTube channel — Shorts pinned on top, every upload browsable
           via infinite scroll, and comments read right here on the site */}
       <YouTubeChannelSection />
@@ -495,7 +490,7 @@ export default function Home() {
         </div>
       </section>
 
-      <DownloadAppSection />
+      <StayConnectedAppSection />
     </div>
   )
 }
