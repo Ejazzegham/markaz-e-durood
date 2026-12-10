@@ -27,6 +27,7 @@ import {
   FaCalendarCheck,
   FaCheckCircle
 } from 'react-icons/fa'
+import TasbeehDial from '@/components/durood/TasbeehDial'
 import { DUROOD_CATEGORIES, DUROOD_CATEGORY_OTHER, canonicalDuroodCategory } from '@/constants/duroodCategories'
 
 // Same palette the mobile app uses — colours are handed out by rank, so the
@@ -37,11 +38,9 @@ const CAT_COLORS = ['#f5b942', '#38bdf8', '#4ade80', '#f472b6', '#a78bfa', '#fb9
 const STAT_COLORS = { total: '#f5b942', today: '#4ade80', week: '#38bdf8', month: '#a78bfa', year: '#fb923c' }
 const RAINBOW = ['#f5b942', '#fb923c', '#f472b6', '#a78bfa', '#38bdf8', '#2dd4bf', '#4ade80']
 
-// A traditional tasbeeh loop is 33 beads: the ring lights up fully every 33
-// counts, then starts again, like sliding a strand of prayer beads.
-const BEAD_COUNT = 33
-const RING_SIZE = 260
-const BEAD_ORBIT_RADIUS = RING_SIZE / 2 - 30
+// The tasbeeh dial has 99 beads in three sections of 33 (see TasbeehDial).
+// The phone buzzes a little longer each time a section of 33 is completed.
+const SECTION_SIZE = 33
 const MAX_DUROOD = 10000000 // 1 crore per send — keep in sync with /api/durood/submit
 const QUICK_COUNTS: { value: number; label: string }[] = [
   { value: 1, label: '1' },
@@ -127,7 +126,6 @@ export default function DuroodCount() {
   const [otherCategory, setOtherCategory] = useState('')
   const [anonymous, setAnonymous] = useState(false)
   const [localCount, setLocalCount] = useState(0)
-  const [pulse, setPulse] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitMessage, setSubmitMessage] = useState('')
   const [submitError, setSubmitError] = useState('')
@@ -183,10 +181,6 @@ export default function DuroodCount() {
   }, [])
 
   // ----- tasbeeh dial -----
-  const litBeads = localCount === 0 ? 0 : ((localCount - 1) % BEAD_COUNT) + 1
-  const lapsCompleted = Math.floor(localCount / BEAD_COUNT)
-  const lastTap = useRef(0)
-
   const buzz = (ms: number | number[]) => {
     try { if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(ms) } catch {}
   }
@@ -197,12 +191,9 @@ export default function DuroodCount() {
       return
     }
     const next = localCount + 1
-    if (next % BEAD_COUNT === 0) buzz([30, 40, 30])
+    if (next % SECTION_SIZE === 0) buzz([30, 40, 30])
     else if (next % 11 === 0) buzz(18)
     else buzz(8)
-    setPulse(true)
-    window.clearTimeout(lastTap.current)
-    lastTap.current = window.setTimeout(() => setPulse(false), 110)
     setSubmitError('')
     setLocalCount(next)
   }
@@ -232,19 +223,6 @@ export default function DuroodCount() {
     setSubmitError('')
     setSubmitMessage('')
   }
-
-  const beads = useMemo(() => {
-    const list: { cx: number; cy: number; index: number }[] = []
-    for (let i = 0; i < BEAD_COUNT; i++) {
-      const angle = -Math.PI / 2 + i * ((2 * Math.PI) / BEAD_COUNT)
-      list.push({
-        cx: RING_SIZE / 2 + BEAD_ORBIT_RADIUS * Math.cos(angle),
-        cy: RING_SIZE / 2 + BEAD_ORBIT_RADIUS * Math.sin(angle),
-        index: i,
-      })
-    }
-    return list
-  }, [])
 
   // Shows a send on the counter, categories and recent list immediately —
   // before the server has answered. Replaced by the server's exact numbers
@@ -411,69 +389,7 @@ export default function DuroodCount() {
           <div className="grid lg:grid-cols-2 gap-10 items-center">
             {/* ---- dial + count button ---- */}
             <div className="flex flex-col items-center">
-              <button
-                type="button"
-                onClick={handleTapCount}
-                aria-label="Tap to count"
-                className="relative rounded-full select-none touch-manipulation outline-none focus-visible:ring-2 focus-visible:ring-gold-500/70 [-webkit-tap-highlight-color:transparent] transition-transform duration-100 ease-out"
-                style={{
-                  width: RING_SIZE,
-                  height: RING_SIZE,
-                  transform: pulse ? 'scale(1.06)' : 'scale(1)',
-                  boxShadow: '0 10px 40px rgba(212,175,55,0.35)',
-                }}
-              >
-                <svg width={RING_SIZE} height={RING_SIZE} viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`} className="block">
-                  <defs>
-                    <linearGradient id="dcGoldRing" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="#f7e3a6" />
-                      <stop offset="0.35" stopColor="#D4AF37" />
-                      <stop offset="0.7" stopColor="#7a5a1c" />
-                      <stop offset="1" stopColor="#e9cf86" />
-                    </linearGradient>
-                    <radialGradient id="dcDisc" cx="50%" cy="38%" r="70%">
-                      <stop offset="0" stopColor="#112c1b" />
-                      <stop offset="1" stopColor="#050b07" />
-                    </radialGradient>
-                  </defs>
-                  <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_SIZE / 2 - 2} fill="url(#dcGoldRing)" />
-                  <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_SIZE / 2 - 9} fill="#07110b" />
-                  <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_SIZE / 2 - 11} fill="url(#dcDisc)" />
-                  <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={BEAD_ORBIT_RADIUS} stroke="rgba(212,175,55,0.25)" strokeWidth={1} fill="none" />
-                  <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_SIZE / 2 - 62} stroke="rgba(212,175,55,0.18)" strokeWidth={1} fill="rgba(212,175,55,0.05)" />
-                  {beads.map((bead) => {
-                    const lit = bead.index < litBeads
-                    const isActive = bead.index === litBeads - 1
-                    return (
-                      <circle
-                        key={bead.index}
-                        cx={bead.cx}
-                        cy={bead.cy}
-                        r={isActive ? 7 : 4.5}
-                        fill={lit ? '#f1d27a' : 'rgba(255,255,255,0.1)'}
-                        stroke={isActive ? '#fff6df' : 'transparent'}
-                        strokeWidth={isActive ? 2 : 0}
-                      />
-                    )
-                  })}
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-12">
-                  <span
-                    className="font-black font-mono tabular-nums leading-none whitespace-nowrap text-[#fff6df]"
-                    style={{
-                      fontSize: (() => { const L = formatNumber(localCount).length; return L <= 3 ? 62 : L <= 5 ? 50 : L <= 7 ? 38 : L <= 9 ? 30 : 26 })(),
-                      textShadow: '0 0 14px rgba(212,175,55,0.8)',
-                    }}
-                  >
-                    {formatNumber(localCount)}
-                  </span>
-                  <span className="text-gold-500 text-xs font-bold mt-1.5">
-                    {lapsCompleted > 0 ? `${lapsCompleted} lap${lapsCompleted > 1 ? 's' : ''} · ` : ''}
-                    {litBeads}/{BEAD_COUNT}
-                  </span>
-                  <span className="text-white/40 text-[9.5px] font-bold tracking-[0.22em] mt-2">TAP TO COUNT</span>
-                </div>
-              </button>
+              <TasbeehDial count={localCount} onTap={handleTapCount} />
 
               <button
                 type="button"
