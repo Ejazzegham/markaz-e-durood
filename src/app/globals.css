@@ -476,3 +476,41 @@ input[type="range"]::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .powered-by-pill, .powered-by-shimmer { animation: none; }
 }
+
+
+/* ---- Durood counter: option cards, category rows (equal size, animated) ---- */
+@keyframes dcRise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dcBarGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes dcSelect {
+  0% { transform: scale(0.93); }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+@keyframes dcShine {
+  from { transform: translateX(-130%) skewX(-20deg); }
+  to { transform: translateX(260%) skewX(-20deg); }
+}
+.dc-rise { animation: dcRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dc-bar { transform-origin: left center; animation: dcBarGrow 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dc-select { animation: dcSelect 0.32s ease-out; }
+.dc-opt { position: relative; overflow: hidden; }
+.dc-opt::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-130%) skewX(-20deg);
+  pointer-events: none;
+}
+.dc-opt-on::after { animation: dcShine 2.8s ease-in-out infinite; }
+.dc-opt:not(.dc-opt-on):hover::after { animation: dcShine 0.9s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .dc-rise, .dc-bar, .dc-select, .dc-opt-on::after, .dc-opt:hover::after { animation: none !important; }
+}

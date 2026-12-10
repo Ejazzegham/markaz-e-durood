@@ -24,9 +24,10 @@ import {
   FaClock,
   FaPlus,
   FaRedo,
-  FaCalendarCheck
+  FaCalendarCheck,
+  FaCheckCircle
 } from 'react-icons/fa'
-import { DUROOD_CATEGORIES, DUROOD_CATEGORY_OTHER } from '@/constants/duroodCategories'
+import { DUROOD_CATEGORIES, DUROOD_CATEGORY_OTHER, canonicalDuroodCategory } from '@/constants/duroodCategories'
 
 // Same palette the mobile app uses — colours are handed out by rank, so the
 // biggest category is gold, the next blue, then green, and so on.
@@ -42,7 +43,16 @@ const BEAD_COUNT = 33
 const RING_SIZE = 260
 const BEAD_ORBIT_RADIUS = RING_SIZE / 2 - 30
 const MAX_DUROOD = 10000000 // 1 crore per send — keep in sync with /api/durood/submit
-const QUICK_COUNTS = [1, 10, 33, 100, 1000]
+const QUICK_COUNTS: { value: number; label: string }[] = [
+  { value: 1, label: '1' },
+  { value: 10, label: '10' },
+  { value: 33, label: '33' },
+  { value: 100, label: '100' },
+  { value: 1000, label: '1,000' },
+  { value: 10000, label: '10,000' },
+  { value: 100000, label: '1 Lac' },
+  { value: 1000000, label: '1 Million' },
+]
 
 function ChartTooltip({ active, payload, label }: any) {
   if (!active || !payload || !payload.length) return null
@@ -129,8 +139,14 @@ export default function DuroodCount() {
 
   // One request gives everything: totals, categories, leaderboards and the
   // latest senders. (The server keeps these as live running totals.)
+  const totalRef = useRef(0)       // highest total this page has shown
+  const guardUntil = useRef(0)     // right after a send, ignore older (cached) numbers
   const applyStats = (data: any) => {
     if (!data || typeof data.total !== 'number') return
+    // A refresh that was cached just before our own send must not make the
+    // counter jump backwards.
+    if (Date.now() < guardUntil.current && data.total < totalRef.current) return
+    totalRef.current = data.total
     setStats(data)
     try { localStorage.setItem('markaz-durood-stats', JSON.stringify(data)) } catch {}
     const list: CatTotal[] = (data.categories ?? []).map((c: any) => ({ type: String(c.type), total: Number(c.total) || 0 }))
@@ -230,6 +246,38 @@ export default function DuroodCount() {
     return list
   }, [])
 
+  // Shows a send on the counter, categories and recent list immediately —
+  // before the server has answered. Replaced by the server's exact numbers
+  // when the reply arrives, or undone if saving fails.
+  const showOptimistic = (count: number, type: string, who: string) => {
+    const createdAt = new Date().toISOString()
+    const cat = canonicalDuroodCategory(type)
+    const item: RecentItem = { name: who, count, type: cat, createdAt }
+    totalRef.current += count
+    guardUntil.current = Date.now() + 20000
+    setStats((cur) =>
+      cur
+        ? {
+            ...cur,
+            total: cur.total + count,
+            today: cur.today + count,
+            week: cur.week + count,
+            month: cur.month + count,
+            year: cur.year + count,
+            totalSubmissions: cur.totalSubmissions + 1,
+            dailyTrend: cur.dailyTrend.map((d, i, a) => (i === a.length - 1 ? { ...d, count: d.count + count } : d)),
+            recentActivity: [item, ...cur.recentActivity].slice(0, 10),
+          }
+        : cur
+    )
+    setCats((cur) =>
+      cur.some((c) => c.type === cat)
+        ? cur.map((c) => (c.type === cat ? { ...c, total: c.total + count } : c))
+        : [...cur, { type: cat, total: count }]
+    )
+    setRecent((cur) => [item, ...cur].slice(0, 20))
+  }
+
   const handleSubmit = async () => {
     setSubmitError('')
     setSubmitMessage('')
@@ -248,6 +296,26 @@ export default function DuroodCount() {
     }
     const duroodType = category === DUROOD_CATEGORY_OTHER ? otherCategory.trim() : category
 
+    // 1) Update the counter FIRST so it moves the instant Send is pressed.
+    const sentCount = localCount
+    const snapshot = { stats, cats, recent, total: totalRef.current }
+    showOptimistic(sentCount, duroodType, anonymous ? 'Anonymous' : name.trim() || 'Anonymous')
+    buzz([30, 40, 30])
+    setLocalCount(0)
+    setSubmitMessage(`Jazak Allah Khair! ${formatNumber(sentCount)} added to the global count.`)
+
+    // 2) Then save it to the database in the background.
+    const undo = (message: string) => {
+      totalRef.current = snapshot.total
+      guardUntil.current = 0
+      setStats(snapshot.stats)
+      setCats(snapshot.cats)
+      setRecent(snapshot.recent)
+      setLocalCount((c) => Math.min(MAX_DUROOD, c + sentCount)) // give the number back so nothing is lost
+      setSubmitMessage('')
+      setSubmitError(message)
+    }
+
     setSubmitting(true)
     try {
       const res = await fetch('/api/durood/submit', {
@@ -262,12 +330,9 @@ export default function DuroodCount() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setSubmitError(data?.error || 'Could not submit. Please try again.')
+        undo(data?.error || 'Could not submit. Please try again.')
         return
       }
-      buzz([30, 40, 30])
-      setSubmitMessage(`Jazak Allah Khair! ${formatNumber(localCount)} added to the global count.`)
-      setLocalCount(0)
       setOtherCategory('')
       // The server sends back the fresh numbers with the reply, so the
       // counter, categories, leaderboard and recent list update instantly.
@@ -275,7 +340,7 @@ export default function DuroodCount() {
       else loadStats()
       setTimeout(() => setSubmitMessage(''), 4000)
     } catch {
-      setSubmitError('Could not submit. Check your connection and try again.')
+      undo('Could not submit. Check your connection and try again.')
     } finally {
       setSubmitting(false)
     }
@@ -307,7 +372,7 @@ export default function DuroodCount() {
 
   const grand = sortedCats.reduce((a, c) => a + c.total, 0) || 1
   const maxCat = sortedCats[0]?.total || 1
-  const shownCats = expanded ? sortedCats : sortedCats.slice(0, 6)
+  const shownCats = expanded ? sortedCats : sortedCats.slice(0, 8)
 
   const recentList: RecentItem[] = recent.length ? recent : (stats?.recentActivity ?? [])
   const filteredRecent = recentList.filter((r) => sel === null || r.type === sel)
@@ -441,21 +506,27 @@ export default function DuroodCount() {
             <div className="space-y-5">
               <div>
                 <label className="text-gray-400 text-[11px] font-semibold uppercase tracking-wider block mb-2">Category</label>
-                <div className="flex flex-wrap gap-2">
-                  {catChips.map((c) => {
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {catChips.map((c, i) => {
                     const selected = category === c
+                    const isOther = c === DUROOD_CATEGORY_OTHER
                     return (
                       <button
                         key={c}
                         type="button"
                         onClick={() => setCategory(c)}
-                        className={`px-3.5 py-2 text-[12.5px] font-semibold border transition ${
+                        aria-pressed={selected}
+                        style={{ animationDelay: `${i * 40}ms` }}
+                        className={`dc-rise dc-opt ${selected ? 'dc-opt-on dc-select' : ''} relative h-[52px] w-full px-2 flex items-center justify-center text-center text-[12.5px] leading-tight font-semibold border transition-all duration-200 active:scale-[0.97] ${
                           selected
-                            ? 'bg-gold-500 border-gold-500 text-green-950'
-                            : 'bg-white/5 border-white/10 text-gray-200 hover:bg-white/10'
+                            ? 'bg-gradient-to-b from-[#f7e3a6] via-gold-500 to-[#a8821f] border-[#fff6df]/70 text-green-950 shadow-[0_6px_18px_rgba(212,175,55,0.35)]'
+                            : `bg-white/5 text-gray-200 hover:bg-white/10 hover:-translate-y-0.5 hover:border-gold-500/50 ${
+                                isOther ? 'border-dashed border-white/25' : 'border-white/10'
+                              }`
                         }`}
                       >
-                        {c}
+                        {selected && <FaCheckCircle className="absolute top-1 right-1 text-[10px] text-green-950/70" />}
+                        <span className="line-clamp-2">{c}</span>
                       </button>
                     )
                   })}
@@ -472,20 +543,30 @@ export default function DuroodCount() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-gray-500 text-[11px] font-semibold mr-1">Quick set:</span>
-                {QUICK_COUNTS.map((qc) => (
-                  <button
-                    key={qc}
-                    type="button"
-                    onClick={() => setLocalCount(qc)}
-                    className={`px-3 py-1.5 text-xs font-bold transition ${
-                      localCount === qc ? 'bg-gold-500 text-green-950' : 'bg-white/5 text-gray-200 hover:bg-white/10'
-                    }`}
-                  >
-                    {qc}
-                  </button>
-                ))}
+              <div>
+                <label className="text-gray-400 text-[11px] font-semibold uppercase tracking-wider block mb-2">Quick Set</label>
+                <div className="grid grid-cols-4 gap-2">
+                  {QUICK_COUNTS.map((qc, i) => {
+                    const on = localCount === qc.value
+                    return (
+                      <button
+                        key={qc.value}
+                        type="button"
+                        onClick={() => { setSubmitError(''); setLocalCount(qc.value) }}
+                        aria-label={`Set count to ${formatNumber(qc.value)}`}
+                        title={formatNumber(qc.value)}
+                        style={{ animationDelay: `${i * 35}ms` }}
+                        className={`dc-rise dc-opt ${on ? 'dc-opt-on dc-select' : ''} h-10 w-full px-1 flex items-center justify-center text-xs font-bold border whitespace-nowrap transition-all duration-200 active:scale-[0.96] ${
+                          on
+                            ? 'bg-gradient-to-b from-[#f7e3a6] via-gold-500 to-[#a8821f] border-[#fff6df]/70 text-green-950 shadow-[0_4px_14px_rgba(212,175,55,0.35)]'
+                            : 'bg-white/5 border-white/10 text-gray-200 hover:bg-white/10 hover:-translate-y-0.5 hover:border-gold-500/50'
+                        }`}
+                      >
+                        {qc.label}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
 
               {/* Custom Durood send box — type any number you recited */}
@@ -659,8 +740,8 @@ export default function DuroodCount() {
                   <div className="flex-1 h-px bg-gold-500/30" />
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {[null, ...sortedCats.map((c) => c.type)].map((n) => {
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-4">
+                  {[null, ...(expanded ? sortedCats : sortedCats.slice(0, 7)).map((c) => c.type)].map((n, i) => {
                     const on = sel === n
                     const col = n === null ? '#D4AF37' : colorOf(n)
                     return (
@@ -668,64 +749,81 @@ export default function DuroodCount() {
                         key={n ?? 'all'}
                         type="button"
                         onClick={() => setSel(on && n !== null ? null : n)}
-                        className="px-2.5 py-1.5 text-xs font-semibold border border-l-[3px] transition"
+                        title={n ?? 'All'}
                         style={{
+                          animationDelay: `${i * 35}ms`,
                           borderColor: on ? col : 'rgba(255,255,255,0.14)',
                           borderLeftColor: col,
                           backgroundColor: on ? col : 'rgba(255,255,255,0.05)',
                           color: on ? '#10170f' : '#d8e0da',
                           fontWeight: on ? 800 : 600,
                         }}
+                        className="dc-rise h-9 w-full px-2 text-xs border border-l-[3px] flex items-center justify-center text-center transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97]"
                       >
-                        {n ?? 'All'}
+                        <span className="truncate">{n ?? 'All'}</span>
                       </button>
                     )
                   })}
                 </div>
 
-                <div className="border border-gold-500/20 bg-white/[0.04] p-3">
-                  {shownCats.map((c) => {
+                <div className="border border-gold-500/20 bg-white/[0.04] p-3 space-y-2">
+                  {shownCats.map((c, i) => {
                     const col = colorOf(c.type)
                     const dim = sel !== null && sel !== c.type
+                    const active = sel === c.type
                     return (
                       <button
                         key={c.type}
                         type="button"
                         onClick={() => setSel(sel === c.type ? null : c.type)}
-                        className="block w-full text-left mb-3 transition-opacity"
-                        style={{ opacity: dim ? 0.35 : 1 }}
+                        style={{
+                          animationDelay: `${i * 55}ms`,
+                          opacity: dim ? 0.38 : 1,
+                          borderColor: active ? col : 'rgba(255,255,255,0.08)',
+                          backgroundColor: active ? `${col}14` : 'rgba(255,255,255,0.03)',
+                        }}
+                        className="dc-rise flex items-center gap-3 w-full h-[62px] px-3 text-left border transition-all duration-200 hover:-translate-y-px hover:bg-white/[0.06]"
                       >
-                        <div className="flex items-center gap-1.5 mb-1">
-                          <span className="text-white text-[12.5px] font-semibold truncate">{c.type}</span>
-                          {isCustom(c.type) && (
-                            <span className="border border-[rgba(245,185,66,0.4)] bg-[rgba(245,185,66,0.15)] text-[#f5d98a] text-[8.5px] font-extrabold tracking-[0.08em] px-1.5 py-px">
-                              CUSTOM
+                        <span
+                          className="w-7 h-7 shrink-0 flex items-center justify-center text-[11px] font-black"
+                          style={{ background: `${col}22`, color: col, border: `1px solid ${col}66` }}
+                        >
+                          {i + 1}
+                        </span>
+                        <span className="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
+                          <span className="flex items-center gap-1.5">
+                            <span className="text-white text-[12.5px] font-semibold truncate">{c.type}</span>
+                            {isCustom(c.type) && (
+                              <span className="shrink-0 border border-[rgba(245,185,66,0.4)] bg-[rgba(245,185,66,0.15)] text-[#f5d98a] text-[8.5px] font-extrabold tracking-[0.08em] px-1.5 py-px">
+                                CUSTOM
+                              </span>
+                            )}
+                            <span className="flex-1" />
+                            <span className="text-xs font-extrabold tabular-nums whitespace-nowrap" style={{ color: col }}>
+                              {formatIN(c.total)} · {Math.round((c.total / grand) * 100)}%
                             </span>
-                          )}
-                          <span className="flex-1" />
-                          <span className="text-xs font-extrabold tabular-nums whitespace-nowrap" style={{ color: col }}>
-                            {formatIN(c.total)} · {Math.round((c.total / grand) * 100)}%
                           </span>
-                        </div>
-                        <div className="h-[9px] bg-white/[0.07] overflow-hidden">
-                          <div
-                            className="h-full transition-all duration-500"
-                            style={{
-                              width: `${c.total > 0 ? Math.max(3, (c.total / maxCat) * 100) : 0}%`,
-                              background: `linear-gradient(90deg, ${col}, ${col}88)`,
-                            }}
-                          />
-                        </div>
+                          <span className="block h-[6px] bg-white/[0.07] overflow-hidden">
+                            <span
+                              className="dc-bar block h-full transition-[width] duration-700 ease-out"
+                              style={{
+                                animationDelay: `${150 + i * 55}ms`,
+                                width: `${c.total > 0 ? Math.max(3, (c.total / maxCat) * 100) : 0}%`,
+                                background: `linear-gradient(90deg, ${col}, ${col}88)`,
+                              }}
+                            />
+                          </span>
+                        </span>
                       </button>
                     )
                   })}
-                  {sortedCats.length > 6 && (
+                  {sortedCats.length > 8 && (
                     <button
                       type="button"
                       onClick={() => setExpanded((e) => !e)}
-                      className="w-full border border-gold-500/40 text-gold-500 text-xs font-bold py-2.5 hover:bg-gold-500/10 transition"
+                      className="w-full h-10 border border-gold-500/40 text-gold-500 text-xs font-bold hover:bg-gold-500/10 transition"
                     >
-                      {expanded ? 'Show top 6 only' : `Show all ${sortedCats.length} categories`}
+                      {expanded ? 'Show top 8 only' : `Show all ${sortedCats.length} categories`}
                     </button>
                   )}
                 </div>

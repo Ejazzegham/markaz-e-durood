@@ -10,6 +10,9 @@ export const DUROOD_CATEGORIES = [
   'Complete Quran',
   'Durood e Taj',
   'Durood',
+  'Kalma Sharif',
+  'Ayat ul Kursi',
+  'Istighfar',
 ] as const
 
 export type DuroodCategory = (typeof DUROOD_CATEGORIES)[number]
