@@ -39,6 +39,12 @@ export function envSeconds(name: string, fallback: number): number {
   return Number.isFinite(raw) && raw > 0 ? raw : fallback
 }
 
+// Lets a route that just changed the data (e.g. a new Durood was saved)
+// put the fresh value straight into this server's cache.
+export function primeCache(key: string, value: unknown) {
+  state.store.set(key, { value, at: Date.now() })
+}
+
 export interface CachedResult<T> {
   value: T
   stale: boolean
@@ -98,5 +104,14 @@ export async function cached<T>(
 export function cacheHeaders(ttlSeconds: number): Record<string, string> {
   return {
     'Cache-Control': `public, max-age=20, s-maxage=${ttlSeconds}, stale-while-revalidate=${ttlSeconds * 6}`,
+  }
+}
+
+// For live numbers (Durood counter): browsers always re-ask, and the CDN keeps
+// a copy for only a few seconds, so new activity appears almost immediately
+// while thousands of visitors still cost the database very little.
+export function liveCacheHeaders(ttlSeconds: number): Record<string, string> {
+  return {
+    'Cache-Control': `public, max-age=0, s-maxage=${ttlSeconds}, stale-while-revalidate=${ttlSeconds}`,
   }
 }

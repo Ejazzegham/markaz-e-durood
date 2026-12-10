@@ -4,6 +4,8 @@ import { Timestamp } from 'firebase-admin/firestore'
 import { getDb } from '@/lib/db/firestore'
 import { USER_COOKIE_NAME, verifyAdminToken } from '@/lib/auth/jwt'
 import { geolocateIp } from '@/lib/geo/ipGeolocate'
+import { primeCache } from '@/lib/cache/ttlCache'
+import { buildStats, recordSubmission } from '@/lib/durood/stats'
 
 const submitSchema = z.object({
   userName: z.string().trim().min(1).max(60).optional(),
@@ -52,6 +54,14 @@ export async function POST(request: NextRequest) {
     const db = getDb()
     const submissions = db.collection('duroodSubmissions')
 
+    // Approximate place (city/country) for the "Recent Durood" list. Starts
+    // now and runs alongside the abuse check below, so it adds no waiting.
+    // Never lets a slow or failed lookup hold up or break the submission.
+    const geoPromise = Promise.race([
+      geolocateIp(ipAddress),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1200)),
+    ]).catch(() => null)
+
     // Lightweight abuse guard: block rapid-fire repeat submissions from the
     // same IP rather than requiring a full account/login system.
     const threeSecondsAgo = Timestamp.fromDate(new Date(Date.now() - 3000))
@@ -76,12 +86,7 @@ export async function POST(request: NextRequest) {
       ? 'Anonymous'
       : (parsed.data.userName as string) || userPayload?.name || 'Anonymous'
 
-    // Approximate place (city/country) for the "Recent Durood" list. Never
-    // lets a slow or failed lookup hold up or break the submission.
-    const geo = await Promise.race([
-      geolocateIp(ipAddress),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
-    ]).catch(() => null)
+    const geo = await geoPromise
 
     const now = new Date()
     const data = {
@@ -99,7 +104,33 @@ export async function POST(request: NextRequest) {
     }
     const ref = await submissions.add(data)
 
-    return NextResponse.json({ submission: { id: ref.id, ...data } }, { status: 201 })
+    // Update the running totals right away, so the counter, leaderboards and
+    // "Recent Durood" list all show this send instantly. The submission is
+    // already saved at this point, so if this step ever fails the Durood is
+    // not lost — the totals just get repaired on the next rebuild.
+    let stats = null
+    let recent = null
+    try {
+      const summary = await recordSubmission({
+        userName,
+        duroodCount: data.duroodCount,
+        duroodType: data.duroodType,
+        isAnonymous,
+        createdAt: now,
+        city: data.city,
+        country: data.country,
+      })
+      primeCache('durood:summary', summary)
+      stats = buildStats(summary)
+      recent = summary.recent
+    } catch (aggErr) {
+      console.error('Durood totals update failed (submission itself was saved):', aggErr)
+    }
+
+    // `stats` / `recent` let the page show the new numbers immediately,
+    // without waiting for the next refresh.
+    const { ipAddress: _ip, ...publicData } = data
+    return NextResponse.json({ submission: { id: ref.id, ...publicData }, stats, recent }, { status: 201 })
   } catch (error) {
     console.error('Durood submission error:', error)
     return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 })

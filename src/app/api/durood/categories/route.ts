@@ -1,22 +1,23 @@
 import { NextResponse } from 'next/server'
-import { cached, cacheHeaders, envSeconds } from '@/lib/cache/ttlCache'
-import { computeStats } from '@/lib/durood/stats'
+import { cached, liveCacheHeaders, envSeconds } from '@/lib/cache/ttlCache'
+import { buildStats, getSummary } from '@/lib/durood/stats'
 
 export const dynamic = 'force-dynamic'
 
 // Total Durood per category — every built-in category plus every custom
-// name anyone typed under "Other". Built from the same cached stats as
-// /api/durood/stats (same cache key), so it adds no database reads.
+// name anyone typed under "Other". Uses the same cached summary as
+// /api/durood/stats, so it adds no database reads.
 //
 // Response: { total, categories: [{ type, total, submissions, custom }] }
-const STATS_TTL_SECONDS = envSeconds('STATS_CACHE_SECONDS', 300)
+const LIVE_TTL_SECONDS = envSeconds('STATS_CACHE_SECONDS', 5)
 
 export async function GET() {
   try {
-    const { value } = await cached('durood:stats', STATS_TTL_SECONDS * 1000, computeStats)
+    const { value } = await cached('durood:summary', LIVE_TTL_SECONDS * 1000, getSummary)
+    const stats = buildStats(value)
     return NextResponse.json(
-      { total: value.total, categories: value.categories },
-      { headers: cacheHeaders(STATS_TTL_SECONDS) }
+      { total: stats.total, categories: stats.categories },
+      { headers: liveCacheHeaders(LIVE_TTL_SECONDS) }
     )
   } catch (error) {
     console.error('Durood categories error:', error)

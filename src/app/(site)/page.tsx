@@ -98,7 +98,7 @@ export default function Home() {
 
   useEffect(() => {
     const fetchTotal = () => {
-      fetch('/api/durood/stats')
+      fetch('/api/durood/stats', { cache: 'no-store' })
         .then((res) => res.json())
         .then((data) => {
           try { if (typeof data?.total === 'number') localStorage.setItem('markaz-durood-total', String(data.total)) } catch {}
@@ -120,9 +120,16 @@ export default function Home() {
       if (saved > 0) setLiveDuroodCount((prev) => prev || saved)
     } catch {}
     fetchTotal()
-    // refresh every 2 minutes, and only while the tab is visible (protects the database quota)
-    const interval = setInterval(() => { if (!document.hidden) fetchTotal() }, 120000)
-    return () => clearInterval(interval)
+    // refresh every 8 seconds while the tab is visible, and right away when
+    // someone returns to the tab (the server keeps live running totals, so
+    // this is cheap)
+    const interval = setInterval(() => { if (!document.hidden) fetchTotal() }, 8000)
+    const onVisible = () => { if (!document.hidden) fetchTotal() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [])
 
   // Fade the "+xx" indicator out after each tick

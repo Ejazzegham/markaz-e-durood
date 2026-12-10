@@ -1,160 +1,370 @@
+import { createHash } from 'crypto'
 import { getDb } from '@/lib/db/firestore'
 import { canonicalDuroodCategory, isBuiltInDuroodCategory } from '@/constants/duroodCategories'
 
-function startOfDay(d: Date) {
-  const x = new Date(d)
-  x.setHours(0, 0, 0, 0)
-  return x
-}
-function startOfWeek(d: Date) {
-  const x = startOfDay(d)
-  const day = x.getDay() // 0 = Sunday
-  x.setDate(x.getDate() - day)
-  return x
-}
-function startOfMonth(d: Date) {
-  const x = startOfDay(d)
-  x.setDate(1)
-  return x
-}
-function startOfYear(d: Date) {
-  const x = startOfDay(d)
-  x.setMonth(0, 1)
-  return x
+// ---------------------------------------------------------------------------
+// RUNNING TOTALS (this is what makes the counter update instantly)
+//
+// Before: every stats request re-read EVERY Durood submission and added them
+// up, so the result had to be cached for minutes to protect Firestore's free
+// daily read quota. That cache was the delay.
+//
+// Now: every submission also updates ONE small summary document
+// (duroodAgg/summary) in the same moment it is saved. Reading the current
+// numbers costs 1 read instead of thousands, so they can refresh every few
+// seconds and a new Durood shows up straight away.
+//
+//  duroodAgg/summary            totals, per-day counts, categories, the latest
+//                               sends and the top-10 leaderboards
+//  duroodUserTotals/{period}__{hash}   one counter per named sender per period
+//                               (all-time, today, this week, this month),
+//                               only used to keep the top-10 lists correct
+//
+// Everything is rebuilt automatically from duroodSubmissions the first time
+// it is needed (see getSummary) or on demand (rebuildAggregates).
+// ---------------------------------------------------------------------------
+
+const AGG_COLLECTION = 'duroodAgg'
+const SUMMARY_DOC = 'summary'
+const USER_TOTALS = 'duroodUserTotals'
+
+const TOP_N = 10
+const RECENT_N = 20
+const KEEP_DAYS = 400
+const MAX_CATEGORIES = 500
+
+// "Today / this week / this month" follow the server clock (UTC on Vercel).
+// To make the day roll over at midnight in your own time zone, set
+// STATS_TZ_OFFSET_MINUTES in your environment (Pakistan = 300).
+const TZ_MINUTES = Number(process.env.STATS_TZ_OFFSET_MINUTES) || 0
+
+const shifted = (d: Date) => new Date(d.getTime() + TZ_MINUTES * 60000)
+export const dayKey = (d: Date) => shifted(d).toISOString().slice(0, 10)
+export const monthKey = (d: Date) => dayKey(d).slice(0, 7)
+export const yearKey = (d: Date) => dayKey(d).slice(0, 4)
+// Weeks start on Sunday, same as before.
+export const weekStartKey = (d: Date) => {
+  const s = shifted(d)
+  return new Date(s.getTime() - s.getUTCDay() * 86400000).toISOString().slice(0, 10)
 }
 
-interface SubmissionRow {
+export interface Sender {
+  name: string
+  count: number
+}
+interface Board {
+  key: string
+  top: Sender[]
+}
+export interface RecentRow {
+  name: string
+  count: number
+  type: string
+  createdAt: string
+  city: string
+  country: string
+}
+export interface Summary {
+  total: number
+  totalSubmissions: number
+  days: Record<string, number>
+  years: Record<string, number>
+  categories: { type: string; total: number; submissions: number }[]
+  recent: RecentRow[]
+  boards: { day: Board; week: Board; month: Board; all: Board }
+  updatedAt: string
+}
+
+export interface SubmissionRow {
   userName: string
   duroodCount: number
   duroodType: string | null
   isAnonymous: boolean
   createdAt: Date
+  city?: string
+  country?: string
 }
 
-// Firestore has no server-side SUM/GROUP BY like SQL, so all the counter's
-// aggregates (totals, trend, leaderboards) are computed here in memory from
-// every approved submission. That's the simplest correct approach and is
-// plenty fast at this site's scale; if submission volume grows very large,
-// swap this for running totals maintained by a Cloud Function trigger
-// instead of reading every row on each request.
-export async function computeStats() {
-  {
-    const now = new Date()
-    const todayStart = startOfDay(now)
-    const weekStart = startOfWeek(now)
-    const monthStart = startOfMonth(now)
-    const yearStart = startOfYear(now)
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
+function emptySummary(now: Date): Summary {
+  return {
+    total: 0,
+    totalSubmissions: 0,
+    days: {},
+    years: {},
+    categories: [],
+    recent: [],
+    boards: {
+      day: { key: dayKey(now), top: [] },
+      week: { key: weekStartKey(now), top: [] },
+      month: { key: monthKey(now), top: [] },
+      all: { key: 'all', top: [] },
+    },
+    updatedAt: now.toISOString(),
+  }
+}
 
-    const db = getDb()
-    const snap = await db
-      .collection('duroodSubmissions')
-      .where('status', '==', 'APPROVED')
-      .select('userName', 'duroodCount', 'duroodType', 'isAnonymous', 'createdAt')
-      .get()
+// Adds one submission to the totals part of the summary (not the boards).
+function addToTotals(s: Summary, r: SubmissionRow, now: Date) {
+  s.total += r.duroodCount
+  s.totalSubmissions += 1
 
-    const rows: SubmissionRow[] = snap.docs.map((doc) => {
-      const d = doc.data()
-      return {
-        userName: d.userName,
-        duroodCount: d.duroodCount,
-        duroodType: d.duroodType || null,
-        isAnonymous: !!d.isAnonymous,
-        createdAt: d.createdAt.toDate(),
-      }
-    })
+  const d = dayKey(r.createdAt)
+  s.days[d] = (s.days[d] || 0) + r.duroodCount
+  const y = d.slice(0, 4)
+  s.years[y] = (s.years[y] || 0) + r.duroodCount
 
-    const sumSince = (since: Date | null) =>
-      rows.reduce((sum, r) => (!since || r.createdAt >= since ? sum + r.duroodCount : sum), 0)
-
-    const total = sumSince(null)
-    const today = sumSince(todayStart)
-    const week = sumSince(weekStart)
-    const month = sumSince(monthStart)
-    const year = sumSince(yearStart)
-    const totalSubmissions = rows.length
-
-    // Bucket the last 30 days of submissions into a daily trend
-    const trendMap = new Map<string, number>()
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000)
-      trendMap.set(d.toISOString().slice(0, 10), 0)
-    }
-    for (const r of rows) {
-      if (r.createdAt < thirtyDaysAgo) continue
-      const key = r.createdAt.toISOString().slice(0, 10)
-      if (trendMap.has(key)) trendMap.set(key, (trendMap.get(key) || 0) + r.duroodCount)
-    }
-    const dailyTrend = Array.from(trendMap.entries()).map(([date, count]) => ({ date, count }))
-
-    const categoryMap = new Map<string, number>()
-    for (const r of rows) {
-      const key = r.duroodType || 'General'
-      categoryMap.set(key, (categoryMap.get(key) || 0) + r.duroodCount)
-    }
-    const categoryBreakdown = Array.from(categoryMap.entries())
-      .map(([category, count]) => ({ category, count }))
-      .sort((a, b) => b.count - a.count)
-
-    // Every category, with built-in spellings merged (so "durood" and
-    // "Durood" are one row) and custom "Other" names kept as their own rows.
-    const canonMap = new Map<string, { total: number; submissions: number }>()
-    for (const r of rows) {
-      const type = canonicalDuroodCategory(r.duroodType || 'General')
-      const cur = canonMap.get(type) || { total: 0, submissions: 0 }
-      cur.total += r.duroodCount
-      cur.submissions += 1
-      canonMap.set(type, cur)
-    }
-    const categories = Array.from(canonMap.entries())
-      .map(([type, v]) => ({
-        type,
-        total: v.total,
-        submissions: v.submissions,
-        custom: !isBuiltInDuroodCategory(type) && type !== 'General',
-      }))
-      .sort((a, b) => b.total - a.total || a.type.localeCompare(b.type))
-
-    const recentActivity = [...rows]
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .slice(0, 10)
-      .map((r) => ({
-        name: r.isAnonymous ? 'Anonymous' : r.userName,
-        count: r.duroodCount,
-        type: r.duroodType || 'General',
-        createdAt: r.createdAt,
-      }))
-
-    const buildLeaderboard = (since: Date | null) => {
-      const map = new Map<string, number>()
-      for (const r of rows) {
-        if (r.isAnonymous) continue
-        if (since && r.createdAt < since) continue
-        map.set(r.userName, (map.get(r.userName) || 0) + r.duroodCount)
-      }
-      return Array.from(map.entries())
-        .map(([name, count]) => ({ name, count }))
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 10)
-    }
-
-    return {
-      total,
-      today,
-      week,
-      month,
-      year,
-      totalSubmissions,
-      dailyTrend,
-      categoryBreakdown,
-      categories,
-      recentActivity,
-      leaderboard: {
-        today: buildLeaderboard(todayStart),
-        weekly: buildLeaderboard(weekStart),
-        monthly: buildLeaderboard(monthStart),
-        allTime: buildLeaderboard(null),
-      },
+  const type = canonicalDuroodCategory(r.duroodType || 'General')
+  let cat = s.categories.find((c) => c.type === type)
+  if (!cat) {
+    // Anyone can type a custom category; cap how many we track so the
+    // summary document can never grow without limit.
+    const key = s.categories.length >= MAX_CATEGORIES ? 'Other' : type
+    cat = s.categories.find((c) => c.type === key)
+    if (!cat) {
+      cat = { type: key, total: 0, submissions: 0 }
+      s.categories.push(cat)
     }
   }
+  cat.total += r.duroodCount
+  cat.submissions += 1
+
+  s.recent.push({
+    name: r.isAnonymous || !r.userName ? 'Anonymous' : String(r.userName),
+    count: r.duroodCount,
+    type,
+    createdAt: r.createdAt.toISOString(),
+    city: r.city || '',
+    country: r.country || '',
+  })
+  s.recent.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))
+  s.recent = s.recent.slice(0, RECENT_N)
+
+  // forget day-by-day numbers older than ~13 months (yearly totals stay)
+  const cutoff = dayKey(new Date(now.getTime() - KEEP_DAYS * 86400000))
+  for (const k of Object.keys(s.days)) if (k < cutoff) delete s.days[k]
+}
+
+function bump(top: Sender[], name: string, count: number): Sender[] {
+  const next = top.map((t) => ({ ...t }))
+  const hit = next.find((t) => t.name === name)
+  if (hit) hit.count = count
+  else next.push({ name, count })
+  // stable sort: on a tie, whoever got there first stays ahead
+  next.sort((a, b) => b.count - a.count)
+  return next.slice(0, TOP_N)
+}
+
+const userHash = (name: string) => createHash('sha1').update(name).digest('hex').slice(0, 20)
+
+function periodIds(at: Date) {
+  return {
+    all: 'all',
+    day: `d${dayKey(at)}`,
+    week: `w${weekStartKey(at)}`,
+    month: `m${monthKey(at)}`,
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Rebuild everything from the submissions (one full scan). Runs once
+// automatically if the summary does not exist yet, and can be re-run any
+// time to repair the numbers.
+// ---------------------------------------------------------------------------
+export async function rebuildAggregates(): Promise<Summary> {
+  const db = getDb()
+  const now = new Date()
+  const snap = await db
+    .collection('duroodSubmissions')
+    .where('status', '==', 'APPROVED')
+    .select('userName', 'duroodCount', 'duroodType', 'isAnonymous', 'createdAt', 'city', 'country')
+    .get()
+
+  const rows: SubmissionRow[] = []
+  for (const doc of snap.docs) {
+    const d = doc.data()
+    if (!d.createdAt?.toDate) continue
+    rows.push({
+      userName: d.userName,
+      duroodCount: Number(d.duroodCount) || 0,
+      duroodType: d.duroodType || null,
+      isAnonymous: !!d.isAnonymous,
+      createdAt: d.createdAt.toDate(),
+      city: d.city || '',
+      country: d.country || '',
+    })
+  }
+  rows.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+
+  const s = emptySummary(now)
+  const cur = periodIds(now)
+  const perUser: Record<'all' | 'day' | 'week' | 'month', Map<string, number>> = {
+    all: new Map(),
+    day: new Map(),
+    week: new Map(),
+    month: new Map(),
+  }
+  const inPeriod = {
+    day: (d: Date) => dayKey(d) === dayKey(now),
+    week: (d: Date) => weekStartKey(d) === weekStartKey(now),
+    month: (d: Date) => monthKey(d) === monthKey(now),
+  }
+
+  for (const r of rows) {
+    addToTotals(s, r, now)
+    if (r.isAnonymous || !r.userName) continue
+    const add = (m: Map<string, number>) => m.set(r.userName, (m.get(r.userName) || 0) + r.duroodCount)
+    add(perUser.all)
+    if (inPeriod.day(r.createdAt)) add(perUser.day)
+    if (inPeriod.week(r.createdAt)) add(perUser.week)
+    if (inPeriod.month(r.createdAt)) add(perUser.month)
+  }
+
+  const topOf = (m: Map<string, number>): Sender[] =>
+    Array.from(m.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, TOP_N)
+  s.boards.all.top = topOf(perUser.all)
+  s.boards.day.top = topOf(perUser.day)
+  s.boards.week.top = topOf(perUser.week)
+  s.boards.month.top = topOf(perUser.month)
+
+  // write the per-sender counters, then the summary
+  const writes: { id: string; name: string; count: number }[] = []
+  ;(['all', 'day', 'week', 'month'] as const).forEach((p) => {
+    perUser[p].forEach((count, name) => writes.push({ id: `${cur[p]}__${userHash(name)}`, name, count }))
+  })
+  for (let i = 0; i < writes.length; i += 400) {
+    const batch = db.batch()
+    for (const w of writes.slice(i, i + 400)) {
+      batch.set(db.collection(USER_TOTALS).doc(w.id), { name: w.name, count: w.count })
+    }
+    await batch.commit()
+  }
+  await db.collection(AGG_COLLECTION).doc(SUMMARY_DOC).set(s)
+  return s
+}
+
+// 1 read. Falls back to a one-time rebuild if the summary is missing.
+export async function getSummary(): Promise<Summary> {
+  const snap = await getDb().collection(AGG_COLLECTION).doc(SUMMARY_DOC).get()
+  if (!snap.exists) return rebuildAggregates()
+  return snap.data() as Summary
+}
+
+// ---------------------------------------------------------------------------
+// Called right after a submission is saved. Updates the summary and the
+// sender's counters in ONE transaction so concurrent sends never lose counts.
+// Returns the new summary.
+// ---------------------------------------------------------------------------
+export async function recordSubmission(r: SubmissionRow): Promise<Summary> {
+  const db = getDb()
+  const now = new Date()
+  const summaryRef = db.collection(AGG_COLLECTION).doc(SUMMARY_DOC)
+  const named = !r.isAnonymous && !!r.userName
+  const ids = periodIds(r.createdAt)
+  const hash = named ? userHash(r.userName) : ''
+  const userRefs = named
+    ? (['all', 'day', 'week', 'month'] as const).map((p) => ({
+        p,
+        ref: db.collection(USER_TOTALS).doc(`${ids[p]}__${hash}`),
+      }))
+    : []
+
+  const result = await db.runTransaction(async (tx) => {
+    const snaps = await tx.getAll(summaryRef, ...userRefs.map((u) => u.ref))
+    const sumSnap = snaps[0]
+    if (!sumSnap.exists) return null // first run — rebuild below (includes this submission)
+
+    const s = sumSnap.data() as Summary
+    const fresh = emptySummary(now)
+    // a new day/week/month starts an empty leaderboard
+    s.boards = s.boards || fresh.boards
+    for (const p of ['day', 'week', 'month', 'all'] as const) {
+      if (s.boards[p]?.key !== fresh.boards[p].key) s.boards[p] = fresh.boards[p]
+    }
+
+    addToTotals(s, r, now)
+
+    userRefs.forEach((u, i) => {
+      const prev = snaps[i + 1].exists ? Number(snaps[i + 1].data()?.count) || 0 : 0
+      const count = prev + r.duroodCount
+      tx.set(u.ref, { name: r.userName, count })
+      s.boards[u.p].top = bump(s.boards[u.p].top, r.userName, count)
+    })
+
+    s.updatedAt = now.toISOString()
+    tx.set(summaryRef, s)
+    return s
+  })
+
+  return result ?? (await rebuildAggregates())
+}
+
+// ---------------------------------------------------------------------------
+// Turns the summary into the exact response shape the site already uses.
+// ---------------------------------------------------------------------------
+export function buildStats(s: Summary, now: Date = new Date()) {
+  const today = dayKey(now)
+  const weekStart = weekStartKey(now)
+  const month = monthKey(now)
+  const year = yearKey(now)
+
+  let todayCount = 0
+  let week = 0
+  let monthCount = 0
+  for (const [k, v] of Object.entries(s.days || {})) {
+    if (k === today) todayCount += v
+    if (k >= weekStart && k <= today) week += v
+    if (k.startsWith(month)) monthCount += v
+  }
+
+  const dailyTrend: { date: string; count: number }[] = []
+  for (let i = 29; i >= 0; i--) {
+    const k = dayKey(new Date(now.getTime() - i * 86400000))
+    dailyTrend.push({ date: k, count: s.days?.[k] || 0 })
+  }
+
+  const categories = (s.categories || [])
+    .map((c) => ({
+      type: c.type,
+      total: c.total,
+      submissions: c.submissions,
+      custom: !isBuiltInDuroodCategory(c.type) && c.type !== 'General',
+    }))
+    .sort((a, b) => b.total - a.total || a.type.localeCompare(b.type))
+
+  const board = (key: 'day' | 'week' | 'month' | 'all', expected: string): Sender[] =>
+    s.boards?.[key]?.key === expected ? s.boards[key].top : []
+
+  return {
+    total: s.total || 0,
+    today: todayCount,
+    week,
+    month: monthCount,
+    year: s.years?.[year] || 0,
+    totalSubmissions: s.totalSubmissions || 0,
+    dailyTrend,
+    categoryBreakdown: categories.map((c) => ({ category: c.type, count: c.total })),
+    categories,
+    recentActivity: (s.recent || []).slice(0, 10).map((r) => ({
+      name: r.name,
+      count: r.count,
+      type: r.type,
+      createdAt: r.createdAt,
+      city: r.city,
+      country: r.country,
+    })),
+    leaderboard: {
+      today: board('day', today),
+      weekly: board('week', weekStart),
+      monthly: board('month', month),
+      allTime: board('all', 'all'),
+    },
+  }
+}
+
+// Kept so existing imports keep working: fresh numbers from the summary.
+export async function computeStats() {
+  return buildStats(await getSummary())
 }

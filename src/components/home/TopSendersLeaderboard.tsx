@@ -143,7 +143,7 @@ export default function TopSendersLeaderboard() {
 
   useEffect(() => {
     const load = () => {
-      fetch('/api/durood/stats')
+      fetch('/api/durood/stats', { cache: 'no-store' })
         .then((res) => res.json())
         .then((json) => {
           if (json?.leaderboard) {
@@ -159,7 +159,7 @@ export default function TopSendersLeaderboard() {
     load()
     const interval = setInterval(() => {
       if (!document.hidden) load()
-    }, 180000)
+    }, 10000)
     return () => clearInterval(interval)
   }, [])
 

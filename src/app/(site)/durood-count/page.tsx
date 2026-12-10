@@ -97,7 +97,7 @@ interface Stats {
   dailyTrend: { date: string; count: number }[]
   categoryBreakdown: { category: string; count: number }[]
   categories?: { type: string; total: number; submissions: number; custom: boolean }[]
-  recentActivity: { name: string; count: number; type: string; createdAt: string }[]
+  recentActivity: { name: string; count: number; type: string; createdAt: string; city?: string; country?: string }[]
   leaderboard: {
     weekly: { name: string; count: number }[]
     monthly: { name: string; count: number }[]
@@ -127,15 +127,21 @@ export default function DuroodCount() {
   const [sel, setSel] = useState<string | null>(null)
   const [expanded, setExpanded] = useState(false)
 
+  // One request gives everything: totals, categories, leaderboards and the
+  // latest senders. (The server keeps these as live running totals.)
+  const applyStats = (data: any) => {
+    if (!data || typeof data.total !== 'number') return
+    setStats(data)
+    try { localStorage.setItem('markaz-durood-stats', JSON.stringify(data)) } catch {}
+    const list: CatTotal[] = (data.categories ?? []).map((c: any) => ({ type: String(c.type), total: Number(c.total) || 0 }))
+    if (list.length) setCats(list)
+    if (Array.isArray(data.recentActivity)) setRecent(data.recentActivity)
+  }
+
   const loadStats = () => {
-    fetch('/api/durood/stats')
+    fetch('/api/durood/stats', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error('stats unavailable'))))
-      .then((data) => {
-        if (data && typeof data.total === 'number') {
-          setStats(data)
-          try { localStorage.setItem('markaz-durood-stats', JSON.stringify(data)) } catch {}
-        }
-      })
+      .then(applyStats)
       .catch(() => {
         // Server busy or over quota — keep showing the last numbers we had.
         try {
@@ -144,27 +150,19 @@ export default function DuroodCount() {
         } catch {}
       })
       .finally(() => setLoading(false))
-
-    // Every category (incl. custom "Other" names) and the latest senders.
-    fetch('/api/durood/categories')
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('categories unavailable'))))
-      .then((data) => {
-        const list: CatTotal[] = (data?.categories ?? []).map((c: any) => ({ type: String(c.type), total: Number(c.total) || 0 }))
-        if (list.length) setCats(list)
-      })
-      .catch(() => {})
-    fetch('/api/durood/recent')
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('recent unavailable'))))
-      .then((data) => {
-        if (Array.isArray(data?.recent)) setRecent(data.recent)
-      })
-      .catch(() => {})
   }
 
   useEffect(() => {
     loadStats()
-    const interval = setInterval(() => { if (!document.hidden) loadStats() }, 60000)
-    return () => clearInterval(interval)
+    // refresh every 8 seconds while the tab is open, and right away when
+    // someone comes back to the tab
+    const interval = setInterval(() => { if (!document.hidden) loadStats() }, 8000)
+    const onVisible = () => { if (!document.hidden) loadStats() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -267,7 +265,10 @@ export default function DuroodCount() {
       setSubmitMessage(`Jazak Allah Khair! ${formatNumber(localCount)} added to the global count.`)
       setLocalCount(0)
       setOtherCategory('')
-      loadStats()
+      // The server sends back the fresh numbers with the reply, so the
+      // counter, categories, leaderboard and recent list update instantly.
+      if (data?.stats) applyStats({ ...data.stats, recentActivity: data.recent ?? data.stats.recentActivity })
+      else loadStats()
       setTimeout(() => setSubmitMessage(''), 4000)
     } catch {
       setSubmitError('Could not submit. Check your connection and try again.')
