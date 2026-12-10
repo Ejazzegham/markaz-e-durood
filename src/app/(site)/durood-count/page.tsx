@@ -208,9 +208,13 @@ export default function DuroodCount() {
     setCustomInput('')
   }
 
+  // Clear: wipes a wrong number (tapped, quick-set or typed) back to 0.
   const handleReset = () => {
     buzz(15)
     setLocalCount(0)
+    setCustomInput('')
+    setSubmitError('')
+    setSubmitMessage('')
   }
 
   const beads = useMemo(() => {
@@ -417,6 +421,20 @@ export default function DuroodCount() {
                 </span>
                 <span className="text-[#1a1405] text-xl font-black tracking-[0.3em]">COUNT</span>
               </button>
+
+              <button
+                type="button"
+                onClick={handleReset}
+                disabled={localCount === 0}
+                aria-label="Clear count back to zero"
+                className={`mt-3 w-full max-w-sm h-12 rounded-xl border text-sm font-bold flex items-center justify-center gap-2 transition select-none touch-manipulation ${
+                  localCount === 0
+                    ? 'border-white/10 bg-white/5 text-gray-600 cursor-not-allowed'
+                    : 'border-red-400/50 bg-red-500/10 text-red-300 hover:bg-red-500/20 active:scale-[0.98]'
+                }`}
+              >
+                <FaRedo className="text-xs" /> Clear count (wrong number? start again)
+              </button>
             </div>
 
             {/* ---- category, quick set, name, send ---- */}
@@ -536,7 +554,7 @@ export default function DuroodCount() {
                   onClick={handleReset}
                   className="w-28 h-12 border border-white/20 bg-white/5 hover:bg-white/10 text-gray-200 text-sm font-bold flex items-center justify-center gap-2 transition"
                 >
-                  <FaRedo className="text-xs" /> Reset
+                  <FaRedo className="text-xs" /> Clear
                 </button>
                 <button
                   type="button"
