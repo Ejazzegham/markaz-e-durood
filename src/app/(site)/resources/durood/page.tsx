@@ -8,9 +8,7 @@ import { motion, MotionConfig } from 'framer-motion'
 import { FaCheck, FaCopy, FaHeadphones, FaPause, FaPlay, FaRedo } from 'react-icons/fa'
 import QuranBackground, { QuranBottomOrnament } from '@/components/quran/QuranBackground'
 import { DUROODS } from '@/data/duroods'
-import { TAJ_ROWS } from '@/data/duroodTaj'
-import TajChart from './TajChart'
-import AkbarChart from './AkbarChart'
+import NamesGrid from './NamesGrid'
 
 // Applied as an inline style so the site-wide :lang(ar) rule in globals.css cannot override it.
 const saleem = localFont({ src: './SaleemQuran.woff2', display: 'swap', adjustFontFallback: false })
@@ -167,16 +165,16 @@ export default function DuroodResources() {
         </div>
       </motion.div>
 
-      <article ref={reader} className={`mx-auto mt-6 scroll-mt-44 ${id === 'taj' ? 'max-w-7xl' : 'max-w-4xl'}`}>
+      <article ref={reader} className={`mx-auto mt-6 scroll-mt-44 max-w-4xl`}>
         <motion.div key={id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
         <header className="mb-5 flex flex-col items-center gap-3 text-center">
           <div>
             <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">{durood.name}</h2>
             <p className="mt-1 text-sm text-gold-300">{durood.subtitle}</p>
           </div>
-          {id !== 'akbar' && <button onClick={copy} className={`${pill(false)} flex items-center gap-2 border border-gold-500/30`}>
+          <button onClick={copy} className={`${pill(false)} flex items-center gap-2 border border-gold-500/30`}>
             {copied ? <FaCheck /> : <FaCopy />} {copied ? 'Copied' : 'Copy'}
-          </button>}
+          </button>
         </header>
 
         {/* Recitation player */}
@@ -207,12 +205,8 @@ export default function DuroodResources() {
             <button aria-pressed={repeat} aria-label="Repeat" onClick={() => setRepeat(!repeat)} className={pill(repeat)}><FaRedo /></button>
           </div>
         </section>
-
-        {/* Durood-e-Taj has its own word-by-word chart */}
-        {id === 'taj' ? (
-          <TajChart rows={TAJ_ROWS} bismillah={verses[0]} font={arabicFont} size={Math.round(SIZES[size] * 0.64)} urdu={lang === 'both' || lang === 'urdu'} />
-        ) : id === 'akbar' ? (
-          <AkbarChart urdu={lang === 'both' || lang === 'urdu'} scale={420 + size * 120} />
+        {durood.names ? (
+          <NamesGrid names={durood.names} bismillah={verses[0]} urdu={lang === 'both' || lang === 'urdu'} size={SIZES[size]} font={arabicFont} />
         ) : (
         <div dir="rtl" lang="ar" className="rounded-3xl border-2 border-gold-500/50 bg-[#fbf8ee] px-5 py-8 text-center sm:px-10">
           {verses.map((v, i) => (
@@ -222,13 +216,13 @@ export default function DuroodResources() {
         )}
 
         {/* Translations */}
-        {id !== 'taj' && id !== 'akbar' && (lang === 'both' || lang === 'urdu') && (
+        {!durood.names && (lang === 'both' || lang === 'urdu') && (
           <section dir="rtl" lang="ur" className="mt-5 rounded-2xl border border-gold-500/20 bg-green-900/40 p-6">
             <h3 className="mb-3 font-urdu text-lg text-gold-400">اردو ترجمہ</h3>
             <p className="whitespace-pre-line text-justify font-urdu text-xl !leading-[2.4] text-gray-100">{durood.translationUr}</p>
           </section>
         )}
-        {(lang === 'both' || lang === 'english') && (
+        {durood.translationEn && (lang === 'both' || lang === 'english') && (
           <section className="mt-5 rounded-2xl border border-gold-500/20 bg-green-900/40 p-6">
             <h3 className="mb-3 text-sm font-semibold text-gold-400">English translation</h3>
             <p className="whitespace-pre-line leading-8 text-gray-200">{durood.translationEn}</p>
