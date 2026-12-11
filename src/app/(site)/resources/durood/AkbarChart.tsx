@@ -1,11 +1,9 @@
-/* eslint-disable @next/next/no-img-element */
 import rows from '@/data/duroodAkbarRows.json'
 
-// Each verse is cut from the printed book, so wording, harakat and stop marks are exactly as printed.
-export default function AkbarChart({ urdu, scale }: { urdu: boolean; scale: number }) {
-  const line = (kind: 'a' | 'u', i: number, [w, h]: number[], alt: string) => (
-    <img src={`/durood/akbar/${kind}${i}.png`} width={w} height={h} alt={alt} loading={i < 8 ? 'eager' : 'lazy'} className="block h-auto w-full" />
-  )
+type Props = { urdu: boolean; font: string; size: number }
+
+// Each row in duroodAkbarRows.json is [arabic, stop mark, urdu translation].
+export default function AkbarChart({ urdu, font, size }: Props) {
   return (
     <div className="rounded-3xl bg-gradient-to-b from-gold-300 via-gold-600 to-gold-300 p-[3px] shadow-2xl shadow-black/30">
       <div className="rounded-[21px] bg-green-900 p-2 sm:p-3">
@@ -13,11 +11,17 @@ export default function AkbarChart({ urdu, scale }: { urdu: boolean; scale: numb
           <h3 dir="rtl" lang="ur" className="mx-auto mb-4 w-fit rounded-xl border-2 border-gold-500 bg-green-900 px-10 py-2 font-urdu text-3xl !leading-[2] text-gold-300">
             درودِ اکبر
           </h3>
-          <ol className="mx-auto" style={{ maxWidth: scale }}>
-            {rows.map((r, i) => (
-              <li key={i} className="border-b border-gold-500/40 py-2 last:border-0">
-                {line('a', i, r.a, `Durood Akbar, line ${i + 1}, Arabic`)}
-                {urdu && line('u', i, r.u, `Durood Akbar, line ${i + 1}, Urdu translation`)}
+          <ol className="mx-auto max-w-3xl">
+            {rows.map(([ar, stop, ur], i) => (
+              <li key={i} className="border-b border-gold-500/40 py-2 text-center last:border-0">
+                <p dir="rtl" lang="ar" className="text-green-950" style={{ fontFamily: font, fontSize: size, lineHeight: 2.2 }}>
+                  {ar} {stop}
+                </p>
+                {urdu && (
+                  <p dir="rtl" lang="ur" className="font-urdu text-sm text-gray-700">
+                    {ur}
+                  </p>
+                )}
               </li>
             ))}
           </ol>
