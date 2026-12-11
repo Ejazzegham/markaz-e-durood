@@ -34,13 +34,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'filename and contentType are required' }, { status: 400 })
     }
 
-    const uploadKind = kind === 'pdf' ? 'pdf' : 'image'
-    const allowedTypes = uploadKind === 'pdf' ? ALLOWED_PDF_TYPES : ALLOWED_IMAGE_TYPES
-    const maxSize = uploadKind === 'pdf' ? MAX_PDF_SIZE : MAX_IMAGE_SIZE
+    const uploadKind = kind === 'pdf' || kind === 'audiofile' ? kind : 'image'
+    const allowedTypes =
+      uploadKind === 'pdf' ? ALLOWED_PDF_TYPES
+      : uploadKind === 'audiofile' ? ['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/aac']
+      : ALLOWED_IMAGE_TYPES
+    const maxSize = uploadKind === 'image' ? MAX_IMAGE_SIZE : MAX_PDF_SIZE
 
     if (!allowedTypes.includes(contentType)) {
       return NextResponse.json(
-        { error: uploadKind === 'pdf' ? 'Only PDF files are allowed' : 'Only JPG, PNG, WEBP or GIF images are allowed' },
+        { error: uploadKind === 'pdf' ? 'Only PDF files are allowed' : uploadKind === 'audiofile' ? 'Only MP3, M4A or AAC audio is allowed' : 'Only JPG, PNG, WEBP or GIF images are allowed' },
         { status: 400 }
       )
     }

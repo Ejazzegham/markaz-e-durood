@@ -4,9 +4,9 @@ import type { ReactNode } from 'react'
 // grid pattern, noise texture, gold glow orbs and corner brackets used on
 // the Resources pages, so the Quran Pak section feels native to the rest of the
 // site rather than bolted on.
-export default function QuranBackground({ children }: { children: ReactNode }) {
+export default function QuranBackground({ children, sticky }: { children: ReactNode; sticky?: boolean }) {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-green-950 via-green-850 to-green-950 relative overflow-hidden">
+    <div className={`min-h-screen bg-gradient-to-b from-green-950 via-green-850 to-green-950 relative ${sticky ? 'overflow-clip' : 'overflow-hidden'}`}>
       <div className="absolute inset-0 opacity-[0.04] pointer-events-none">
         <div
           className="absolute inset-0"

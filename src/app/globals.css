@@ -18,6 +18,11 @@
   font-display: swap;
 }
 @font-face {
+  font-family: 'Saleem Quran';
+  src: url('/fonts/SaleemQuran.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
   font-family: 'Jameel Noori Nastaleeq';
   src: url('/fonts/JameelNooriNastaleeq.woff2') format('woff2');
   font-weight: 100 900;

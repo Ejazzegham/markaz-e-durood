@@ -39,6 +39,7 @@ const navItems = [
 const naatCenterNavItems = [
   { href: '/admin/naat-khawan', label: 'Naat Khawan (Profiles)', icon: FaUserTie },
   { href: '/admin/qari', label: 'Qari-e-Quran (Profiles)', icon: FaQuran },
+  { href: '/admin/durood-audio', label: 'Durood Recitations', icon: FaHeadphones },
   { href: '/admin/qari-recitation', label: 'Qari Recitations', icon: FaHeadphones },
   { href: '/admin/naqabat', label: 'Naqabat (Profiles)', icon: FaBullhorn },
   { href: '/admin/naqabat-videos', label: 'Naqabat Videos', icon: FaVideo },

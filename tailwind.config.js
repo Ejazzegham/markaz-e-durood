@@ -56,6 +56,8 @@ module.exports = {
         display: ['var(--font-playfair)', 'Jameel Noori Nastaleeq', 'Georgia', 'serif'],
         // Arabic text (Qur'an, durood, surah names) -> Bombay Black
         arabic: ['Bombay Black', 'Jameel Noori Nastaleeq', 'serif'],
+        // Durood page Arabic
+        saleem: ['Saleem Quran', 'serif'],
         // Urdu text and all translations -> Jameel Noori Nastaleeq
         urdu: ['Jameel Noori Nastaleeq', 'Bombay Black', 'serif'],
       },

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { collection } from '@/lib/db/collection'
+import { DUROODS } from '@/data/duroods'
 
 export type AdminModelKey =
   | 'books'
@@ -16,11 +17,12 @@ export type AdminModelKey =
   | 'naqabat'
   | 'qariRecitation'
   | 'naqabatVideo'
+  | 'duroodAudio'
 
 export interface AdminFieldConfig {
   name: string
   label: string
-  type: 'text' | 'textarea' | 'youtube' | 'image' | 'pdf' | 'checkbox' | 'personSelect' | 'select'
+  type: 'text' | 'textarea' | 'youtube' | 'image' | 'pdf' | 'checkbox' | 'personSelect' | 'select' | 'audiofile'
   required?: boolean
   placeholder?: string
   helpText?: string
@@ -349,6 +351,26 @@ export const adminModels: Record<AdminModelKey, AdminModelConfig> = {
       { name: 'category', label: 'Category', type: 'text', placeholder: 'e.g. General' },
       { name: 'description', label: 'Description', type: 'textarea' },
       { name: 'isFeatured', label: 'Feature this recitation', type: 'checkbox' },
+    ],
+  },
+  duroodAudio: {
+    key: 'duroodAudio',
+    label: 'Durood Recitations (male voices only)',
+    singularLabel: 'Durood Recording',
+    delegate: collection('duroodAudios'),
+    titleField: 'durood',
+    subtitleField: 'track',
+    schema: z.object({
+      durood: z.string().min(1),
+      track: z.string().min(1),
+      reciter: z.string().min(1),
+      audioUrl: z.string().url(),
+    }),
+    fields: [
+      { name: 'durood', label: 'Durood', type: 'select', required: true, options: DUROODS.map((d) => d.name) },
+      { name: 'track', label: 'Track', type: 'select', required: true, options: ['Arabic recitation', 'Urdu translation', 'English translation'] },
+      { name: 'reciter', label: 'Qari / Narrator (male)', type: 'text', required: true },
+      { name: 'audioUrl', label: 'Audio file', type: 'audiofile', required: true, helpText: 'MP3 or M4A, up to 50MB. Male voices only.' },
     ],
   },
   naqabatVideo: {

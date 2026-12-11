@@ -56,7 +56,7 @@ function UploadField({
 }: {
   value: string
   onChange: (url: string) => void
-  kind: 'image' | 'pdf'
+  kind: 'image' | 'pdf' | 'audiofile'
   folder: string
 }) {
   const [uploading, setUploading] = useState(false)
@@ -114,10 +114,10 @@ function UploadField({
       <div className="flex items-center gap-3">
         <label className="flex items-center gap-2 text-xs font-medium text-gray-300 bg-white/5 border border-white/10 hover:border-gold-500/40 rounded-lg px-3 py-2 cursor-pointer transition-colors">
           {uploading ? <FaSpinner className="animate-spin" /> : <FaUpload />}
-          {uploading ? 'Uploading...' : `Upload ${kind === 'pdf' ? 'PDF' : 'Image'}`}
+          {uploading ? 'Uploading...' : `Upload ${kind === 'pdf' ? 'PDF' : kind === 'audiofile' ? 'Audio' : 'Image'}`}
           <input
             type="file"
-            accept={kind === 'pdf' ? 'application/pdf' : 'image/*'}
+            accept={kind === 'pdf' ? 'application/pdf' : kind === 'audiofile' ? '.mp3,.m4a,audio/mpeg,audio/mp4' : 'image/*'}
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0]
@@ -131,6 +131,7 @@ function UploadField({
             <Image src={value} alt="" fill className="object-cover" unoptimized />
           </div>
         )}
+        {value && kind === 'audiofile' && <audio src={value} controls preload="none" className="h-8" />}
         {value && kind === 'pdf' && (
           <span className="text-xs text-green-400 truncate max-w-[160px]">File attached ✓</span>
         )}
@@ -139,7 +140,7 @@ function UploadField({
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={`...or paste a ${kind === 'pdf' ? 'PDF' : 'image'} URL`}
+        placeholder={`...or paste a ${kind === 'pdf' ? 'PDF' : kind === 'audiofile' ? 'audio' : 'image'} URL`}
         className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold-500/50 transition-colors"
       />
       {error && <p className="text-red-400 text-xs">{error}</p>}
@@ -400,7 +401,7 @@ export default function ContentManager({
                 />
               )}
 
-              {(field.type === 'image' || field.type === 'pdf') && (
+              {(field.type === 'image' || field.type === 'pdf' || field.type === 'audiofile') && (
                 <UploadField
                   value={form[field.name] ?? ''}
                   onChange={(url) => setForm({ ...form, [field.name]: url })}

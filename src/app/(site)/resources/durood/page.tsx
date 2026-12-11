@@ -1,163 +1,203 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
-import { FaHeart, FaCopy, FaCheck } from 'react-icons/fa'
+import { FaCheck, FaCopy, FaHeadphones, FaPause, FaPlay, FaRedo } from 'react-icons/fa'
+import QuranBackground, { QuranBottomOrnament } from '@/components/quran/QuranBackground'
 import { DUROODS } from '@/data/duroods'
 
-type View = 'both' | 'urdu' | 'english'
-
-const VIEWS: { key: View; label: string }[] = [
-  { key: 'both', label: 'Urdu + English' },
+const TRACKS = [
+  { key: 'Arabic recitation', label: 'Arabic' },
+  { key: 'Urdu translation', label: 'Urdu translation' },
+  { key: 'English translation', label: 'English translation' },
+]
+const LANGS = [
+  { key: 'both', label: 'Both' },
   { key: 'urdu', label: 'اردو' },
   { key: 'english', label: 'English' },
+  { key: 'none', label: 'Arabic only' },
 ]
+const SIZES = [26, 32, 38, 46, 54]
 
-// The source text separates each verse/phrase with a ❁ ornament, which the
-// Arabic font does not contain. Split on it and draw our own ornament instead.
-const ORNAMENT = '❁'
-const splitVerses = (text: string) =>
-  text.split(ORNAMENT).map((v) => v.trim()).filter(Boolean)
+type Recording = { durood: string; track: string; reciter: string; audioUrl: string }
+
+const pill = (on: boolean) =>
+  `whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300 ${
+    on ? 'bg-gradient-to-b from-gold-400 to-gold-600 font-semibold text-green-950' : 'text-gray-300 hover:text-gold-300'
+  }`
 
 export default function DuroodResources() {
-  const [view, setView] = useState<View>('both')
-  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [id, setId] = useState(DUROODS[0].id)
+  const [lang, setLang] = useState('both')
+  const [size, setSize] = useState(2)
+  const [copied, setCopied] = useState(false)
+  const [recordings, setRecordings] = useState<Recording[]>([])
+  const [track, setTrack] = useState('')
+  const [playing, setPlaying] = useState(false)
+  const [repeat, setRepeat] = useState(false)
+  const audio = useRef<HTMLAudioElement>(null)
+  const reader = useRef<HTMLElement>(null)
 
-  const copy = async (id: string, text: string) => {
+  const durood = DUROODS.find((d) => d.id === id) ?? DUROODS[0]
+  const verses = durood.arabic.split('❁').map((v) => v.trim()).filter(Boolean)
+  const find = (t: string) => recordings.find((r) => r.durood === durood.name && r.track === t)
+  const current = find(track)
+
+  useEffect(() => {
+    const hash = window.location.hash.slice(1)
+    if (DUROODS.some((d) => d.id === hash)) setId(hash)
     try {
-      await navigator.clipboard.writeText(text)
-      setCopiedId(id)
-      setTimeout(() => setCopiedId((c) => (c === id ? null : c)), 1800)
-    } catch {
-      /* clipboard unavailable — fail silently */
+      const saved = JSON.parse(localStorage.getItem('durood-reading') || '{}')
+      if (LANGS.some((l) => l.key === saved.lang)) setLang(saved.lang)
+      if (SIZES[saved.size]) setSize(saved.size)
+    } catch {}
+    fetch('/api/content/duroodAudio')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.items && setRecordings(d.items))
+      .catch(() => {})
+  }, [])
+
+  const save = (nextLang: string, nextSize: number) => {
+    setLang(nextLang)
+    setSize(nextSize)
+    try {
+      localStorage.setItem('durood-reading', JSON.stringify({ lang: nextLang, size: nextSize }))
+    } catch {}
+  }
+
+  const select = (next: string) => {
+    audio.current?.pause()
+    setTrack('')
+    setPlaying(false)
+    setCopied(false)
+    setId(next)
+    window.history.replaceState(null, '', `#${next}`)
+    reader.current?.scrollIntoView()
+  }
+
+  const toggle = (t: string) => {
+    const el = audio.current
+    const rec = find(t)
+    if (!el || !rec) return
+    if (t === track && !el.paused) return el.pause()
+    if (t !== track) {
+      el.src = rec.audioUrl
+      setTrack(t)
     }
+    el.play().catch(() => setPlaying(false))
+  }
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        [durood.name, verses.join('\n'), durood.translationUr, durood.translationEn].join('\n\n')
+      )
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {}
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-16 px-4">
-      <div className="max-w-4xl mx-auto">
-        <Link href="/resources" className="inline-flex items-center gap-2 text-green-600 hover:text-green-800 mb-6">
-          ← Back to Resources
-        </Link>
-
-        <h1 className="text-4xl font-bold text-green-900 mb-3 flex items-center gap-3">
-          <FaHeart className="text-red-500" />
-          Durood Shareef
-        </h1>
-        <p className="text-gray-600 mb-8 max-w-2xl">
-          Durood Shareef is a way of sending blessings and salutations upon the Prophet Muhammad ﷺ.
-          Read the full Arabic text of each Durood below with its Urdu and English translation.
-        </p>
-
-        {/* Translation switcher */}
-        <div className="sticky top-16 z-20 -mx-4 px-4 py-3 bg-gray-50/90 backdrop-blur border-b border-gray-200 mb-8">
-          <div
-            role="tablist"
-            aria-label="Translation language"
-            className="inline-flex rounded-full bg-white border border-gray-200 p-1 shadow-sm"
-          >
-            {VIEWS.map((v) => (
-              <button
-                key={v.key}
-                role="tab"
-                aria-selected={view === v.key}
-                onClick={() => setView(v.key)}
-                className={`px-4 py-1.5 rounded-full text-sm transition-colors ${
-                  view === v.key
-                    ? 'bg-green-800 text-white shadow'
-                    : 'text-gray-600 hover:text-green-800'
-                } ${v.key === 'urdu' ? 'font-urdu !leading-normal text-base' : 'font-semibold'}`}
-              >
-                {v.label}
-              </button>
-            ))}
+    <QuranBackground sticky>
+      {/* Hero */}
+      <section className="relative mb-6 overflow-hidden rounded-3xl border border-gold-500/25 bg-[#030814] shadow-2xl shadow-black/40">
+        <div className="relative h-56 sm:h-72 lg:absolute lg:inset-0 lg:h-full">
+          <Image src="/madina-hero.jpg" alt="Masjid an-Nabawi and the Green Dome at dusk" fill priority sizes="100vw" className="object-cover object-right" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#030814] to-transparent lg:hidden" />
+        </div>
+        <div className="relative px-6 pb-8 sm:px-10 lg:flex lg:min-h-[480px] lg:w-[54%] lg:flex-col lg:justify-center lg:py-10">
+          <h1 className="font-display text-4xl font-bold text-white sm:text-5xl">Durood Shareef</h1>
+          <p dir="rtl" lang="ar" className="my-5 font-saleem text-2xl !leading-[2.3] text-gold-300 sm:text-3xl">
+            إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا
+          </p>
+          <p className="text-sm leading-relaxed text-gray-300 sm:text-base">
+            Allah and His angels send blessings upon the Prophet. O you who believe, send blessings upon him and greet him with peace. (Surah Al-Ahzab 33:56)
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button onClick={() => reader.current?.scrollIntoView()} className={pill(true)}>Start reading</button>
+            <Link href="/durood-count" className={`${pill(false)} border border-gold-500/40`}>Count your Durood</Link>
           </div>
         </div>
+      </section>
 
-        {/* Durood cards */}
-        <div className="space-y-8">
-          {DUROODS.map((d) => {
-            const verses = splitVerses(d.arabic)
-            const copyText = `${d.name}\n\n${verses.join('\n')}\n\n${d.translationUr}\n\n${d.translationEn}`
-            return (
-              <article
-                key={d.id}
-                id={d.id}
-                className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden scroll-mt-40"
-              >
-                {/* Header */}
-                <header className="flex items-start justify-between gap-4 px-6 py-5 bg-gradient-to-r from-green-900 to-green-800">
-                  <div className="min-w-0">
-                    <h2 className="text-xl md:text-2xl font-bold text-white">{d.name}</h2>
-                    <p className="text-gold-300 text-sm mt-1">{d.subtitle}</p>
-                  </div>
-                  <button
-                    onClick={() => copy(d.id, copyText)}
-                    className="flex-shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm transition-colors"
-                    aria-label={`Copy ${d.name}`}
-                  >
-                    {copiedId === d.id ? <FaCheck className="text-gold-300" /> : <FaCopy />}
-                    <span className="hidden sm:inline">{copiedId === d.id ? 'Copied' : 'Copy'}</span>
-                  </button>
-                </header>
-
-                {/* Arabic — Bombay Black */}
-                <div className="px-6 pt-8 pb-6 bg-[#fbf8ee]" dir="rtl" lang="ar">
-                  {verses.map((v, i) => (
-                    <div key={i}>
-                      <p className="font-arabic text-center text-green-950 text-2xl md:text-[34px] !leading-[2.4]">
-                        {v}
-                      </p>
-                      {i < verses.length - 1 && (
-                        <div className="flex items-center justify-center gap-3 my-1 text-gold-500" aria-hidden="true">
-                          <span className="h-px w-12 bg-gold-500/40" />
-                          <span className="text-xs">✦</span>
-                          <span className="h-px w-12 bg-gold-500/40" />
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Translations — Jameel Noori for Urdu */}
-                <div className="px-6 py-6 space-y-6">
-                  {(view === 'both' || view === 'urdu') && (
-                    <section>
-                      <h3 className="text-xs font-semibold text-green-700 mb-2 font-urdu !leading-normal text-sm" dir="rtl" lang="ur">
-                        اردو ترجمہ
-                      </h3>
-                      <p dir="rtl" lang="ur" className="font-urdu text-gray-800 text-lg md:text-xl text-justify">
-                        {d.translationUr}
-                      </p>
-                    </section>
-                  )}
-                  {(view === 'both' || view === 'english') && (
-                    <section>
-                      <h3 className="text-xs font-semibold text-green-700 mb-2">English Translation</h3>
-                      <p className="text-gray-700 leading-relaxed">{d.translationEn}</p>
-                    </section>
-                  )}
-                </div>
-              </article>
-            )
-          })}
-        </div>
-
-        {/* Benefits */}
-        <div className="mt-12 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 md:p-8">
-          <h2 className="text-2xl font-bold text-green-800 mb-3 flex items-center gap-2">
-            <FaHeart className="text-red-500" />
-            Benefits of Sending Durood
-          </h2>
-          <ul className="space-y-2 text-gray-700">
-            <li>✓ Receives blessings from Allah</li>
-            <li>✓ Increases love for the Prophet</li>
-            <li>✓ Sins are forgiven</li>
-            <li>✓ Ranks are elevated</li>
-            <li>✓ Gets closer to the Prophet on Judgement Day</li>
-          </ul>
+      {/* Reading toolbar */}
+      <div className="sticky top-16 z-20 rounded-2xl border border-gold-500/20 bg-green-950/95 p-2 backdrop-blur-xl">
+        <nav aria-label="Choose a Durood" className="flex gap-1 overflow-x-auto">
+          {DUROODS.map((d) => (
+            <button key={d.id} aria-pressed={d.id === id} onClick={() => select(d.id)} className={pill(d.id === id)}>{d.name}</button>
+          ))}
+        </nav>
+        <div className="mt-2 flex items-center gap-2 overflow-x-auto border-t border-white/10 pt-2">
+          {LANGS.map((l) => (
+            <button key={l.key} aria-pressed={lang === l.key} onClick={() => save(l.key, size)} className={pill(lang === l.key)}>{l.label}</button>
+          ))}
+          <span className="ml-auto" />
+          <button aria-label="Smaller Arabic text" disabled={size === 0} onClick={() => save(lang, size - 1)} className={`${pill(false)} disabled:opacity-30`}>A−</button>
+          <button aria-label="Larger Arabic text" disabled={size === SIZES.length - 1} onClick={() => save(lang, size + 1)} className={`${pill(false)} text-lg disabled:opacity-30`}>A+</button>
         </div>
       </div>
-    </div>
+
+      <article ref={reader} className="mx-auto mt-6 max-w-4xl scroll-mt-44">
+        <header className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">{durood.name}</h2>
+            <p className="mt-1 text-sm text-gold-300">{durood.subtitle}</p>
+          </div>
+          <button onClick={copy} className={`${pill(false)} flex items-center gap-2 border border-gold-500/30`}>
+            {copied ? <FaCheck /> : <FaCopy />} {copied ? 'Copied' : 'Copy'}
+          </button>
+        </header>
+
+        {/* Recitation player */}
+        <section className="mb-5 rounded-2xl border border-gold-500/20 bg-green-900/40 p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
+            <FaHeadphones className="text-gold-500" /> Listen
+          </h3>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {TRACKS.map((t) => {
+              const rec = find(t.key)
+              const on = playing && track === t.key
+              return (
+                <button key={t.key} disabled={!rec} onClick={() => toggle(t.key)} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-left enabled:hover:border-gold-500/50 disabled:opacity-50">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-500 text-xs text-green-950">{on ? <FaPause /> : <FaPlay />}</span>
+                  <span>
+                    <span className="block text-sm text-white">{t.label}</span>
+                    <span className="block text-xs text-gray-400">{rec ? rec.reciter : 'Recording coming soon'}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+          <div className={current ? 'mt-3 flex items-center gap-2' : 'hidden'}>
+            <audio ref={audio} controls preload="none" loop={repeat} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} className="h-10 w-full" />
+            <button aria-pressed={repeat} aria-label="Repeat" onClick={() => setRepeat(!repeat)} className={pill(repeat)}><FaRedo /></button>
+          </div>
+        </section>
+
+        {/* Arabic */}
+        <div dir="rtl" lang="ar" className="rounded-3xl border-2 border-gold-500/50 bg-[#fbf8ee] px-5 py-8 text-center sm:px-10">
+          {verses.map((v, i) => (
+            <p key={i} className="border-b border-gold-500/25 py-3 font-saleem text-green-950 last:border-0" style={{ fontSize: SIZES[size], lineHeight: 2.3 }}>{v}</p>
+          ))}
+        </div>
+
+        {/* Translations */}
+        {(lang === 'both' || lang === 'urdu') && (
+          <section dir="rtl" lang="ur" className="mt-5 rounded-2xl border border-gold-500/20 bg-green-900/40 p-6">
+            <h3 className="mb-3 font-urdu text-lg text-gold-400">اردو ترجمہ</h3>
+            <p className="whitespace-pre-line text-justify font-urdu text-xl !leading-[2.4] text-gray-100">{durood.translationUr}</p>
+          </section>
+        )}
+        {(lang === 'both' || lang === 'english') && (
+          <section className="mt-5 rounded-2xl border border-gold-500/20 bg-green-900/40 p-6">
+            <h3 className="mb-3 text-sm font-semibold text-gold-400">English translation</h3>
+            <p className="whitespace-pre-line leading-8 text-gray-200">{durood.translationEn}</p>
+          </section>
+        )}
+      </article>
+
+      <QuranBottomOrnament />
+    </QuranBackground>
   )
 }
