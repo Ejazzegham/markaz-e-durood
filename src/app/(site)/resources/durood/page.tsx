@@ -3,9 +3,20 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import localFont from 'next/font/local'
+import { motion, MotionConfig } from 'framer-motion'
 import { FaCheck, FaCopy, FaHeadphones, FaPause, FaPlay, FaRedo } from 'react-icons/fa'
 import QuranBackground, { QuranBottomOrnament } from '@/components/quran/QuranBackground'
 import { DUROODS } from '@/data/duroods'
+
+// Applied as an inline style so the site-wide :lang(ar) rule in globals.css cannot override it.
+const saleem = localFont({ src: './SaleemQuran.woff2', display: 'swap', adjustFontFallback: false })
+const arabicFont = saleem.style.fontFamily
+
+const rise = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+}
 
 const TRACKS = [
   { key: 'Arabic recitation', label: 'Arabic' },
@@ -26,6 +37,16 @@ const pill = (on: boolean) =>
   `whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300 ${
     on ? 'bg-gradient-to-b from-gold-400 to-gold-600 font-semibold text-green-950' : 'text-gray-300 hover:text-gold-300'
   }`
+
+// A pill whose gold background slides to the chosen option.
+function Option({ on, group, onClick, children }: { on: boolean; group: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button aria-pressed={on} onClick={onClick} className={`relative whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition-colors ${on ? 'font-semibold text-green-950' : 'text-gray-300 hover:text-gold-300'}`}>
+      {on && <motion.span layoutId={group} className="absolute inset-0 rounded-full bg-gradient-to-b from-gold-400 to-gold-600" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+      <span className="relative">{children}</span>
+    </button>
+  )
+}
 
 export default function DuroodResources() {
   const [id, setId] = useState(DUROODS[0].id)
@@ -99,47 +120,53 @@ export default function DuroodResources() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <QuranBackground sticky>
-      {/* Hero */}
-      <section className="relative mb-6 overflow-hidden rounded-3xl border border-gold-500/25 bg-[#030814] shadow-2xl shadow-black/40">
-        <div className="relative h-56 sm:h-72 lg:absolute lg:inset-0 lg:h-full">
-          <Image src="/madina-hero.jpg" alt="Masjid an-Nabawi and the Green Dome at dusk" fill priority sizes="100vw" className="object-cover object-right" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#030814] to-transparent lg:hidden" />
-        </div>
-        <div className="relative px-6 pb-8 sm:px-10 lg:flex lg:min-h-[480px] lg:w-[54%] lg:flex-col lg:justify-center lg:py-10">
-          <h1 className="font-display text-4xl font-bold text-white sm:text-5xl">Durood Shareef</h1>
-          <p dir="rtl" lang="ar" className="my-5 font-saleem text-2xl !leading-[2.3] text-gold-300 sm:text-3xl">
+      {/* Hero: same height as the Quran Pak hero */}
+      <section className="relative mb-8 h-[220px] overflow-hidden rounded-3xl border border-gold-500/20 shadow-2xl shadow-black/30 sm:h-[300px] lg:h-[360px]">
+        <motion.div className="absolute inset-0" initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 2.4, ease: 'easeOut' }}>
+          <Image src="/madina-hero.jpg" alt="Masjid an-Nabawi and the Green Dome at dusk" fill priority sizes="(max-width: 1024px) 100vw, 1600px" className="object-cover object-right" />
+        </motion.div>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#030814]/95 via-[#030814]/70 to-transparent" />
+        <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.18 } } }} className="relative z-10 flex h-full max-w-2xl flex-col justify-center px-6 sm:px-10 lg:px-14">
+          <motion.h1 variants={rise} className="font-display text-2xl font-bold text-white sm:text-4xl lg:text-5xl">Durood Shareef</motion.h1>
+          <motion.p variants={rise} dir="rtl" lang="ar" className="my-2 text-base text-gold-300 sm:text-xl lg:text-2xl" style={{ fontFamily: arabicFont, lineHeight: 2 }}>
             إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا
-          </p>
-          <p className="text-sm leading-relaxed text-gray-300 sm:text-base">
-            Allah and His angels send blessings upon the Prophet. O you who believe, send blessings upon him and greet him with peace. (Surah Al-Ahzab 33:56)
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          </motion.p>
+          <motion.p variants={rise} className="hidden text-sm text-gray-300 sm:block">
+            Allah and His angels send blessings upon the Prophet. O you who believe, send blessings upon him and greet him with peace. (33:56)
+          </motion.p>
+          <motion.div variants={rise} className="mt-2 flex flex-wrap gap-3 sm:mt-4">
             <button onClick={() => reader.current?.scrollIntoView()} className={pill(true)}>Start reading</button>
             <Link href="/durood-count" className={`${pill(false)} border border-gold-500/40`}>Count your Durood</Link>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </section>
 
-      {/* Reading toolbar */}
-      <div className="sticky top-16 z-20 rounded-2xl border border-gold-500/20 bg-green-950/95 p-2 backdrop-blur-xl">
-        <nav aria-label="Choose a Durood" className="flex gap-1 overflow-x-auto">
-          {DUROODS.map((d) => (
-            <button key={d.id} aria-pressed={d.id === id} onClick={() => select(d.id)} className={pill(d.id === id)}>{d.name}</button>
-          ))}
-        </nav>
-        <div className="mt-2 flex items-center gap-2 overflow-x-auto border-t border-white/10 pt-2">
-          {LANGS.map((l) => (
-            <button key={l.key} aria-pressed={lang === l.key} onClick={() => save(l.key, size)} className={pill(lang === l.key)}>{l.label}</button>
-          ))}
-          <span className="ml-auto" />
-          <button aria-label="Smaller Arabic text" disabled={size === 0} onClick={() => save(lang, size - 1)} className={`${pill(false)} disabled:opacity-30`}>A−</button>
-          <button aria-label="Larger Arabic text" disabled={size === SIZES.length - 1} onClick={() => save(lang, size + 1)} className={`${pill(false)} text-lg disabled:opacity-30`}>A+</button>
+      {/* Reading toolbar, centred */}
+      <motion.div layoutRoot className="sticky top-16 z-20 rounded-2xl border border-gold-500/20 bg-green-950/95 p-2 backdrop-blur-xl">
+        <motion.nav layoutScroll aria-label="Choose a Durood" className="overflow-x-auto">
+          <div className="mx-auto flex w-max gap-1">
+            {DUROODS.map((d) => (
+              <Option key={d.id} group="durood" on={d.id === id} onClick={() => select(d.id)}>{d.name}</Option>
+            ))}
+          </div>
+        </motion.nav>
+        <div className="mt-2 border-t border-white/10 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-1">
+            {LANGS.map((l) => (
+              <Option key={l.key} group="lang" on={lang === l.key} onClick={() => save(l.key, size)}>{l.label}</Option>
+            ))}
+            <span className="mx-2 h-5 w-px bg-white/15" />
+            <button aria-label="Smaller Arabic text" disabled={size === 0} onClick={() => save(lang, size - 1)} className={`${pill(false)} disabled:opacity-30`}>A−</button>
+            <button aria-label="Larger Arabic text" disabled={size === SIZES.length - 1} onClick={() => save(lang, size + 1)} className={`${pill(false)} text-lg disabled:opacity-30`}>A+</button>
+          </div>
         </div>
-      </div>
+      </motion.div>
 
       <article ref={reader} className="mx-auto mt-6 max-w-4xl scroll-mt-44">
-        <header className="mb-5 flex items-start justify-between gap-4">
+        <motion.div key={id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+        <header className="mb-5 flex flex-col items-center gap-3 text-center">
           <div>
             <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">{durood.name}</h2>
             <p className="mt-1 text-sm text-gold-300">{durood.subtitle}</p>
@@ -160,7 +187,10 @@ export default function DuroodResources() {
               const on = playing && track === t.key
               return (
                 <button key={t.key} disabled={!rec} onClick={() => toggle(t.key)} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-left enabled:hover:border-gold-500/50 disabled:opacity-50">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-500 text-xs text-green-950">{on ? <FaPause /> : <FaPlay />}</span>
+                  <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-500 text-xs text-green-950">
+                    {on && <span className="absolute inset-0 animate-ping rounded-full bg-gold-500/50 motion-reduce:hidden" />}
+                    <span className="relative">{on ? <FaPause /> : <FaPlay />}</span>
+                  </span>
                   <span>
                     <span className="block text-sm text-white">{t.label}</span>
                     <span className="block text-xs text-gray-400">{rec ? rec.reciter : 'Recording coming soon'}</span>
@@ -178,7 +208,7 @@ export default function DuroodResources() {
         {/* Arabic */}
         <div dir="rtl" lang="ar" className="rounded-3xl border-2 border-gold-500/50 bg-[#fbf8ee] px-5 py-8 text-center sm:px-10">
           {verses.map((v, i) => (
-            <p key={i} className="border-b border-gold-500/25 py-3 font-saleem text-green-950 last:border-0" style={{ fontSize: SIZES[size], lineHeight: 2.3 }}>{v}</p>
+            <motion.p key={i} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="border-b border-gold-500/25 py-3 text-green-950 last:border-0" style={{ fontFamily: arabicFont, fontSize: SIZES[size], lineHeight: 2.3 }}>{v}</motion.p>
           ))}
         </div>
 
@@ -195,9 +225,11 @@ export default function DuroodResources() {
             <p className="whitespace-pre-line leading-8 text-gray-200">{durood.translationEn}</p>
           </section>
         )}
+        </motion.div>
       </article>
 
       <QuranBottomOrnament />
     </QuranBackground>
+    </MotionConfig>
   )
 }
