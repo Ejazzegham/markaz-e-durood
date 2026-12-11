@@ -225,6 +225,7 @@ export default function FacebookSection() {
                   >
                     {post.image && (
                       <div className="relative w-full aspect-video overflow-hidden bg-black">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={post.image}
                           alt=""
