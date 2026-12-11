@@ -13,10 +13,7 @@ export interface TranslationOption {
 }
 
 export const TRANSLATIONS: TranslationOption[] = [
-  { edition: 'ur.jalandhry', label: 'Jalandhry', language: 'Urdu', rtl: true },
   { edition: 'ur.kanzuliman', label: 'Kanz-ul-Iman (Ahmed Raza Khan)', language: 'Urdu', rtl: true },
-  { edition: 'en.sahih', label: 'Saheeh International', language: 'English' },
-  { edition: 'en.pickthall', label: 'Pickthall', language: 'English' },
 ]
 
 export interface ReciterOption {
@@ -43,9 +40,6 @@ export interface TafsirOption {
 
 export const TAFSIRS: TafsirOption[] = [
   { slug: 'ur-tafseer-ibn-e-kaseer', label: 'Ibn Kathir', language: 'Urdu', rtl: true },
-  { slug: 'tafsir-bayan-ul-quran', label: 'Bayan-ul-Quran (Dr. Israr Ahmad)', language: 'Urdu', rtl: true },
-  { slug: 'en-tafisr-ibn-kathir', label: 'Ibn Kathir', language: 'English' },
-  { slug: 'tafsir-al-jalalayn', label: 'Al-Jalalayn', language: 'English' },
 ]
 
 export type QuranTheme = 'dark' | 'sepia' | 'light'
@@ -56,7 +50,7 @@ export const THEME_OPTIONS: { value: QuranTheme; label: string }[] = [
   { value: 'light', label: 'Light' },
 ]
 
-export const DEFAULT_TRANSLATION_EDITION = 'ur.jalandhry'
+export const DEFAULT_TRANSLATION_EDITION = 'ur.kanzuliman'
 export const DEFAULT_RECITER_EDITION = 'ar.alafasy'
 export const DEFAULT_TAFSIR_SLUG = 'ur-tafseer-ibn-e-kaseer'
 export const DEFAULT_THEME: QuranTheme = 'dark'

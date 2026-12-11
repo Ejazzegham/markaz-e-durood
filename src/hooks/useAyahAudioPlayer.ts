@@ -92,8 +92,8 @@ export function useAyahAudioPlayer(ayahs: PlayableAyah[]) {
     setPlayingNumber(null)
   }, [])
 
-  const playAll = useCallback(() => {
-    const first = ayahsRef.current.find((a) => a.audio)
+  const playAll = useCallback((from?: number) => {
+    const first = ayahsRef.current.find((a) => a.audio && (typeof from !== 'number' || a.number === from))
     if (!first?.audio) return
     continuousRef.current = true
     setContinuous(true)
