@@ -10,6 +10,7 @@ import QuranBackground, { QuranBottomOrnament } from '@/components/quran/QuranBa
 import { DUROODS } from '@/data/duroods'
 import { TAJ_ROWS } from '@/data/duroodTaj'
 import TajChart from './TajChart'
+import AkbarChart from './AkbarChart'
 
 // Applied as an inline style so the site-wide :lang(ar) rule in globals.css cannot override it.
 const saleem = localFont({ src: './SaleemQuran.woff2', display: 'swap', adjustFontFallback: false })
@@ -173,9 +174,9 @@ export default function DuroodResources() {
             <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">{durood.name}</h2>
             <p className="mt-1 text-sm text-gold-300">{durood.subtitle}</p>
           </div>
-          <button onClick={copy} className={`${pill(false)} flex items-center gap-2 border border-gold-500/30`}>
+          {id !== 'akbar' && <button onClick={copy} className={`${pill(false)} flex items-center gap-2 border border-gold-500/30`}>
             {copied ? <FaCheck /> : <FaCopy />} {copied ? 'Copied' : 'Copy'}
-          </button>
+          </button>}
         </header>
 
         {/* Recitation player */}
@@ -210,6 +211,8 @@ export default function DuroodResources() {
         {/* Durood-e-Taj has its own word-by-word chart */}
         {id === 'taj' ? (
           <TajChart rows={TAJ_ROWS} bismillah={verses[0]} font={arabicFont} size={Math.round(SIZES[size] * 0.64)} urdu={lang === 'both' || lang === 'urdu'} />
+        ) : id === 'akbar' ? (
+          <AkbarChart urdu={lang === 'both' || lang === 'urdu'} scale={420 + size * 120} />
         ) : (
         <div dir="rtl" lang="ar" className="rounded-3xl border-2 border-gold-500/50 bg-[#fbf8ee] px-5 py-8 text-center sm:px-10">
           {verses.map((v, i) => (
@@ -219,7 +222,7 @@ export default function DuroodResources() {
         )}
 
         {/* Translations */}
-        {id !== 'taj' && (lang === 'both' || lang === 'urdu') && (
+        {id !== 'taj' && id !== 'akbar' && (lang === 'both' || lang === 'urdu') && (
           <section dir="rtl" lang="ur" className="mt-5 rounded-2xl border border-gold-500/20 bg-green-900/40 p-6">
             <h3 className="mb-3 font-urdu text-lg text-gold-400">اردو ترجمہ</h3>
             <p className="whitespace-pre-line text-justify font-urdu text-xl !leading-[2.4] text-gray-100">{durood.translationUr}</p>
