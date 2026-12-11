@@ -14,6 +14,7 @@ export interface TranslationOption {
 
 export const TRANSLATIONS: TranslationOption[] = [
   { edition: 'ur.kanzuliman', label: 'Kanz-ul-Iman (Ahmed Raza Khan)', language: 'Urdu', rtl: true },
+  { edition: 'en.ahmedraza', label: 'Kanz-ul-Iman (Ahmed Raza Khan)', language: 'English' },
 ]
 
 export interface ReciterOption {
@@ -40,6 +41,55 @@ export interface TafsirOption {
 
 export const TAFSIRS: TafsirOption[] = [
   { slug: 'ur-tafseer-ibn-e-kaseer', label: 'Ibn Kathir', language: 'Urdu', rtl: true },
+  { slug: 'en-tafisr-ibn-kathir', label: 'Ibn Kathir', language: 'English' },
+  { slug: 'en-al-jalalayn', label: 'Jalalain', language: 'English' },
+]
+
+// ── Reader text sources (translation + tafseer, Urdu and English) ──────────
+// 'alquran' = api.alquran.cloud edition, 'cdn' = spa5k/tafsir_api slug,
+// 'local'   = your own files in /public/quran-data/<dir>/<surah>.json, either
+//             ["ayah 1 text", "ayah 2 text", ...] or {"1": "...", "2": "..."}.
+export type TextSource =
+  | { kind: 'alquran'; edition: string }
+  | { kind: 'cdn'; slug: string }
+  | { kind: 'local'; dir: string }
+
+export type ReaderLang = 'ur' | 'en'
+
+export interface ReaderBook {
+  id: string
+  label: string
+  urLabel: string
+  ur: TextSource
+  en: TextSource
+}
+
+/** Tarjuma shown in the left column for the whole surah / para */
+export const TARJUMA: ReaderBook = {
+  id: 'kanz-ul-iman',
+  label: 'Kanz-ul-Iman',
+  urLabel: 'کنزالایمان',
+  ur: { kind: 'alquran', edition: 'ur.kanzuliman' },
+  en: { kind: 'alquran', edition: 'en.ahmedraza' },
+}
+
+/** Tafseer books shown in the right column for the selected ayah */
+export const TAFSEER_BOOKS: ReaderBook[] = [
+  {
+    id: 'ibn-kathir',
+    label: 'Ibn Kathir',
+    urLabel: 'تفسیر ابن کثیر',
+    ur: { kind: 'cdn', slug: 'ur-tafseer-ibn-e-kaseer' },
+    en: { kind: 'cdn', slug: 'en-tafisr-ibn-kathir' },
+  },
+  {
+    id: 'jalalain',
+    label: 'Jalalain',
+    urLabel: 'تفسیر جلالین',
+    // No free public API carries Urdu Jalalain — add the files yourself
+    ur: { kind: 'local', dir: 'jalalain-ur' },
+    en: { kind: 'cdn', slug: 'en-al-jalalayn' },
+  },
 ]
 
 export type QuranTheme = 'dark' | 'sepia' | 'light'

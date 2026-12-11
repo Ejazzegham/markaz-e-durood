@@ -166,6 +166,55 @@ export async function fetchTafsir(
   return stripHtml(raw)
 }
 
+const localCache = new Map<string, Promise<Record<number, string>>>()
+
+/**
+ * Load one surah of a locally hosted text from /public/quran-data/<dir>/<surah>.json.
+ * Accepts an array (index 0 = ayah 1) or an object keyed by ayah number.
+ */
+export function fetchLocalSurah(dir: string, surahNumber: number): Promise<Record<number, string>> {
+  const key = `${dir}/${surahNumber}`
+  if (!localCache.has(key)) {
+    const p = fetch(`/quran-data/${dir}/${surahNumber}.json`)
+      .then((r) => {
+        if (!r.ok) throw new Error('missing')
+        return r.json()
+      })
+      .then((d: unknown) => {
+        const out: Record<number, string> = {}
+        if (Array.isArray(d)) d.forEach((t, i) => (out[i + 1] = String(t ?? '')))
+        else if (d && typeof d === 'object') Object.entries(d).forEach(([k, t]) => (out[Number(k)] = String(t ?? '')))
+        return out
+      })
+    p.catch(() => localCache.delete(key))
+    localCache.set(key, p)
+  }
+  return localCache.get(key)!
+}
+
+/**
+ * Tafseer for one ayah from any source. Some tafseers (Ibn Kathir) explain a
+ * group of ayahs under the first one, so when an ayah is empty we look back a
+ * few ayahs and say so via `from`.
+ */
+export async function fetchTafsirFrom(
+  source: import('./constants').TextSource,
+  surahNumber: number,
+  ayahNumberInSurah: number
+): Promise<{ text: string; from: number }> {
+  for (let n = ayahNumberInSurah; n >= Math.max(1, ayahNumberInSurah - 8); n--) {
+    try {
+      let text = ''
+      if (source.kind === 'cdn') text = await fetchTafsir(source.slug, surahNumber, n)
+      else if (source.kind === 'local') text = stripHtml((await fetchLocalSurah(source.dir, surahNumber))[n] ?? '')
+      if (text) return { text, from: n }
+    } catch (e) {
+      if (source.kind === 'local' && (e as Error).message === 'missing') throw e
+    }
+  }
+  throw new Error('Tafsir is not available for this ayah')
+}
+
 /** Build the CDN URL for a full-surah audio recitation (not per-ayah). */
 export function getSurahAudioUrl(reciterEdition: string, surahNumber: number, bitrate: 64 | 128 = 128): string {
   return `${AUDIO_CDN_BASE}/audio-surah/${bitrate}/${reciterEdition}/${surahNumber}.mp3`
