@@ -8,6 +8,8 @@ import { motion, MotionConfig } from 'framer-motion'
 import { FaCheck, FaCopy, FaHeadphones, FaPause, FaPlay, FaRedo } from 'react-icons/fa'
 import QuranBackground, { QuranBottomOrnament } from '@/components/quran/QuranBackground'
 import { DUROODS } from '@/data/duroods'
+import { TAJ_ROWS } from '@/data/duroodTaj'
+import TajChart from './TajChart'
 
 // Applied as an inline style so the site-wide :lang(ar) rule in globals.css cannot override it.
 const saleem = localFont({ src: './SaleemQuran.woff2', display: 'swap', adjustFontFallback: false })
@@ -164,7 +166,7 @@ export default function DuroodResources() {
         </div>
       </motion.div>
 
-      <article ref={reader} className="mx-auto mt-6 max-w-4xl scroll-mt-44">
+      <article ref={reader} className={`mx-auto mt-6 scroll-mt-44 ${id === 'taj' ? 'max-w-7xl' : 'max-w-4xl'}`}>
         <motion.div key={id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
         <header className="mb-5 flex flex-col items-center gap-3 text-center">
           <div>
@@ -205,15 +207,19 @@ export default function DuroodResources() {
           </div>
         </section>
 
-        {/* Arabic */}
+        {/* Durood-e-Taj has its own word-by-word chart */}
+        {id === 'taj' ? (
+          <TajChart rows={TAJ_ROWS} bismillah={verses[0]} font={arabicFont} size={Math.round(SIZES[size] * 0.64)} urdu={lang === 'both' || lang === 'urdu'} />
+        ) : (
         <div dir="rtl" lang="ar" className="rounded-3xl border-2 border-gold-500/50 bg-[#fbf8ee] px-5 py-8 text-center sm:px-10">
           {verses.map((v, i) => (
             <motion.p key={i} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="border-b border-gold-500/25 py-3 text-green-950 last:border-0" style={{ fontFamily: arabicFont, fontSize: SIZES[size], lineHeight: 2.3 }}>{v}</motion.p>
           ))}
         </div>
+        )}
 
         {/* Translations */}
-        {(lang === 'both' || lang === 'urdu') && (
+        {id !== 'taj' && (lang === 'both' || lang === 'urdu') && (
           <section dir="rtl" lang="ur" className="mt-5 rounded-2xl border border-gold-500/20 bg-green-900/40 p-6">
             <h3 className="mb-3 font-urdu text-lg text-gold-400">اردو ترجمہ</h3>
             <p className="whitespace-pre-line text-justify font-urdu text-xl !leading-[2.4] text-gray-100">{durood.translationUr}</p>
