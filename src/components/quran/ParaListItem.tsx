@@ -24,7 +24,7 @@ export default function ParaListItem({ para }: { para: ParaMeta }) {
 
       <div className="relative flex-1 min-w-0">
         <h3 className="text-white font-semibold text-[15px] group-hover:text-gold-50 transition-colors">Para {para.number}</h3>
-        <span className="text-gold-500/70 text-base" style={{ fontFamily: "'Amiri', serif" }}>
+        <span className="text-gold-500/70 text-base font-arabic" lang="ar">
           {para.arabicStart}
         </span>
       </div>

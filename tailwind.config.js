@@ -49,9 +49,15 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['var(--font-playfair)', 'Georgia', 'serif'],
-        arabic: ['var(--font-amiri)', 'serif'],
+        // Latin text uses Inter / Playfair. Inter and Playfair have no
+        // Arabic-script glyphs, so any Arabic/Urdu text that is not
+        // explicitly tagged falls through to Jameel Noori (Urdu).
+        sans: ['var(--font-inter)', 'Jameel Noori Nastaleeq', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['var(--font-playfair)', 'Jameel Noori Nastaleeq', 'Georgia', 'serif'],
+        // Arabic text (Qur'an, durood, surah names) -> Bombay Black
+        arabic: ['Bombay Black', 'Jameel Noori Nastaleeq', 'serif'],
+        // Urdu text and all translations -> Jameel Noori Nastaleeq
+        urdu: ['Jameel Noori Nastaleeq', 'Bombay Black', 'serif'],
       },
       boxShadow: {
         gold: '0 0 0 1px rgba(212,175,55,0.2), 0 8px 24px -8px rgba(212,175,55,0.25)',

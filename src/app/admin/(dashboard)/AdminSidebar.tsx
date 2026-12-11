@@ -148,10 +148,10 @@ export default function AdminSidebar({
   const Brand = (
     <div className="flex items-center gap-3 px-5 py-6 border-b border-white/10">
       <div className="relative w-9 h-9 rounded-lg overflow-hidden bg-white/5 border border-gold-500/20 flex-shrink-0">
-        <Image src="/logo.png" alt="Markaz-e-Durood" fill className="object-contain p-1" />
+        <Image src="/logo.png" alt="Markaz e Duroods" fill className="object-contain p-1" />
       </div>
       <div className="min-w-0">
-        <p className="text-white font-semibold text-sm truncate">Markaz-e-Durood</p>
+        <p className="text-white font-semibold text-sm truncate">Markaz e Duroods</p>
         <p className="text-gray-500 text-xs">Admin Panel</p>
       </div>
     </div>
@@ -244,7 +244,7 @@ export default function AdminSidebar({
       <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-ink-900/95 backdrop-blur-md">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="relative w-7 h-7 rounded-md overflow-hidden bg-white/5 border border-gold-500/20 flex-shrink-0">
-            <Image src="/logo.png" alt="Markaz-e-Durood" fill className="object-contain p-0.5" />
+            <Image src="/logo.png" alt="Markaz e Duroods" fill className="object-contain p-0.5" />
           </div>
           <div className="min-w-0">
             <p className="text-white font-semibold text-sm leading-tight truncate">{activeLabel}</p>

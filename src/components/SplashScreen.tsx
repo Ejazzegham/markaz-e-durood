@@ -50,7 +50,7 @@ export default function SplashScreen({ children }: SplashScreenProps) {
           <div className="relative w-32 h-32 md:w-40 md:h-40 mb-6 animate-pulse-slow">
             <Image
               src="/logo.png"
-              alt="Markaz-e-Durood"
+              alt="Markaz e Duroods"
               fill
               className="object-contain"
               priority

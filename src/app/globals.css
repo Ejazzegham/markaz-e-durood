@@ -2,8 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&display=swap');
+/* ============================================
+   CUSTOM FONTS (self-hosted, /public/fonts)
+   - Bombay Black  -> all ARABIC text (Qur'an ayahs, durood, surah
+                      names, Arabic month names, etc.)
+   - Jameel Noori  -> all URDU text and every translation
+   Subset + compressed to WOFF2 so they load fast. font-display: swap
+   shows readable text immediately and swaps once the font arrives.
+   ============================================ */
+@font-face {
+  font-family: 'Bombay Black';
+  src: url('/fonts/BombayBlack.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Jameel Noori Nastaleeq';
+  src: url('/fonts/JameelNooriNastaleeq.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* ============================================
    DESIGN TOKENS (mirrors tailwind.config.js so
@@ -16,6 +36,10 @@
   --brand-green-900: #1a4d2e;
   --brand-green-950: #0a1a10;
   --brand-ink-950: #02070d;
+
+  /* Script-specific font stacks */
+  --font-arabic: 'Bombay Black', 'Jameel Noori Nastaleeq', serif;
+  --font-urdu: 'Jameel Noori Nastaleeq', 'Bombay Black', serif;
 }
 
 /* ============================================
@@ -74,11 +98,12 @@ body::-webkit-scrollbar {
   padding-right: 80px;
 }
 
-/* Qur'anic ayah — Amiri, the classical Arabic naskh font */
+/* Qur'anic ayah — Bombay Black (Arabic font) */
 .durood-ayah {
-  font-family: 'Amiri', serif;
+  font-family: var(--font-arabic);
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 400;
+  line-height: 1.6;
   color: var(--brand-gold);
 }
 
@@ -86,9 +111,13 @@ body::-webkit-scrollbar {
    so the two scripts don't get muddled together in the ticker */
 .durood-translation {
   font-size: 20px;
-  font-weight: 600;
-  line-height: normal;
+  font-weight: 400;
   color: #f4e4c1;
+}
+
+/* Beat the generic .font-urdu line-height so the ticker keeps its height */
+.durood-item .durood-translation {
+  line-height: 1.9;
 }
 
 .durood-translation-label {
@@ -103,19 +132,43 @@ body::-webkit-scrollbar {
 }
 
 /* ============================================
-   PROFESSIONAL URDU TYPOGRAPHY
-   Noto Nastaliq Urdu renders proper Nastaliq
-   ligatures/shaping — far more readable than
-   whatever fallback the browser/OS picks for
-   Urdu by default.
+   PROFESSIONAL ARABIC + URDU TYPOGRAPHY
+   Rule of the site:
+     .font-arabic / lang="ar"  -> Bombay Black
+     .font-urdu   / lang="ur"  -> Jameel Noori Nastaleeq
+   Any other Arabic-script text that is not tagged falls back to
+   Jameel Noori (see the global body stack in tailwind.config.js),
+   so nothing ever renders in a random system font.
+   Both fonts have tall ascenders / deep descenders, so they get
+   generous line-height to keep diacritics from colliding.
    ============================================ */
-.font-urdu {
-  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
-  direction: rtl;
-  line-height: 2.15;
+.font-arabic,
+:lang(ar) {
+  font-family: var(--font-arabic);
+  line-height: 2;
   letter-spacing: 0;
+  font-weight: 400;
+  font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+.font-urdu,
+:lang(ur) {
+  font-family: var(--font-urdu);
+  direction: rtl;
+  line-height: 2.25;
+  letter-spacing: 0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Bold on these fonts would be faux-bold smearing; Bombay Black is
+   already a heavy face and Nastaliq loses its calligraphic shape. */
+.font-arabic,
+.font-urdu {
+  font-synthesis: none;
 }
 
 .divider {

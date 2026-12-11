@@ -58,14 +58,14 @@ export default function Footer() {
               {/* Logo - No Box */}
               <Image
                 src="/logo.png"
-                alt="Markaz-e-Durood"
+                alt="Markaz e Duroods"
                 width={64}
                 height={64}
                 className="w-12 h-12 sm:w-16 sm:h-16 object-contain flex-shrink-0"
               />
               <div>
                 <h3 className="text-lg sm:text-2xl font-bold text-white tracking-wide">
-                  MARKAZ E DUROOD
+                  MARKAZ E DUROODS
                 </h3>
               
               </div>
@@ -212,7 +212,7 @@ export default function Footer() {
         <div className="border-t border-white/10 mt-10 sm:mt-12 pt-6 sm:pt-8">
           <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-5 md:gap-4">
             <p className="text-gray-500 text-xs sm:text-sm text-center md:text-left order-1">
-              © {new Date().getFullYear()} <span className="text-gold-400 font-semibold">Markaz E Durood</span>. All rights reserved.
+              © {new Date().getFullYear()} <span className="text-gold-400 font-semibold">Markaz E Duroods</span>. All rights reserved.
             </p>
 
             {/* Powered by — centered, animated */}

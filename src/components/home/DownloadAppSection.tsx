@@ -5,7 +5,7 @@ import { FaApple, FaGooglePlay, FaMobileAlt } from 'react-icons/fa'
 //
 // IMPORTANT — placeholder links:
 // The href values below (APP_STORE_URL / PLAY_STORE_URL) are placeholders.
-// Once the Markaz-e-Durood app is published, replace them with the real
+// Once the Markaz e Duroods app is published, replace them with the real
 // App Store and Google Play listing URLs, e.g.
 //   https://apps.apple.com/app/idXXXXXXXXXX
 //   https://play.google.com/store/apps/details?id=com.yourcompany.app
@@ -28,7 +28,7 @@ export default function DownloadAppSection() {
         </div>
 
         <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
-          Take Markaz-e-Durood <span className="text-gold-500">Wherever You Go</span>
+          Take Markaz e Duroods <span className="text-gold-500">Wherever You Go</span>
         </h2>
         <p className="text-gray-300 text-sm sm:text-base max-w-xl mx-auto mb-8">
           Recite, count and share Durood Shareef on the go. Download the app for Android and iOS.

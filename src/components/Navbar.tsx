@@ -253,11 +253,11 @@ export default function Navbar() {
             {/* Brand */}
             <Link href="/" className="flex items-center gap-2.5 group flex-shrink-0 justify-self-start">
               <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-gold-500/20 to-transparent ring-1 ring-gold-500/30 p-1 group-hover:ring-gold-500/60 transition-all duration-300">
-                <Image src="/logo.png" alt="Markaz-e-Durood" fill sizes="36px" priority className="object-contain p-1" />
+                <Image src="/logo.png" alt="Markaz e Duroods" fill sizes="36px" priority className="object-contain p-1" />
               </div>
               <div className="flex flex-col leading-none">
                 <span className="text-[13px] font-semibold tracking-[0.14em] uppercase whitespace-nowrap text-white group-hover:text-gold-400 transition-colors duration-300">
-                  Markaz-e-Durood
+                  Markaz e Duroods
                 </span>
                 <span className="hidden sm:block mt-1 text-[8.5px] tracking-[0.32em] uppercase text-gold-500/70">
                   Salawat · Naat · Quran
@@ -607,7 +607,7 @@ export default function Navbar() {
                 <FaInstagram className="text-xs" />
               </a>
             </div>
-            <p className="text-center text-[11px] text-gray-500">© {new Date().getFullYear()} Markaz-e-Durood. All rights reserved.</p>
+            <p className="text-center text-[11px] text-gray-500">© {new Date().getFullYear()} Markaz e Duroods. All rights reserved.</p>
           </div>
         </div>
       </div>

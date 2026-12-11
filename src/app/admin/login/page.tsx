@@ -46,10 +46,10 @@ function LoginForm() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="relative w-16 h-16 mx-auto mb-4">
-            <Image src="/logo.png" alt="Markaz-e-Durood" fill className="object-contain" />
+            <Image src="/logo.png" alt="Markaz e Duroods" fill className="object-contain" />
           </div>
           <h1 className="text-xl font-bold text-white">Admin Login</h1>
-          <p className="text-gray-500 text-sm mt-1">Markaz-e-Durood content management</p>
+          <p className="text-gray-500 text-sm mt-1">Markaz e Duroods content management</p>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-4">

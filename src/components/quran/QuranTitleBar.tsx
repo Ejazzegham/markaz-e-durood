@@ -45,7 +45,7 @@ export default function QuranTitleBar({ backHref, icon, titleWhite, titleGold, s
               <div className="min-w-0">
                 <h1 className="text-2xl md:text-3xl font-bold tracking-tight truncate">
                   <span className="text-white">{titleWhite}</span>
-                  {titleGold && <span className="text-gold-500"> {titleGold}</span>}
+                  {titleGold && <span className="font-arabic text-gold-500" lang="ar"> {titleGold}</span>}
                 </h1>
                 {subtitle && <p className="text-gray-400 text-xs hidden sm:block truncate">{subtitle}</p>}
               </div>

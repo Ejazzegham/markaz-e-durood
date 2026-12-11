@@ -107,7 +107,7 @@ function FallbackWidget() {
             Join our community on Facebook
           </h3>
           <p className="text-gray-400 text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed">
-            Our Facebook page is where the Markaz-e-Durood community gathers
+            Our Facebook page is where the Markaz e Duroods community gathers
             between visits to the site — daily reminders to recite Durood
             Shareef, announcements for upcoming mehfils and gatherings,
             photographs and short clips from our programs, and, from time to

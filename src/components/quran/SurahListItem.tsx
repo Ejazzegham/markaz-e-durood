@@ -26,7 +26,7 @@ export default function SurahListItem({ surah }: { surah: SurahMeta }) {
       <div className="relative flex-1 min-w-0">
         <div className="flex items-baseline justify-between gap-2">
           <h3 className="text-white font-semibold text-[15px] truncate group-hover:text-gold-50 transition-colors">{surah.name}</h3>
-          <span className="text-gold-500/80 text-lg font-arabic flex-shrink-0" style={{ fontFamily: "'Amiri', serif" }}>
+          <span className="text-gold-500/80 text-lg font-arabic flex-shrink-0" lang="ar">
             {surah.arabicName}
           </span>
         </div>

@@ -24,7 +24,7 @@ export default function LoginPage() {
         {/* Background Image */}
         <Image
           src="/login-bg.jpg"
-          alt="Markaz e Durood"
+          alt="Markaz e Duroods"
           fill
           sizes="(max-width: 1024px) 100vw, 1024px"
           className="object-cover"
@@ -55,7 +55,7 @@ export default function LoginPage() {
                     mb-4
                   "
                 >
-                  Markaz-e-Durood
+                  Markaz e Duroods
                 </h1>
 
                 <p className="text-white/80 text-base leading-7 mb-8 max-w-md">

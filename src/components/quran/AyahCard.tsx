@@ -138,9 +138,9 @@ export default function AyahCard({ ayah, surahNumber, surahName, isPlaying, isLo
       {/* Arabic */}
       <p
         dir="rtl"
-        className={`text-right mb-4 ${t.arabicText}`}
+        lang="ar"
+        className={`font-arabic text-right mb-4 ${t.arabicText}`}
         style={{
-          fontFamily: "'Amiri', serif",
           fontSize: `${settings.arabicFontSize}px`,
           lineHeight: 2.1,
         }}
@@ -152,6 +152,7 @@ export default function AyahCard({ ayah, surahNumber, surahName, isPlaying, isLo
       {settings.showTranslation && ayah.translation && (
         <p
           dir={translationMeta?.rtl ? 'rtl' : 'ltr'}
+          lang={translationMeta?.rtl ? 'ur' : undefined}
           className={`${translationMeta?.rtl ? 'font-urdu text-right' : 'text-left'} ${t.translationText}`}
           style={{ fontSize: `${settings.translationFontSize}px` }}
         >
@@ -177,7 +178,7 @@ export default function AyahCard({ ayah, surahNumber, surahName, isPlaying, isLo
           )}
           {tafsirError && <p className={`text-sm ${t.tafsirText}`}>{tafsirError}</p>}
           {!tafsirLoading && !tafsirError && tafsirText && (
-            <p dir={tafsirMeta?.rtl ? 'rtl' : 'ltr'} className={`${tafsirMeta?.rtl ? 'font-urdu text-right' : 'text-left'} text-sm leading-relaxed ${t.tafsirText}`}>
+            <p dir={tafsirMeta?.rtl ? 'rtl' : 'ltr'} lang={tafsirMeta?.rtl ? 'ur' : undefined} className={`${tafsirMeta?.rtl ? 'font-urdu text-right' : 'text-left'} text-sm leading-relaxed ${t.tafsirText}`}>
               {tafsirText}
             </p>
           )}

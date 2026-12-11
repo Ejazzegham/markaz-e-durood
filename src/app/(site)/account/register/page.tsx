@@ -106,7 +106,7 @@ export default function RegisterPage() {
             </h1>
 
             <p className="text-white/80 mb-8">
-              Join Markaz-e-Durood Community
+              Join Markaz e Duroods Community
             </p>
 
             {success ? (

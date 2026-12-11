@@ -122,7 +122,7 @@ export default function MissionSection() {
             {/* Name plate */}
             <div className="mt-3 text-center shrink-0">
               <p className="text-white font-semibold text-xs sm:text-sm">Sultan Fiaz-ul-Hassan Qadri</p>
-              <p className="text-gold-500/80 text-[10px] sm:text-xs tracking-wide">Founder, Markaz-e-Durood</p>
+              <p className="text-gold-500/80 text-[10px] sm:text-xs tracking-wide">Founder, Markaz e Duroods</p>
             </div>
           </div>
         </div>

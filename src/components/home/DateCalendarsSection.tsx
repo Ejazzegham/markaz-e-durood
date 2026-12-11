@@ -34,7 +34,7 @@ function CalendarCard({ icon, label, day, monthYear, subtitle, footer }: Calenda
         <span className="text-white text-4xl sm:text-5xl font-bold tabular-nums leading-none">{day}</span>
       </div>
       <p className="text-gold-400 text-sm sm:text-base font-medium mt-1.5">{monthYear}</p>
-      {subtitle && <p className="text-gray-500 text-xs mt-0.5 truncate">{subtitle}</p>}
+      {subtitle && <p className={`text-gray-500 text-xs mt-0.5 truncate ${/[\u0600-\u06FF]/.test(subtitle) ? 'font-arabic text-sm' : ''}`} lang={/[\u0600-\u06FF]/.test(subtitle) ? 'ar' : undefined}>{subtitle}</p>}
 
       {footer && <div className="mt-3 pt-3 border-t border-gold-500/10">{footer}</div>}
     </div>

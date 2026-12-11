@@ -5,7 +5,7 @@ import '../globals.css'
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' })
 
 export const metadata: Metadata = {
-  title: 'Admin | Markaz-e-Durood',
+  title: 'Admin | Markaz e Duroods',
   robots: { index: false, follow: false },
 }
 

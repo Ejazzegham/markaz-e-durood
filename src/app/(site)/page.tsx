@@ -173,10 +173,10 @@ export default function Home() {
             {/* First Copy */}
             <div className="durood-item">
               <span className="star">✦</span>
-              <bdi className="durood-ayah">إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا</bdi>
+              <bdi className="durood-ayah" lang="ar">إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا</bdi>
               <span className="star">✦</span>
               <span className="divider">|</span>
-              <bdi className="font-urdu durood-translation">
+              <bdi className="font-urdu durood-translation" lang="ur">
                 <span className="durood-translation-label">ترجمہ:</span> بیشک اللہ اور اس کے فرشتے نبی ﷺ پر درود بھیجتے ہیں، اے ایمان والو! تم بھی ان پر درود و سلام بھیجا کرو۔
               </bdi>
               <span className="star">✦</span>
@@ -185,10 +185,10 @@ export default function Home() {
             {/* Second Copy */}
             <div className="durood-item">
               <span className="star">✦</span>
-              <bdi className="durood-ayah">إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا</bdi>
+              <bdi className="durood-ayah" lang="ar">إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا</bdi>
               <span className="star">✦</span>
               <span className="divider">|</span>
-              <bdi className="font-urdu durood-translation">
+              <bdi className="font-urdu durood-translation" lang="ur">
                 <span className="durood-translation-label">ترجمہ:</span> بیشک اللہ اور اس کے فرشتے نبی ﷺ پر درود بھیجتے ہیں، اے ایمان والو! تم بھی ان پر درود و سلام بھیجا کرو۔
               </bdi>
               <span className="star">✦</span>
@@ -206,11 +206,11 @@ export default function Home() {
         <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
           <div className="max-w-3xl text-center pt-3 sm:pt-4">
             <h2 className="text-gold-500 text-4xl sm:text-5xl md:text-6xl font-black uppercase mb-4 sm:mb-6">
-              MARKAZ-E-DUROOD
+              MARKAZ E DUROODS
             </h2>
 
             <p className="text-gray-300 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl mx-auto">
-              Markaz-e-Durood is an Islamic non-profit organization working to spread
+              Markaz e Duroods is an Islamic non-profit organization working to spread
               the love of Prophet Muhammad ﷺ and encouraging Muslims worldwide to
               recite Durood Shareef daily.
             </p>

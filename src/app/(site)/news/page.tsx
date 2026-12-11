@@ -172,7 +172,7 @@ export default function News() {
                       <span className="text-gold-500"> Updates</span>
                     </h1>
                     <p className="text-gray-400 text-xs hidden sm:block">
-                      Latest updates and announcements from Markaz-e-Durood
+                      Latest updates and announcements from Markaz e Duroods
                     </p>
                   </div>
                 </div>

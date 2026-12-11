@@ -89,7 +89,7 @@ export default function StayConnectedAppSection() {
           </div>
 
           <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
-            Take Markaz-e-Durood <span className="text-gold-500">Wherever You Go</span>
+            Take Markaz e Duroods <span className="text-gold-500">Wherever You Go</span>
           </h2>
           <p className="text-gray-300 text-sm sm:text-base mb-6">
             Recite, count and share Durood Shareef on the go with our mobile app.

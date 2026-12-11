@@ -211,7 +211,7 @@ export default function DonatePage() {
             </Link>
 
             <h1 className="text-white text-3xl md:text-4xl font-bold mb-3">
-              Support Markaz-e-Durood
+              Support Markaz e Duroods
             </h1>
 
             <p className="text-white/80 mb-8">

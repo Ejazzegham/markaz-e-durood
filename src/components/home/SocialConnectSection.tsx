@@ -190,7 +190,7 @@ export default function SocialConnectSection() {
                   frameBorder="0"
                   allowFullScreen
                   allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                  title="Markaz-e-Durood Facebook Page"
+                  title="Markaz e Duroods Facebook Page"
                   onLoad={() => setFbLoaded(true)}
                 />
               </div>

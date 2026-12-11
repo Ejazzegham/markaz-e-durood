@@ -172,8 +172,9 @@ export default function ParaReadingPage() {
                   {showBismillah && (
                     <p
                       dir="rtl"
-                      className="text-center text-gold-400 mb-6"
-                      style={{ fontFamily: "'Amiri', serif", fontSize: `${Math.min(settings.arabicFontSize + 4, 44)}px` }}
+                      className="font-arabic text-center text-gold-400 mb-6"
+                      lang="ar"
+                      style={{ fontSize: `${Math.min(settings.arabicFontSize + 4, 44)}px` }}
                     >
                       بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                     </p>

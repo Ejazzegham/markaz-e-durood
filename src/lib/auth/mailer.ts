@@ -44,12 +44,12 @@ export async function sendPasswordResetEmail(to: string, name: string, resetUrl:
   const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER
 
   await transporter.sendMail({
-    from: `"Markaz-e-Durood" <${fromAddress}>`,
+    from: `"Markaz e Duroods" <${fromAddress}>`,
     to,
-    subject: 'Reset your Markaz-e-Durood password',
+    subject: 'Reset your Markaz e Duroods password',
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #1f2937;">
-        <h2 style="color: #166534;">Markaz-e-Durood</h2>
+        <h2 style="color: #166534;">Markaz e Duroods</h2>
         <p>Assalamu Alaikum ${name || ''},</p>
         <p>We received a request to reset your password. Click the button below to choose a new one. This link expires in 1 hour.</p>
         <p style="text-align: center; margin: 32px 0;">
