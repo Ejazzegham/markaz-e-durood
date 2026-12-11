@@ -30,6 +30,15 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
   const [panel, setPanel] = useState<'tr' | 'tf' | null>(null)
   const [tafsir, setTafsir] = useState('')
   const [error, setError] = useState('')
+  const [urdu, setUrdu] = useState(26)
+  useEffect(() => {
+    try { const n = Number(localStorage.getItem('mq-urdu-size')); if (n) setUrdu(n) } catch {}
+  }, [])
+  const resizeUrdu = (d: number) => setUrdu((u) => {
+    const n = Math.min(48, Math.max(18, u + d))
+    try { localStorage.setItem('mq-urdu-size', String(n)) } catch {}
+    return n
+  })
   const list = verses.map((v) => ({ number: v.g, audio: audio[v.g] }))
   const { playingNumber, continuous, stop, playAll } = useAyahAudioPlayer(list)
   const path = kind === 'surah' ? 'surah' : 'juz'
@@ -112,7 +121,7 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
   })
 
   return (
-    <div className="mq">
+    <div className="mq" style={panel ? { paddingBottom: '48vh' } : undefined}>
       <div className="mq-bar">
         <Link href="/quran">Index</Link>
         <select aria-label="Qari" value={settings.reciterEdition} onChange={(e) => settings.setReciterEdition(e.target.value)}>
@@ -129,14 +138,8 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
             {settings.isBookmarked(key) ? '★ Saved' : '☆ Save'}
           </button>
         )}
-        <button aria-label="Smaller text" onClick={() => settings.setArabicFontSize(Math.max(22, size - 2))}>A−</button>
-        <button aria-label="Larger text" onClick={() => settings.setArabicFontSize(Math.min(44, size + 2))}>A+</button>
-        {panel && current && (
-          <div className="mq-panel font-urdu" lang="ur">
-            <b>{ud(current.s)}:{ud(current.n)}</b>{'\n'}
-            {panel === 'tr' ? trans[current.g] ?? '…' : tafsir}
-          </div>
-        )}
+        <button aria-label="Smaller text" onClick={() => { settings.setArabicFontSize(Math.max(22, size - 2)); resizeUrdu(-3) }}>A−</button>
+        <button aria-label="Larger text" onClick={() => { settings.setArabicFontSize(Math.min(44, size + 2)); resizeUrdu(3) }}>A+</button>
       </div>
       {error && <p role="alert" className="text-center text-gold-400 mt-3">{error}</p>}
 
@@ -175,7 +178,7 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
                   <span className="mq-mark">
                     <i>ع</i>
                     <span style={{ top: 0 }}>{ud(r)}</span>
-                    <span style={{ top: 52 }}>{ud(rukus.c)}</span>
+                    <span style={{ top: 32 }}>{ud(rukus.c)}</span>
                     {rukus.p > 0 && <span style={{ bottom: -2 }}>{ud(rukus.p)}</span>}
                   </span>
                 )}
@@ -190,6 +193,22 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
         {number > 1 ? <Link href={`/quran/${kind}/${number - 1}`}>← Previous {kind}</Link> : <span />}
         {number < max && <Link href={`/quran/${kind}/${number + 1}`}>Next {kind} →</Link>}
       </div>
+
+      {panel && current && (
+        <section className="mq-panel" aria-label="Translation and tafseer">
+          <div className="mq-tabs">
+            <button className={panel === 'tr' ? 'on' : ''} onClick={() => setPanel('tr')}>Kanz-ul-Iman</button>
+            <button className={panel === 'tf' ? 'on' : ''} onClick={() => setPanel('tf')}>Tafseer Ibn Kathir</button>
+            <b>{key}</b>
+            <button aria-label="Smaller Urdu text" onClick={() => resizeUrdu(-3)}>A−</button>
+            <button aria-label="Larger Urdu text" onClick={() => resizeUrdu(3)}>A+</button>
+            <button aria-label="Close" onClick={() => setPanel(null)}>✕</button>
+          </div>
+          <div className="mq-text font-urdu" lang="ur" style={{ fontSize: urdu }}>
+            {panel === 'tr' ? trans[current.g] ?? '…' : tafsir}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

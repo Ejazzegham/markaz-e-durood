@@ -4,24 +4,14 @@
 
 /* ============================================
    CUSTOM FONTS (self-hosted, /public/fonts)
-   - Bombay Black  -> all ARABIC text (Qur'an ayahs, durood, surah
+   - Saleem Quran  -> all ARABIC text (Qur'an ayahs, durood, surah
                       names, Arabic month names, etc.)
    - Jameel Noori  -> all URDU text and every translation
    Subset + compressed to WOFF2 so they load fast. font-display: swap
    shows readable text immediately and swaps once the font arrives.
    ============================================ */
-@font-face {
-  font-family: 'Bombay Black';
-  src: url('/fonts/BombayBlack.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Saleem Quran';
-  src: url('/fonts/SaleemQuran.woff2') format('woff2');
-  font-display: swap;
-}
+@font-face { font-family: 'Saleem Quran'; src: url('/fonts/PDMSSaleemQuran.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Quran Fallback'; src: url('/fonts/QuranFallback.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face {
   font-family: 'Jameel Noori Nastaleeq';
   src: url('/fonts/JameelNooriNastaleeq.woff2') format('woff2');
@@ -43,8 +33,8 @@
   --brand-ink-950: #02070d;
 
   /* Script-specific font stacks */
-  --font-arabic: 'Bombay Black', 'Jameel Noori Nastaleeq', serif;
-  --font-urdu: 'Jameel Noori Nastaleeq', 'Bombay Black', serif;
+  --font-arabic: 'Saleem Quran', 'Quran Fallback', serif;
+  --font-urdu: 'Jameel Noori Nastaleeq', 'Saleem Quran', serif;
 }
 
 /* ============================================
@@ -139,7 +129,7 @@ body::-webkit-scrollbar {
 /* ============================================
    PROFESSIONAL ARABIC + URDU TYPOGRAPHY
    Rule of the site:
-     .font-arabic / lang="ar"  -> Bombay Black
+     .font-arabic / lang="ar"  -> Saleem Quran
      .font-urdu   / lang="ur"  -> Jameel Noori Nastaleeq
    Any other Arabic-script text that is not tagged falls back to
    Jameel Noori (see the global body stack in tailwind.config.js),

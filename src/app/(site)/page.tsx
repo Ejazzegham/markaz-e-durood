@@ -3,9 +3,9 @@
 import TopSendersLeaderboard from '@/components/home/TopSendersLeaderboard'
 import LiveDuroodCounter from '@/components/home/LiveDuroodCounter'
 import StayConnectedAppSection from '@/components/home/StayConnectedAppSection'
+import DailyHadithSection from '@/components/home/DailyHadithSection'
 import MissionSection from '@/components/home/MissionSection'
 import YouTubeChannelSection from '@/components/home/YouTubeChannelSection'
-import FacebookSection from '@/components/home/FacebookSection'
 import DateCalendarsSection from '@/components/home/DateCalendarsSection'
 import PrayerTimesSection from '@/components/home/PrayerTimesSection'
 import VisitorsWorldMap from '@/components/home/VisitorsWorldMap'
@@ -251,6 +251,8 @@ export default function Home() {
         </div>
       </section>
 
+      <DailyHadithSection />
+
       {/* ============================================
           CALENDARS + WORLDWIDE PRAYER TIMES
           ============================================ */}
@@ -313,9 +315,6 @@ export default function Home() {
       {/* Full YouTube channel — Shorts pinned on top, every upload browsable
           via infinite scroll, and comments read right here on the site */}
       <YouTubeChannelSection />
-
-      {/* Facebook page — latest posts */}
-      <FacebookSection />
 
       {/* Top Durood Senders — Today / Weekly / Monthly leaderboard with chart */}
       <TopSendersLeaderboard />

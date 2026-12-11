@@ -54,12 +54,10 @@ module.exports = {
         // explicitly tagged falls through to Jameel Noori (Urdu).
         sans: ['var(--font-inter)', 'Jameel Noori Nastaleeq', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         display: ['var(--font-playfair)', 'Jameel Noori Nastaleeq', 'Georgia', 'serif'],
-        // Arabic text (Qur'an, durood, surah names) -> Bombay Black
-        arabic: ['Bombay Black', 'Jameel Noori Nastaleeq', 'serif'],
-        // Durood page Arabic
-        saleem: ['Saleem Quran', 'serif'],
+        // Arabic text (Qur'an, durood, surah names) -> Saleem Quran
+        arabic: ['Saleem Quran', 'Quran Fallback', 'serif'],
         // Urdu text and all translations -> Jameel Noori Nastaleeq
-        urdu: ['Jameel Noori Nastaleeq', 'Bombay Black', 'serif'],
+        urdu: ['Jameel Noori Nastaleeq', 'Saleem Quran', 'serif'],
       },
       boxShadow: {
         gold: '0 0 0 1px rgba(212,175,55,0.2), 0 8px 24px -8px rgba(212,175,55,0.25)',
