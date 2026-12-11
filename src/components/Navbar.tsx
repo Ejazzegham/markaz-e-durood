@@ -49,6 +49,7 @@ const resourceItems: {
   icon: ReactNode
   chip: string
 }[] = [
+  { href: '/resources/durood', label: 'Durood Shareef', desc: 'Arabic text with translation', chip: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400', icon: <FaHeart /> },
   { href: '/resources/naat', label: 'Naat Shareef', desc: 'Devotional recitations', chip: 'bg-red-500/10 border-red-500/20 text-red-400', icon: <FaMicrophone /> },
   { href: '/resources/audio', label: 'Audio Library', desc: 'Listen anywhere', chip: 'bg-green-500/10 border-green-500/20 text-green-400', icon: <FaHeadphones /> },
   { href: '/resources/books', label: 'Books & PDFs', desc: 'Read and download', chip: 'bg-gold-500/10 border-gold-500/20 text-gold-400', icon: <GiBookCover /> },
