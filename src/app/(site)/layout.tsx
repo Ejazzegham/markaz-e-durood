@@ -5,6 +5,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import SplashScreen from '@/components/SplashScreen'
 import VisitorTracker from '@/components/VisitorTracker'
+import DuroodSync from '@/components/DuroodSync'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -76,6 +77,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.variable} ${playfair.variable} font-sans`}>
         <VisitorTracker />
+        <DuroodSync />
         <SplashScreen>
           <Navbar />
           <div className="pt-16 min-h-screen flex flex-col">

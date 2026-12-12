@@ -12,6 +12,9 @@ const submitSchema = z.object({
   duroodCount: z.number().int().min(1).max(10000000), // 1 crore per send
   duroodType: z.string().trim().max(60).optional(),
   isAnonymous: z.boolean().optional(),
+  // Sent by the offline queue: a unique id per send, and when it was recited.
+  clientId: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/).optional(),
+  recitedAt: z.number().int().positive().optional(),
 })
 
 function getClientIp(request: NextRequest): string {
@@ -43,7 +46,7 @@ export async function POST(request: NextRequest) {
     // Guests must give a name unless they're submitting anonymously — a
     // signed-in member can leave it blank and we'll fall back to their
     // account name instead.
-    if (!userPayload && !parsed.data.isAnonymous && !parsed.data.userName) {
+    if (!userPayload && parsed.data.isAnonymous === false && !parsed.data.userName) {
       return NextResponse.json(
         { error: 'Please enter your name, or choose to submit anonymously.' },
         { status: 400 }
@@ -53,6 +56,14 @@ export async function POST(request: NextRequest) {
     const ipAddress = getClientIp(request)
     const db = getDb()
     const submissions = db.collection('duroodSubmissions')
+
+    // A retry of a send that was already saved (the reply got lost on a weak
+    // connection): report success without counting it again.
+    const { clientId, recitedAt } = parsed.data
+    const docRef = clientId ? submissions.doc(`c_${clientId}`) : submissions.doc()
+    if (clientId && (await docRef.get()).exists) {
+      return NextResponse.json({ duplicate: true }, { status: 200 })
+    }
 
     // Approximate place (city/country) for the "Recent Durood" list. Starts
     // now and runs alongside the abuse check below, so it adds no waiting.
@@ -77,7 +88,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const isAnonymous = parsed.data.isAnonymous ?? !parsed.data.userName
+    const isAnonymous = parsed.data.isAnonymous ?? !(parsed.data.userName || userPayload?.name)
     // The display name respects "submit anonymously" for public listings,
     // but for signed-in members we still tag every submission with their
     // real userId below so they can see their own full history in their
@@ -99,10 +110,20 @@ export async function POST(request: NextRequest) {
       city: geo?.city || '',
       country: geo?.country || '',
       status: 'APPROVED', // auto-approved so the counter updates immediately
+      // createdAt is when it reached the server (totals count it on that day);
+      // recitedAt keeps the time it was made on the device.
+      recitedAt: recitedAt && recitedAt <= now.getTime() ? new Date(recitedAt) : now,
       createdAt: now,
       updatedAt: now,
     }
-    const ref = await submissions.add(data)
+    try {
+      await docRef.create(data) // fails if this clientId was saved meanwhile
+    } catch (err) {
+      if ((err as { code?: number }).code === 6) {
+        return NextResponse.json({ duplicate: true }, { status: 200 })
+      }
+      throw err
+    }
 
     // Update the running totals right away, so the counter, leaderboards and
     // "Recent Durood" list all show this send instantly. The submission is
@@ -130,7 +151,7 @@ export async function POST(request: NextRequest) {
     // `stats` / `recent` let the page show the new numbers immediately,
     // without waiting for the next refresh.
     const { ipAddress: _ip, ...publicData } = data
-    return NextResponse.json({ submission: { id: ref.id, ...publicData }, stats, recent }, { status: 201 })
+    return NextResponse.json({ submission: { id: docRef.id, ...publicData }, stats, recent }, { status: 201 })
   } catch (error) {
     console.error('Durood submission error:', error)
     return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 })

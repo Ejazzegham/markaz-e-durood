@@ -1,5 +1,6 @@
 'use client'
 
+import { sendDurood } from '@/lib/durood/offlineQueue'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import {
   ResponsiveContainer,
@@ -295,33 +296,35 @@ export default function DuroodCount() {
     }
 
     setSubmitting(true)
-    try {
-      const res = await fetch('/api/durood/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userName: anonymous ? undefined : name || undefined,
-          duroodCount: localCount,
-          duroodType,
-          isAnonymous: anonymous,
-        }),
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        undo(data?.error || 'Could not submit. Please try again.')
-        return
-      }
-      setOtherCategory('')
-      // The server sends back the fresh numbers with the reply, so the
-      // counter, categories, leaderboard and recent list update instantly.
-      if (data?.stats) applyStats({ ...data.stats, recentActivity: data.recent ?? data.stats.recentActivity })
-      else loadStats()
-      setTimeout(() => setSubmitMessage(''), 4000)
-    } catch {
-      undo('Could not submit. Check your connection and try again.')
-    } finally {
-      setSubmitting(false)
+    const result = await sendDurood({
+      userName: anonymous ? undefined : name.trim() || undefined,
+      duroodCount: sentCount,
+      duroodType,
+      isAnonymous: anonymous ? true : name.trim() ? false : undefined,
+    })
+    setSubmitting(false)
+
+    if (result.status === 'rejected') {
+      undo(result.error)
+      return
     }
+    setOtherCategory('')
+    if (result.status === 'queued') {
+      // Not on the server yet, so put the global numbers back.
+      totalRef.current = snapshot.total
+      guardUntil.current = 0
+      setStats(snapshot.stats)
+      setCats(snapshot.cats)
+      setRecent(snapshot.recent)
+      setSubmitMessage('Saved on this device. It will be sent automatically when internet is available.')
+      return
+    }
+    // The server sends back the fresh numbers with its reply, so the
+    // counter, categories and recent list are exact straight away.
+    const data = result.data
+    if (data?.stats) applyStats({ ...data.stats, recentActivity: data.recent ?? data.stats.recentActivity })
+    else loadStats()
+    setTimeout(() => setSubmitMessage(''), 4000)
   }
 
   // ----- categories: EVERY category is listed, built-in ones even at 0 -----

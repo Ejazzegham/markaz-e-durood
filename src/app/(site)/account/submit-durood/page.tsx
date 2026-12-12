@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { FaHeart, FaUser, FaLock, FaCheckCircle,  FaArrowLeft, FaHands, FaListUl } from 'react-icons/fa'
 import { DUROOD_CATEGORIES, DUROOD_CATEGORY_OTHER } from '@/constants/duroodCategories'
 import PremiumSelect from '@/components/ui/PremiumSelect'
+import { sendDurood } from '@/lib/durood/offlineQueue'
 
 export default function SubmitDurood() {
   const [formData, setFormData] = useState({ name: '', count: '', anonymous: false })
@@ -14,6 +15,7 @@ export default function SubmitDurood() {
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [queued, setQueued] = useState(false)
 
   // This page is open to everyone — guests can type any name they like.
   // If the visitor happens to be signed in, prefill their account name so
@@ -48,32 +50,24 @@ export default function SubmitDurood() {
     const duroodType = category === DUROOD_CATEGORY_OTHER ? otherCategory.trim() : category
 
     setSubmitting(true)
-    try {
-      const res = await fetch('/api/durood/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userName: formData.anonymous ? undefined : formData.name || undefined,
-          duroodCount: count,
-          duroodType,
-          isAnonymous: formData.anonymous,
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        setError(data.error || 'Could not submit. Please try again.')
-        return
-      }
-      setFormData({ name: '', count: '', anonymous: false })
-      setCategory(DUROOD_CATEGORIES[6])
-      setOtherCategory('')
-      setSubmitted(true)
-      setTimeout(() => setSubmitted(false), 3000)
-    } catch {
-      setError('Could not submit. Please try again.')
-    } finally {
-      setSubmitting(false)
+    const result = await sendDurood({
+      userName: formData.anonymous ? undefined : formData.name.trim() || undefined,
+      duroodCount: count,
+      duroodType,
+      isAnonymous: formData.anonymous,
+    })
+    setSubmitting(false)
+
+    if (result.status === 'rejected') {
+      setError(result.error)
+      return
     }
+    setFormData({ name: '', count: '', anonymous: false })
+    setCategory(DUROOD_CATEGORIES[6])
+    setOtherCategory('')
+    setQueued(result.status === 'queued')
+    setSubmitted(true)
+    setTimeout(() => setSubmitted(false), result.status === 'queued' ? 6000 : 3000)
   }
 
 return (
@@ -132,7 +126,9 @@ return (
               </h2>
 
               <p className="text-white/80">
-                Your Durood has been submitted successfully.
+                {queued
+                  ? 'Saved on this device. It will be sent automatically when internet is available.'
+                  : 'Your Durood has been submitted successfully.'}
               </p>
 
             </div>
