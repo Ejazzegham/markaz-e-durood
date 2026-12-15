@@ -6,6 +6,7 @@ import Footer from '@/components/Footer'
 import SplashScreen from '@/components/SplashScreen'
 import VisitorTracker from '@/components/VisitorTracker'
 import DuroodSync from '@/components/DuroodSync'
+import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -40,11 +41,12 @@ export const metadata: Metadata = {
     'Markaz e Duroods',
   ],
   applicationName: siteName,
+  manifest: '/manifest.json',
   authors: [{ name: siteName }],
   robots: { index: true, follow: true },
   icons: {
     icon: '/logo.png',
-    apple: '/logo.png',
+    apple: '/icons/apple-touch-icon.png',
   },
   openGraph: {
     type: 'website',
@@ -78,6 +80,7 @@ export default function RootLayout({
       <body className={`${inter.variable} ${playfair.variable} font-sans`}>
         <VisitorTracker />
         <DuroodSync />
+        <ServiceWorkerRegister />
         <SplashScreen>
           <Navbar />
           <div className="pt-16 min-h-screen flex flex-col">
