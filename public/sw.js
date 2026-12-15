@@ -2,7 +2,7 @@
 // Network-first for pages (so content is always fresh), with an offline
 // fallback page. Static assets (icons, fonts, images) are cached after
 // first use. API, admin and non-GET requests are never touched.
-const VERSION = 'v1';
+const VERSION = 'v2'; // bumped: new logo assets
 const STATIC_CACHE = `med-static-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png', '/logo.png'];

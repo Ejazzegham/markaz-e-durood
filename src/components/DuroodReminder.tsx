@@ -114,7 +114,8 @@ function SettingsPanel({ settings, onClose }: { settings: ReminderSettings; onCl
 }
 
 /** Home page card. Stays on the page; ✕ hides it until tomorrow. */
-export function DuroodReminderCard() {
+export function DuroodReminderCard({ full = false }: { full?: boolean }) {
+  const wrapClass = full ? 'dr-wrap dr-full' : 'dr-wrap'
   const r = useReminder()
   const [open, setOpen] = useState(false)
   if (!r) return null
@@ -123,7 +124,7 @@ export function DuroodReminderCard() {
   // Reminders are off: a slim row so the person can switch them back on.
   if (!settings.enabled) {
     return (
-      <div className="dr-wrap">
+      <div className={wrapClass}>
         <div className="dr-off">
           <span>Durood reminders are off · درود کی یاددہانی بند ہے</span>
           <button type="button" onClick={() => saveSettings({ ...settings, enabled: true })}>Turn on · آن کریں</button>
@@ -133,7 +134,7 @@ export function DuroodReminderCard() {
   }
   if (isCardHiddenToday() && !open) {
     return (
-      <div className="dr-wrap">
+      <div className={wrapClass}>
         <div className="dr-off">
           <span>Durood reminder hidden for today · آج کے لیے چھپایا گیا</span>
           <button type="button" onClick={() => setCardHiddenToday(false)}>Show · دکھائیں</button>
@@ -144,7 +145,7 @@ export function DuroodReminderCard() {
 
   const t = slotTimes(settings.perDay)[Math.max(0, Math.min(passed, settings.perDay) - 1)]
   return (
-    <div className="dr-wrap">
+    <div className={wrapClass}>
       <div className={`dr-card dr-wide ${recited ? 'done' : ''}`}>
         <div className="dr-sal">ﷺ</div>
         <div className="dr-main">

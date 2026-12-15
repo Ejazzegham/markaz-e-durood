@@ -7,7 +7,7 @@ import { ADMIN_COOKIE_NAME, USER_COOKIE_NAME, verifyAdminToken } from '@/lib/aut
 // listed here — both support guest (unregistered) submissions, so they must
 // stay publicly reachable. Only /dashboard (which shows a member's personal
 // history) requires a real account.
-const USER_PROTECTED_PATHS = ['/dashboard']
+const USER_PROTECTED_PATHS = ['/dashboard', '/account/profile']
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -50,5 +50,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/dashboard/:path*'],
+  matcher: ['/admin/:path*', '/dashboard/:path*', '/account/profile'],
 }

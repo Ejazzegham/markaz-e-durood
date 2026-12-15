@@ -34,7 +34,7 @@ import {
 } from 'react-icons/fa'
 import { FaSquareXTwitter } from 'react-icons/fa6'
 import { GiBookCover } from 'react-icons/gi'
-import { MdMenuBook, MdDashboard } from 'react-icons/md'
+import { MdMenuBook, MdDashboard, MdManageAccounts } from 'react-icons/md'
 import type { ReactNode } from 'react'
 
 /* ------------------------------------------------------------------ */
@@ -184,16 +184,21 @@ export default function Navbar() {
   // Login state: on mount and whenever the route changes
   useEffect(() => {
     let cancelled = false
-    fetch('/api/auth/me')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!cancelled) setUser(data?.user || null)
-      })
-      .catch(() => {
-        if (!cancelled) setUser(null)
-      })
+    const loadUser = () =>
+      fetch('/api/auth/me')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!cancelled) setUser(data?.user || null)
+        })
+        .catch(() => {
+          if (!cancelled) setUser(null)
+        })
+    loadUser()
+    // the profile page fires this after a name / email change
+    window.addEventListener('med-user-updated', loadUser)
     return () => {
       cancelled = true
+      window.removeEventListener('med-user-updated', loadUser)
     }
   }, [pathname])
 
@@ -395,6 +400,7 @@ export default function Navbar() {
                       {user ? (
                         <>
                           <MenuRow href="/dashboard" icon={<MdDashboard />} label="Dashboard" />
+                          <MenuRow href="/account/profile" icon={<MdManageAccounts />} label="Profile & Settings" />
                           <MenuRow href="/account/submit-durood" icon={<FaHands />} label="Submit Durood" />
                           <MenuRow href="/account/donate" icon={<FaDonate />} label="Donate" />
                           <div className="w-[calc(100%-24px)] h-px bg-white/5 my-1" />
@@ -558,6 +564,9 @@ export default function Navbar() {
                     <>
                       <Link href="/dashboard" className="flex items-center gap-2.5 py-2 text-[12.5px] text-gray-300 hover:text-gold-400 transition-colors" onClick={closeMobile}>
                         <MdDashboard className="text-blue-400 text-xs" /> Dashboard
+                      </Link>
+                      <Link href="/account/profile" className="flex items-center gap-2.5 py-2 text-[12.5px] text-gray-300 hover:text-gold-400 transition-colors" onClick={closeMobile}>
+                        <MdManageAccounts className="text-gold-400 text-xs" /> Profile &amp; Settings
                       </Link>
                       <Link href="/account/submit-durood" className="flex items-center gap-2.5 py-2 text-[12.5px] text-gray-300 hover:text-gold-400 transition-colors" onClick={closeMobile}>
                         <FaHands className="text-red-400 text-xs" /> Submit Durood

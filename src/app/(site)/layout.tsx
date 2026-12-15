@@ -46,7 +46,11 @@ export const metadata: Metadata = {
   authors: [{ name: siteName }],
   robots: { index: true, follow: true },
   icons: {
-    icon: '/logo.png',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/logo.png', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
     apple: '/icons/apple-touch-icon.png',
   },
   openGraph: {
@@ -55,13 +59,13 @@ export const metadata: Metadata = {
     siteName,
     title: 'Markaz e Durood — Spreading the Blessings of Durood Shareef',
     description,
-    images: [{ url: '/logo.png', width: 512, height: 512, alt: siteName }],
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: siteName }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Markaz e Durood — Spreading the Blessings of Durood Shareef',
     description,
-    images: ['/logo.png'],
+    images: ['/og-image.png'],
   },
 }
 

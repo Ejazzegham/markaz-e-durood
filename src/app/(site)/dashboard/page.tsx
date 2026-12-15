@@ -185,10 +185,10 @@ export default function Dashboard() {
                   <FaBell className="text-gold-500 text-xs" />
                   <span className="text-gray-300 text-xs font-medium">3 Notifications</span>
                 </button>
-                <button className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gold-500/10 border border-gold-500/20 hover:bg-gold-500/20 transition">
+                <Link href="/account/profile" className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gold-500/10 border border-gold-500/20 hover:bg-gold-500/20 transition">
                   <FaCog className="text-gold-500 text-xs" />
-                  <span className="text-gray-300 text-xs font-medium">Settings</span>
-                </button>
+                  <span className="text-gray-300 text-xs font-medium">Profile &amp; Settings</span>
+                </Link>
               </div>
             </div>
           </div>

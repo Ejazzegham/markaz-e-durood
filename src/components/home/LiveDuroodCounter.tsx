@@ -30,7 +30,7 @@ function compactTotal(n: number) {
 function RollDigit({ ch, color, animate, wide }: { ch: string; color: string; animate: boolean; wide?: boolean }) {
   return (
     <div
-      className={`relative w-[22px] h-[34px] sm:w-8 sm:h-12 ${wide ? 'lg:w-11 lg:h-16' : ''} overflow-hidden flex items-center justify-center border`}
+      className={`relative w-[22px] h-[34px] sm:w-8 sm:h-12 ${wide ? 'lg:w-11 lg:h-16' : ''} overflow-hidden flex items-center justify-center border rounded-md`}
       style={{ backgroundColor: `${color}26`, borderColor: `${color}88` }}
     >
       {/* key={ch}: a new digit remounts the span, which replays the roll-in */}
@@ -59,7 +59,7 @@ function UnitBlock({
 }) {
   return (
     <div
-      className="flex flex-col items-center pt-3 pb-2.5 px-0.5 border border-t-[3px]"
+      className="flex flex-col items-center pt-3 pb-2.5 px-0.5 border border-t-[3px] rounded-lg"
       style={{
         flex: grow ?? 1,
         borderColor: `${color}66`,
@@ -126,7 +126,7 @@ export default function LiveDuroodCounter({
     <Link
       href="/durood-count"
       aria-label="View live Durood count"
-      className="group relative block w-full overflow-hidden border border-gold-500/50 px-4 sm:px-6 pt-5 pb-4 text-left shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] transition hover:border-gold-500/80"
+      className="group relative block w-full overflow-hidden rounded-2xl border border-gold-500/50 px-4 sm:px-6 pt-5 pb-4 text-left shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] transition hover:border-gold-500/80"
       style={{ background: 'linear-gradient(135deg, #0f3a26, #0a2a3a 55%, #2a1740)' }}
     >
       <style>{`

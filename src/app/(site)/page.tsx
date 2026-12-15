@@ -240,11 +240,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Daily Durood reminder — card sits just under the hero, above the live counter */}
-      <div className="flow-root" style={{ background: '#090d12' }}>
-        <DuroodReminderCard />
-      </div>
-
       {/* ============================================
           LIVE DUROOD COUNTER — full-width band right below the hero.
           Desktop: all four blocks in one wide row. Mobile: stacked in two rows.
@@ -255,6 +250,11 @@ export default function Home() {
       >
         <div className="max-w-7xl mx-auto">
           <LiveDuroodCounter wide total={liveDuroodCount} justAdded={justAdded} tickKey={tickKey} />
+
+          {/* Daily Durood reminder — sits directly below the live counter */}
+          <div className="mt-4 sm:mt-5">
+            <DuroodReminderCard full />
+          </div>
         </div>
       </section>
 
