@@ -1,3 +1,4 @@
+import { markRecitedToday } from './reminder';
 
 // Offline Durood queue. Every send is saved on the device FIRST, then sent.
 // Without internet it stays saved and goes up by itself later. Each send has
@@ -97,6 +98,8 @@ export async function sendDurood(payload: DuroodPayload): Promise<SendResult> {
     const result = await post(item);
     if (result.status !== 'queued') await remove(item.clientId).catch(() => {});
     else if (!saved) return { status: 'rejected', error: 'No internet, and this device could not save it.' };
+    // Sent (or safely saved to send later): today's Durood reminder is done.
+    if (result.status !== 'rejected') markRecitedToday();
     return result;
   } finally {
     inFlight.delete(item.clientId);

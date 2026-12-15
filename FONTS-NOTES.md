@@ -2,7 +2,7 @@
 
 Durood page (resources/durood) now lists all 5 duroods from the app (src/data/duroods.ts) with Arabic in Bombay Black and Urdu in Jameel Noori.
 
-Brand display name is now "Markaz e Duroods" (URLs, package id and Play Store id unchanged).
+Brand display name is now "Markaz e Durood" (URLs, package id and Play Store id unchanged).
 
 
 - Arabic text (Qur'an ayahs, durood banner, surah/para names, Hijri month names) -> **Bombay Black** (`.font-arabic`, `lang="ar"`)

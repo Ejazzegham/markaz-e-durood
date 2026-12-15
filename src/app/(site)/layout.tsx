@@ -6,6 +6,7 @@ import Footer from '@/components/Footer'
 import SplashScreen from '@/components/SplashScreen'
 import VisitorTracker from '@/components/VisitorTracker'
 import DuroodSync from '@/components/DuroodSync'
+import DuroodReminderPopup from '@/components/DuroodReminder'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
 
 const inter = Inter({
@@ -21,15 +22,15 @@ const playfair = Playfair_Display({
 })
 
 const siteUrl = 'https://markaz-e-durood.vercel.app'
-const siteName = 'Markaz e Duroods'
+const siteName = 'Markaz e Durood'
 const description =
-  'Markaz e Duroods is a global platform dedicated to learning, reciting and spreading the blessings of Durood Shareef upon Prophet Muhammad ﷺ — featuring live durood counting, naat, books, audio, bayan and online classes.'
+  'Markaz e Durood is a global platform dedicated to learning, reciting and spreading the blessings of Durood Shareef upon Prophet Muhammad ﷺ — featuring live durood counting, naat, books, audio, bayan and online classes.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Markaz e Duroods — Spreading the Blessings of Durood Shareef',
-    template: '%s | Markaz e Duroods',
+    default: 'Markaz e Durood — Spreading the Blessings of Durood Shareef',
+    template: '%s | Markaz e Durood',
   },
   description,
   keywords: [
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
     'Naat Shareef',
     'Islamic resources',
     'online Quran classes',
-    'Markaz e Duroods',
+    'Markaz e Durood',
   ],
   applicationName: siteName,
   manifest: '/manifest.json',
@@ -52,13 +53,13 @@ export const metadata: Metadata = {
     type: 'website',
     url: siteUrl,
     siteName,
-    title: 'Markaz e Duroods — Spreading the Blessings of Durood Shareef',
+    title: 'Markaz e Durood — Spreading the Blessings of Durood Shareef',
     description,
     images: [{ url: '/logo.png', width: 512, height: 512, alt: siteName }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Markaz e Duroods — Spreading the Blessings of Durood Shareef',
+    title: 'Markaz e Durood — Spreading the Blessings of Durood Shareef',
     description,
     images: ['/logo.png'],
   },
@@ -80,6 +81,7 @@ export default function RootLayout({
       <body className={`${inter.variable} ${playfair.variable} font-sans`}>
         <VisitorTracker />
         <DuroodSync />
+        <DuroodReminderPopup />
         <ServiceWorkerRegister />
         <SplashScreen>
           <Navbar />

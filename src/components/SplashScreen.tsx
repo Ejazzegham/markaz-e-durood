@@ -50,7 +50,7 @@ export default function SplashScreen({ children }: SplashScreenProps) {
           <div className="relative w-32 h-32 md:w-40 md:h-40 mb-6 animate-pulse-slow">
             <Image
               src="/logo.png"
-              alt="Markaz e Duroods"
+              alt="Markaz e Durood"
               fill
               className="object-contain"
               priority
@@ -59,7 +59,7 @@ export default function SplashScreen({ children }: SplashScreenProps) {
 
           {/* Brand Name */}
           <h1 className="font-display text-2xl md:text-4xl font-bold text-white text-center mb-2">
-            Markaz-e-<span className="text-gold-500">Durood</span>
+            Markaz e <span className="text-gold-500">Durood</span>
           </h1>
 
           {/* Subtitle */}

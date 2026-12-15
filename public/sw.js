@@ -1,4 +1,4 @@
-// Markaz-e-Durood service worker.
+// Markaz e Durood service worker.
 // Network-first for pages (so content is always fresh), with an offline
 // fallback page. Static assets (icons, fonts, images) are cached after
 // first use. API, admin and non-GET requests are never touched.

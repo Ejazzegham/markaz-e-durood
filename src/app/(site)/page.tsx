@@ -2,6 +2,7 @@
 
 import TopSendersLeaderboard from '@/components/home/TopSendersLeaderboard'
 import LiveDuroodCounter from '@/components/home/LiveDuroodCounter'
+import { DuroodReminderCard } from '@/components/DuroodReminder'
 import StayConnectedAppSection from '@/components/home/StayConnectedAppSection'
 import DailyHadithSection from '@/components/home/DailyHadithSection'
 import MissionSection from '@/components/home/MissionSection'
@@ -208,11 +209,11 @@ export default function Home() {
         <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
           <div className="max-w-3xl text-center pt-3 sm:pt-4">
             <h2 className="text-gold-500 text-4xl sm:text-5xl md:text-6xl font-black uppercase mb-4 sm:mb-6">
-              MARKAZ E DUROODS
+              MARKAZ E DUROOD
             </h2>
 
             <p className="text-gray-300 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl mx-auto">
-              Markaz e Duroods is an Islamic non-profit organization working to spread
+              Markaz e Durood is an Islamic non-profit organization working to spread
               the love of Prophet Muhammad ﷺ and encouraging Muslims worldwide to
               recite Durood Shareef daily.
             </p>
@@ -238,6 +239,11 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Daily Durood reminder — card sits just under the hero, above the live counter */}
+      <div className="flow-root" style={{ background: '#090d12' }}>
+        <DuroodReminderCard />
+      </div>
 
       {/* ============================================
           LIVE DUROOD COUNTER — full-width band right below the hero.
