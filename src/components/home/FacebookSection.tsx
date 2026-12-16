@@ -76,6 +76,17 @@ function Comments({ postId, count }: { postId: string; count: number }) {
   const [comments, setComments] = useState<FacebookComment[]>([])
   const [next, setNext] = useState<string | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
+  const boxRef = useRef<HTMLDivElement>(null)
+
+  // Click or tap anywhere outside the comments area to hide them.
+  useEffect(() => {
+    if (!open) return
+    function onOutside(e: Event) {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', onOutside)
+    return () => document.removeEventListener('pointerdown', onOutside)
+  }, [open])
 
   async function load(after?: string) {
     setStatus('loading')
@@ -101,7 +112,7 @@ function Comments({ postId, count }: { postId: string; count: number }) {
   if (!count) return null
 
   return (
-    <div className="px-4 pb-4">
+    <div ref={boxRef} className="px-4 pb-4">
       <button type="button" onClick={toggle} aria-expanded={open} className="text-xs text-gold-500 hover:underline">
         {open ? 'Hide comments' : 'View comments'}
       </button>
@@ -223,14 +234,9 @@ function FallbackWidget() {
   )
 }
 
-// ---------------- Day view: 5 layouts ----------------
-
-const LAYOUTS = ['Magazine', 'Timeline', 'Gallery', 'Spotlight', 'Mosaic'] as const
-type Layout = (typeof LAYOUTS)[number]
-
-// The layout visitors see first. Set SHOW_LAYOUT_SWITCHER to false to lock it.
-const DEFAULT_LAYOUT: Layout = 'Spotlight'
-const SHOW_LAYOUT_SWITCHER: boolean = false
+// ---------------- Day view: Mirrored Spotlight ----------------
+// Day list on the left, the selected post large on the right (on phones the
+// big post comes first, the list below it).
 
 const CARD = 'rounded-2xl overflow-hidden border border-white/10 bg-white/[0.03] hover:border-gold-500/40 transition-colors'
 
@@ -256,22 +262,20 @@ function Stats({ post }: { post: FacebookPost }) {
   )
 }
 
-// One post. `frame` sets the picture's shape; `side` puts the picture beside the text.
-function PostCard({ post, frame = 'aspect-video', side = false, big = false }: { post: FacebookPost; frame?: string; side?: boolean; big?: boolean }) {
+// The large post. Clicking the picture or text opens it on Facebook.
+function BigPost({ post }: { post: FacebookPost }) {
   return (
     <article className={CARD}>
-      <a href={post.permalinkUrl} target="_blank" rel="noopener noreferrer" className={side ? 'flex flex-col md:flex-row' : 'block'}>
+      <a href={post.permalinkUrl} target="_blank" rel="noopener noreferrer" className="block">
         {post.image && (
-          <div className={`bg-black overflow-hidden ${side ? 'md:w-2/5 shrink-0' : ''}`}>
+          <div className="bg-black overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={post.image} alt="" loading="lazy" className={`w-full ${frame}`} />
+            <img src={post.image} alt="" loading="lazy" className="w-full max-h-[560px] object-contain" />
           </div>
         )}
-        <div className="flex-1 min-w-0 p-4 space-y-3">
+        <div className="p-4 space-y-3">
           {post.message && (
-            <p dir="auto" className={`leading-relaxed break-words ${big ? 'text-white text-lg line-clamp-6' : 'text-gray-300 text-sm line-clamp-4'}`}>
-              {post.message}
-            </p>
+            <p dir="auto" className="leading-relaxed break-words text-white text-lg line-clamp-6">{post.message}</p>
           )}
           <Stats post={post} />
         </div>
@@ -281,55 +285,12 @@ function PostCard({ post, frame = 'aspect-video', side = false, big = false }: {
   )
 }
 
-// 1. Newest post large, the rest of the day in a grid.
-function Magazine({ posts }: { posts: FacebookPost[] }) {
-  const [lead, ...rest] = posts
-  return (
-    <div className="space-y-6">
-      <PostCard post={lead} side big frame="h-full max-h-[480px] object-contain" />
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-        {rest.map((p) => <PostCard key={p.id} post={p} frame="aspect-video object-cover" />)}
-      </div>
-    </div>
-  )
-}
-
-// 2. The day in time order, one post under another.
-function Timeline({ posts }: { posts: FacebookPost[] }) {
-  return (
-    <ol className="max-w-3xl mx-auto border-l border-gold-500/30 ml-2 sm:ml-auto space-y-8">
-      {[...posts].reverse().map((p) => (
-        <li key={p.id} className="relative pl-6">
-          <span className="absolute -left-[5px] top-1 w-2.5 h-2.5 rounded-full bg-gold-500" />
-          <p className="text-gold-500 text-sm font-semibold mb-2">{clock(p.createdTime)}</p>
-          <PostCard post={p} side frame="h-full object-contain" />
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-// 3. Full pictures with nothing cropped, packed in columns.
-function Gallery({ posts }: { posts: FacebookPost[] }) {
-  return (
-    <div className="columns-1 sm:columns-2 lg:columns-3 gap-6">
-      {posts.map((p) => (
-        <div key={p.id} className="mb-6 break-inside-avoid">
-          <PostCard post={p} frame="h-auto" />
-        </div>
-      ))}
-    </div>
-  )
-}
-
-// 4. One large post, with the day's list beside it.
 function Spotlight({ posts }: { posts: FacebookPost[] }) {
   const [id, setId] = useState(posts[0].id)
   const active = posts.find((p) => p.id === id) ?? posts[0]
   return (
-    <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
-      <PostCard key={active.id} post={active} big frame="max-h-[560px] object-contain" />
-      <div className="max-h-[720px] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden space-y-2">
+    <div className="grid lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start">
+      <div className="order-2 lg:order-1 max-h-[720px] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden space-y-2">
         {posts.map((p) => (
           <button key={p.id} type="button" onClick={() => setId(p.id)} aria-pressed={p.id === active.id}
             className={`w-full flex gap-3 p-2 rounded-xl border text-left ${p.id === active.id ? 'border-gold-500 bg-gold-500/10' : 'border-white/10 hover:bg-white/[0.05]'}`}>
@@ -344,35 +305,14 @@ function Spotlight({ posts }: { posts: FacebookPost[] }) {
           </button>
         ))}
       </div>
+      <div className="order-1 lg:order-2 min-w-0">
+        <BigPost key={active.id} post={active} />
+      </div>
     </div>
   )
 }
-
-// 5. Picture tiles with the text laid over them.
-function Mosaic({ posts }: { posts: FacebookPost[] }) {
-  return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 auto-rows-[190px] sm:auto-rows-[240px] grid-flow-dense gap-3">
-      {posts.map((p, i) => (
-        <a key={p.id} href={p.permalinkUrl} target="_blank" rel="noopener noreferrer"
-          className={`group relative block ${CARD} ${i % 7 === 0 ? 'col-span-2 row-span-2' : ''}`}>
-          {p.image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.image} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-          )}
-          <div className="absolute inset-x-0 bottom-0 p-3 pt-12 bg-gradient-to-t from-black via-black/75 to-transparent space-y-2">
-            <p dir="auto" className="text-white text-xs sm:text-sm line-clamp-2">{p.message}</p>
-            <Stats post={p} />
-          </div>
-        </a>
-      ))}
-    </div>
-  )
-}
-
-const VIEWS = { Magazine, Timeline, Gallery, Spotlight, Mosaic }
 
 function DayFeed({ posts }: { posts: FacebookPost[] }) {
-  const [layout, setLayout] = useState<Layout>(DEFAULT_LAYOUT)
   const [picked, setPicked] = useState<string | null>(null)
   const days = [0, 1, 2].map((back) => {
     const d = new Date()
@@ -382,33 +322,20 @@ function DayFeed({ posts }: { posts: FacebookPost[] }) {
   // Open on the newest of the three days that has posts.
   const day = picked ?? days.find((d) => posts.some((p) => dayKey(p.createdTime) === d)) ?? days[0]
   const dayPosts = posts.filter((p) => dayKey(p.createdTime) === day)
-  const View = VIEWS[layout]
   const tab = (on: boolean) => `shrink-0 px-4 py-2 rounded-lg text-sm border transition-colors ${on ? 'bg-gold-500 border-gold-500 text-black font-semibold' : 'border-white/15 text-gray-300 hover:border-gold-500/50'}`
-  const row = 'flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
   return (
     <div className="space-y-6">
-      <div className={row}>
+      <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {days.map((d) => (
           <button key={d} type="button" onClick={() => setPicked(d)} aria-pressed={d === day} className={tab(d === day)}>
             {dayLabel(d)}
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-gray-400 text-sm">{dayPosts.length} {dayPosts.length === 1 ? 'post' : 'posts'}</p>
-        {SHOW_LAYOUT_SWITCHER && (
-          <div className={`${row} max-w-full`}>
-            {LAYOUTS.map((l) => (
-              <button key={l} type="button" onClick={() => setLayout(l)} aria-pressed={l === layout} className={tab(l === layout)}>
-                {l}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      <p className="text-gray-400 text-sm">{dayPosts.length} {dayPosts.length === 1 ? 'post' : 'posts'}</p>
       {dayPosts.length ? (
-        <View key={day} posts={dayPosts} />
+        <Spotlight key={day} posts={dayPosts} />
       ) : (
         <p className="py-16 text-center text-gray-400 text-sm">No posts on this day.</p>
       )}
@@ -447,10 +374,15 @@ export default function FacebookSection() {
         {/* Header */}
         <div className="text-center mb-10 sm:mb-14">
           <div className="flex justify-center mb-6">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20">
+            <a
+              href={FACEBOOK_PAGE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/20 transition-colors"
+            >
               <FaFacebook className="text-blue-500 text-xs" />
               <span className="text-blue-400 text-xs font-medium tracking-wider">FOLLOW US</span>
-            </div>
+            </a>
           </div>
 
           <h2 className="text-gold-500 text-3xl sm:text-4xl md:text-5xl font-bold mb-4">

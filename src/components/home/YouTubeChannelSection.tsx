@@ -194,6 +194,8 @@ export default function YouTubeChannelSection() {
         ) : !active ? (
           <p className="text-center text-gray-500 text-sm py-20">No videos found yet.</p>
         ) : (
+          <div className="rounded-2xl p-[3px] bg-[linear-gradient(135deg,#f6d365,#f0568c,#8b5cf6,#38bdf8,#34d399,#f6d365)] shadow-[-14px_0_50px_-18px_#f0568c,14px_0_50px_-18px_#38bdf8]">
+            <div className="rounded-[13px] bg-[#050c13] p-4 sm:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
             {/* ---------------- Player (left) ---------------- */}
             <div ref={playerTopRef} className="min-w-0 scroll-mt-28">
@@ -323,6 +325,8 @@ export default function YouTubeChannelSection() {
                   </p>
                 )}
               </div>
+            </div>
+          </div>
             </div>
           </div>
         )}
