@@ -15,7 +15,7 @@
 //                                 see .env.example for how to get one)
 // ============================================================
 
-const GRAPH_API_BASE = 'https://graph.facebook.com/v19.0'
+const GRAPH_API_BASE = 'https://graph.facebook.com/v26.0'
 
 export interface FacebookPost {
   id: string
@@ -79,6 +79,56 @@ export async function fetchPagePosts(limit = 12): Promise<FacebookPost[]> {
     }))
 
   return posts
+}
+
+export interface FacebookComment {
+  id: string
+  author: string
+  message: string
+  createdTime: string
+}
+
+// One batch of comments (replies included) for a post on our own Page.
+export async function fetchPostComments(postId: string, after?: string) {
+  const { pageId, accessToken } = getConfig()
+
+  // Never let visitors use our token to read anything except our Page's posts.
+  const [owner, post, ...rest] = postId.split('_')
+  if (owner !== pageId || !/^\d+$/.test(post ?? '') || rest.length) {
+    throw new Error('Invalid post id')
+  }
+
+  const params = new URLSearchParams({
+    fields: 'from{name},message,created_time',
+    filter: 'stream',
+    order: 'chronological',
+    limit: '50',
+    access_token: accessToken,
+  })
+  if (after) params.set('after', after)
+
+  const res = await fetch(`${GRAPH_API_BASE}/${postId}/comments?${params}`, {
+    next: { revalidate: 600 },
+  })
+  if (!res.ok) {
+    const body = await res.text().catch(() => '')
+    throw new Error(`Facebook Graph API error (${res.status}): ${body}`)
+  }
+
+  const data = await res.json()
+  const comments: FacebookComment[] = (data.data || [])
+    .filter((c: any) => c.message)
+    .map((c: any) => ({
+      id: c.id,
+      author: c.from?.name || 'Facebook user',
+      message: c.message,
+      createdTime: c.created_time,
+    }))
+
+  return {
+    comments,
+    next: data.paging?.next ? (data.paging.cursors?.after as string) : null,
+  }
 }
 
 export { FacebookConfigError }

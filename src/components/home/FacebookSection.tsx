@@ -64,6 +64,75 @@ declare global {
   }
 }
 
+interface FacebookComment {
+  id: string
+  author: string
+  message: string
+  createdTime: string
+}
+
+function Comments({ postId, count }: { postId: string; count: number }) {
+  const [open, setOpen] = useState(false)
+  const [comments, setComments] = useState<FacebookComment[]>([])
+  const [next, setNext] = useState<string | null>(null)
+  const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
+
+  async function load(after?: string) {
+    setStatus('loading')
+    try {
+      const params = new URLSearchParams({ postId })
+      if (after) params.set('after', after)
+      const res = await fetch(`/api/facebook/comments?${params}`)
+      if (!res.ok) throw new Error('failed')
+      const data = await res.json()
+      setComments((old) => (after ? [...old, ...data.comments] : data.comments))
+      setNext(data.next)
+      setStatus('done')
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  function toggle() {
+    setOpen(!open)
+    if (!open && (status === 'idle' || status === 'error')) load()
+  }
+
+  if (!count) return null
+
+  return (
+    <div className="px-4 pb-4">
+      <button type="button" onClick={toggle} aria-expanded={open} className="text-xs text-gold-500 hover:underline">
+        {open ? 'Hide comments' : 'View comments'}
+      </button>
+
+      {open && (
+        <div className="mt-3 max-h-72 overflow-y-auto space-y-2">
+          {comments.map((c) => (
+            <div key={c.id} dir="auto" className="rounded-xl bg-white/[0.05] px-3 py-2">
+              <p className="text-white text-xs font-semibold">{c.author}</p>
+              <p className="text-gray-300 text-sm break-words">{c.message}</p>
+              <p className="text-gray-500 text-[10px]">{timeAgo(c.createdTime)}</p>
+            </div>
+          ))}
+          {status === 'loading' && <p className="text-gray-500 text-xs">Loading...</p>}
+          {status === 'done' && !comments.length && <p className="text-gray-500 text-xs">No text comments to show.</p>}
+          {status === 'error' && (
+            <button type="button" onClick={() => load(next ?? undefined)} className="text-red-400 text-xs">
+              Could not load comments. Try again
+            </button>
+          )}
+          {status === 'done' && next && (
+            <button type="button" onClick={() => load(next)} className="text-xs text-blue-400 hover:underline">
+              Load more comments
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function FallbackWidget() {
   const pageRef = useRef<HTMLDivElement>(null)
 
@@ -214,14 +283,17 @@ export default function FacebookSection() {
             <div className="relative rounded-3xl border border-gold-500/20 bg-gradient-to-b from-white/[0.04] to-black/30 backdrop-blur-xl p-4 sm:p-8 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
               <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-gold-400/70 to-transparent" />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
                 {posts.map((post) => (
-                  <a
+                  <div
                     key={post.id}
+                    className="flex flex-col rounded-2xl overflow-hidden border border-white/10 bg-white/[0.03] hover:border-gold-500/30 hover:bg-white/[0.05] transition-all"
+                  >
+                  <a
                     href={post.permalinkUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-col rounded-2xl overflow-hidden border border-white/10 bg-white/[0.03] hover:border-gold-500/30 hover:bg-white/[0.05] transition-all"
+                    className="group flex flex-col"
                   >
                     {post.image && (
                       <div className="relative w-full aspect-video overflow-hidden bg-black">
@@ -255,6 +327,8 @@ export default function FacebookSection() {
                       </div>
                     </div>
                   </a>
+                    <Comments postId={post.id} count={post.commentCount} />
+                  </div>
                 ))}
               </div>
             </div>
