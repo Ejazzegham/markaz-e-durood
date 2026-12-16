@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 // Powers the full-width custom Facebook feed on the homepage.
 export async function GET() {
   try {
-    const posts = await fetchPagePosts(12)
+    const posts = await fetchPagePosts(60) // enough to cover several whole days
     return NextResponse.json(
       { posts },
       { headers: { 'Cache-Control': 'public, s-maxage=600' } }
