@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { FaApple, FaGooglePlay, FaMobileAlt, FaFacebook, FaInstagram, FaYoutube, FaExternalLinkAlt, FaWindows } from 'react-icons/fa'
+import { FaApple, FaGooglePlay, FaMobileAlt, FaFacebook, FaInstagram, FaYoutube, FaExternalLinkAlt, FaWindows, FaMicrosoft } from 'react-icons/fa'
 import { FaSquareXTwitter } from 'react-icons/fa6'
 
 // Homepage section: "Stay Connected" (left) + "Get the App" (right).
@@ -12,6 +12,7 @@ import { FaSquareXTwitter } from 'react-icons/fa6'
 const DEFAULT_LINKS = {
   playStoreUrl: 'https://play.google.com/store/apps/details?id=com.markazedurood.app&pli=1',
   iosUrl: '',
+  msStoreUrl: '',
   desktopUrl:
     'https://github.com/Ejazzegham/markaz-e-durood/releases/download/v1.0.0/Markaz.e.Durood.Setup.1.0.0.exe',
 }
@@ -47,6 +48,58 @@ const SOCIALS = [
   },
 ]
 
+
+// One store/download button. All four share the same size; a missing link
+// turns it into a dimmed, non-clickable "Coming Soon" badge.
+function StoreButton({
+  href,
+  Icon,
+  top,
+  name,
+  color,
+}: {
+  href: string
+  Icon: React.ComponentType<{ className?: string }>
+  top: string
+  name: string
+  color: string
+}) {
+  const base =
+    'flex items-center gap-3 w-full h-[68px] rounded-xl border bg-gradient-to-br px-4 text-white transition-all ' +
+    color
+
+  const content = (
+    <>
+      <Icon className="text-white text-2xl shrink-0" />
+      <span className="text-left leading-tight min-w-0">
+        <span className="block text-[10px] text-white/80 uppercase tracking-wide">
+          {href ? top : 'Coming Soon'}
+        </span>
+        <span className="block text-base font-semibold truncate">{name}</span>
+      </span>
+    </>
+  )
+
+  if (!href) {
+    return (
+      <div aria-disabled="true" className={`${base} opacity-50 cursor-not-allowed select-none`}>
+        {content}
+      </div>
+    )
+  }
+
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`${base} hover:-translate-y-0.5 hover:shadow-lg`}
+    >
+      {content}
+    </a>
+  )
+}
+
 export default function StayConnectedAppSection() {
   const [links, setLinks] = useState(DEFAULT_LINKS)
 
@@ -63,7 +116,7 @@ export default function StayConnectedAppSection() {
     }
   }, [])
 
-  const { playStoreUrl, iosUrl, desktopUrl } = links
+  const { playStoreUrl, iosUrl, desktopUrl, msStoreUrl } = links
 
   return (
     <section className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-10 overflow-hidden bg-gradient-to-b from-green-950 via-green-900 to-green-950">
@@ -122,76 +175,35 @@ export default function StayConnectedAppSection() {
             Recite, count and share Durood Shareef on the go with our mobile app.
           </p>
 
-          <div className="flex flex-wrap gap-4 mt-auto">
-            {/* Google Play */}
-            {playStoreUrl ? (
-              <a
-                href={playStoreUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-3 bg-black hover:bg-gray-900 border border-white/15 hover:border-gold-500/40 rounded-xl px-5 py-3 transition-all"
-              >
-                <FaGooglePlay className="text-white text-2xl shrink-0" />
-                <span className="text-left leading-tight">
-                  <span className="block text-[10px] text-gray-300">GET IT ON</span>
-                  <span className="block text-lg font-semibold text-white -mt-0.5">Google Play</span>
-                </span>
-              </a>
-            ) : (
-              <div
-                aria-disabled="true"
-                className="relative flex items-center gap-3 bg-black/60 border border-white/10 rounded-xl px-5 py-3 opacity-80 cursor-not-allowed select-none"
-              >
-                <FaGooglePlay className="text-white text-2xl shrink-0" />
-                <span className="text-left leading-tight">
-                  <span className="block text-[10px] text-gray-300">Google Play</span>
-                  <span className="block text-lg font-semibold text-white -mt-0.5">Coming Soon</span>
-                </span>
-              </div>
-            )}
-
-            {/* iOS App Store */}
-            {iosUrl ? (
-              <a
-                href={iosUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-3 bg-black hover:bg-gray-900 border border-white/15 hover:border-gold-500/40 rounded-xl px-5 py-3 transition-all"
-              >
-                <FaApple className="text-white text-3xl shrink-0" />
-                <span className="text-left leading-tight">
-                  <span className="block text-[10px] text-gray-300">Download on the</span>
-                  <span className="block text-lg font-semibold text-white -mt-0.5">App Store</span>
-                </span>
-              </a>
-            ) : (
-              <div
-                aria-disabled="true"
-                className="relative flex items-center gap-3 bg-black/60 border border-white/10 rounded-xl px-5 py-3 opacity-80 cursor-not-allowed select-none"
-              >
-                <FaApple className="text-white text-3xl shrink-0" />
-                <span className="text-left leading-tight">
-                  <span className="block text-[10px] text-gray-300">iOS App Store</span>
-                  <span className="block text-lg font-semibold text-white -mt-0.5">Coming Soon</span>
-                </span>
-              </div>
-            )}
-
-            {/* Desktop software (Windows) */}
-            {desktopUrl && (
-              <a
-                href={desktopUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-3 bg-black hover:bg-gray-900 border border-white/15 hover:border-gold-500/40 rounded-xl px-5 py-3 transition-all"
-              >
-                <FaWindows className="text-white text-2xl shrink-0" />
-                <span className="text-left leading-tight">
-                  <span className="block text-[10px] text-gray-300">DOWNLOAD FOR</span>
-                  <span className="block text-lg font-semibold text-white -mt-0.5">Windows Desktop</span>
-                </span>
-              </a>
-            )}
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 mt-auto">
+            <StoreButton
+              href={playStoreUrl}
+              Icon={FaGooglePlay}
+              top="GET IT ON"
+              name="Google Play"
+              color="from-emerald-600 to-emerald-800 hover:from-emerald-500 hover:to-emerald-700 border-emerald-400/40"
+            />
+            <StoreButton
+              href={iosUrl}
+              Icon={FaApple}
+              top="Download on the"
+              name="App Store"
+              color="from-sky-600 to-blue-800 hover:from-sky-500 hover:to-blue-700 border-sky-400/40"
+            />
+            <StoreButton
+              href={desktopUrl}
+              Icon={FaWindows}
+              top="DOWNLOAD FOR"
+              name="Windows Desktop"
+              color="from-violet-600 to-purple-800 hover:from-violet-500 hover:to-purple-700 border-violet-400/40"
+            />
+            <StoreButton
+              href={msStoreUrl}
+              Icon={FaMicrosoft}
+              top="GET IT FROM"
+              name="Microsoft Store"
+              color="from-orange-500 to-red-700 hover:from-orange-400 hover:to-red-600 border-orange-400/40"
+            />
           </div>
         </div>
       </div>

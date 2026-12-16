@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
-import { FaGooglePlay, FaApple, FaWindows } from 'react-icons/fa'
+import { FaGooglePlay, FaApple, FaWindows, FaMicrosoft } from 'react-icons/fa'
 
-type Links = { playStoreUrl: string; iosUrl: string; desktopUrl: string }
+type Links = { playStoreUrl: string; iosUrl: string; desktopUrl: string; msStoreUrl: string }
 
 const FIELDS: {
   key: keyof Links
@@ -30,14 +30,21 @@ const FIELDS: {
   {
     key: 'desktopUrl',
     label: 'Desktop software (Windows)',
-    help: 'Direct download link of the setup (.exe) file. Leave empty to hide the button.',
+    help: 'Direct download link of the setup (.exe) file. Leave empty to show "Coming Soon".',
     placeholder: 'https://github.com/.../Markaz.e.Durood.Setup.exe',
     Icon: FaWindows,
+  },
+  {
+    key: 'msStoreUrl',
+    label: 'Microsoft Store app',
+    help: 'Link of the app on the Microsoft Store. Leave empty to show "Coming Soon".',
+    placeholder: 'https://apps.microsoft.com/detail/...',
+    Icon: FaMicrosoft,
   },
 ]
 
 export default function AdminAppLinksPage() {
-  const [links, setLinks] = useState<Links>({ playStoreUrl: '', iosUrl: '', desktopUrl: '' })
+  const [links, setLinks] = useState<Links>({ playStoreUrl: '', iosUrl: '', desktopUrl: '', msStoreUrl: '' })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 

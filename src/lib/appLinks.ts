@@ -8,6 +8,7 @@ export interface AppLinks {
   playStoreUrl: string
   iosUrl: string
   desktopUrl: string
+  msStoreUrl: string
 }
 
 // Used until the admin saves something, and as a fallback if Firestore is
@@ -17,6 +18,7 @@ export const DEFAULT_APP_LINKS: AppLinks = {
   iosUrl: '', // empty = "Coming Soon" badge
   desktopUrl:
     'https://github.com/Ejazzegham/markaz-e-durood/releases/download/v1.0.0/Markaz.e.Durood.Setup.1.0.0.exe',
+  msStoreUrl: '', // empty = "Coming Soon" badge
 }
 
 const CACHE_KEY = 'site:app-links'
@@ -47,6 +49,7 @@ export async function getAppLinks(): Promise<AppLinks> {
       playStoreUrl: clean(d.playStoreUrl, DEFAULT_APP_LINKS.playStoreUrl),
       iosUrl: clean(d.iosUrl, DEFAULT_APP_LINKS.iosUrl),
       desktopUrl: clean(d.desktopUrl, DEFAULT_APP_LINKS.desktopUrl),
+      msStoreUrl: clean(d.msStoreUrl, DEFAULT_APP_LINKS.msStoreUrl),
     } as AppLinks
   })
   return value

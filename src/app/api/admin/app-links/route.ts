@@ -26,12 +26,14 @@ export async function PUT(request: NextRequest) {
       playStoreUrl: String(body.playStoreUrl ?? '').trim(),
       iosUrl: String(body.iosUrl ?? '').trim(),
       desktopUrl: String(body.desktopUrl ?? '').trim(),
+      msStoreUrl: String(body.msStoreUrl ?? '').trim(),
     }
 
     const labels: Record<keyof AppLinks, string> = {
       playStoreUrl: 'Google Play link',
       iosUrl: 'iOS App Store link',
       desktopUrl: 'Desktop software link',
+      msStoreUrl: 'Microsoft Store link',
     }
     for (const key of Object.keys(links) as (keyof AppLinks)[]) {
       if (!isValidLinkOrEmpty(links[key])) {

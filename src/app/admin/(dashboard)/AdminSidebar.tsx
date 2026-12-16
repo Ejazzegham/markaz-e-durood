@@ -33,6 +33,7 @@ const navItems = [
   { href: '/admin/audio', label: 'Audio Library', icon: FaHeadphones },
   { href: '/admin/video', label: 'Video Library', icon: FaVideo },
   { href: '/admin/pictures', label: 'Pictures', icon: FaImages },
+  { href: '/admin/app-links', label: 'App Links', icon: FaMobileAlt },
 ]
 
 // Markaz-e-Naat: performer profiles (name + photo) and the performances
@@ -50,7 +51,6 @@ const contentNavItems = [
   { href: '/admin/blog', label: 'Blog', icon: FaBlog },
   { href: '/admin/news', label: 'News', icon: FaNewspaper },
   { href: '/admin/faq', label: 'FAQ', icon: FaQuestionCircle },
-  { href: '/admin/app-links', label: 'App Links', icon: FaMobileAlt },
 ]
 
 const allNavItems: { href: string; label: string; icon: typeof FaTachometerAlt; exact?: boolean }[] = [
