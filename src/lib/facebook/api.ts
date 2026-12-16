@@ -25,6 +25,8 @@ export interface FacebookPost {
   image: string | null
   likeCount: number
   commentCount: number
+  isVideo: boolean
+  videoUrl: string | null
 }
 
 class FacebookConfigError extends Error {}
@@ -48,6 +50,7 @@ export async function fetchPagePosts(limit = 12): Promise<FacebookPost[]> {
     'permalink_url',
     'created_time',
     'full_picture',
+    'attachments{media_type,url}',
     'likes.summary(true).limit(0)',
     'comments.summary(true).limit(0)',
   ].join(',')
@@ -68,7 +71,10 @@ export async function fetchPagePosts(limit = 12): Promise<FacebookPost[]> {
   const posts: FacebookPost[] = (data.data || [])
     // Skip posts with neither text nor an image — nothing to show.
     .filter((p: any) => p.message || p.full_picture)
-    .map((p: any) => ({
+    .map((p: any) => {
+      const att = p.attachments?.data?.[0]
+      const isVideo = typeof att?.media_type === 'string' && att.media_type.includes('video')
+      return {
       id: p.id,
       message: p.message || '',
       permalinkUrl: p.permalink_url,
@@ -76,7 +82,10 @@ export async function fetchPagePosts(limit = 12): Promise<FacebookPost[]> {
       image: p.full_picture || null,
       likeCount: p.likes?.summary?.total_count ?? 0,
       commentCount: p.comments?.summary?.total_count ?? 0,
-    }))
+      isVideo,
+      videoUrl: isVideo ? att.url || p.permalink_url : null,
+      }
+    })
 
   return posts
 }

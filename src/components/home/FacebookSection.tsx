@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { FaFacebook, FaThumbsUp, FaComment, FaExternalLinkAlt } from 'react-icons/fa'
+import { FaFacebook, FaThumbsUp, FaComment, FaExternalLinkAlt, FaPlay } from 'react-icons/fa'
 
 // ============================================================
 // FACEBOOK PAGE SECTION — full-width, real posts via Graph API
@@ -32,6 +32,8 @@ interface FacebookPost {
   image: string | null
   likeCount: number
   commentCount: number
+  isVideo?: boolean
+  videoUrl?: string | null
 }
 
 function timeAgo(iso?: string) {
@@ -262,24 +264,73 @@ function Stats({ post }: { post: FacebookPost }) {
   )
 }
 
-// The large post. Clicking the picture or text opens it on Facebook.
+// Plays a video post right here using Facebook's official video player.
+function VideoPlayer({ post }: { post: FacebookPost }) {
+  const [playing, setPlaying] = useState(false)
+  const src = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(post.videoUrl || post.permalinkUrl)}&show_text=false&autoplay=true&width=734`
+  if (playing) {
+    return (
+      <div className="relative w-full aspect-video bg-black">
+        <iframe
+          src={src}
+          title="Facebook video"
+          className="absolute inset-0 w-full h-full border-0"
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"
+          allowFullScreen
+        />
+      </div>
+    )
+  }
+  return (
+    <button type="button" onClick={() => setPlaying(true)} aria-label="Play video" className="relative block w-full bg-black group">
+      {post.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={post.image} alt="" loading="lazy" className="w-full max-h-[560px] object-contain" />
+      ) : (
+        <div className="w-full aspect-video" />
+      )}
+      <span className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition-colors">
+        <span className="w-16 h-16 rounded-full bg-gold-500 text-black flex items-center justify-center shadow-xl">
+          <FaPlay className="ml-1 text-xl" />
+        </span>
+      </span>
+    </button>
+  )
+}
+
+// The large post. Videos play in place; other posts open on Facebook when clicked.
 function BigPost({ post }: { post: FacebookPost }) {
+  const text = (
+    <div className="p-4 space-y-3">
+      {post.message && (
+        <p dir="auto" className="leading-relaxed break-words text-white text-lg line-clamp-6">{post.message}</p>
+      )}
+      <Stats post={post} />
+    </div>
+  )
   return (
     <article className={CARD}>
-      <a href={post.permalinkUrl} target="_blank" rel="noopener noreferrer" className="block">
-        {post.image && (
-          <div className="bg-black overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={post.image} alt="" loading="lazy" className="w-full max-h-[560px] object-contain" />
+      {post.isVideo ? (
+        <>
+          <VideoPlayer post={post} />
+          {text}
+          <div className="px-4 pb-3">
+            <a href={post.permalinkUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-400 hover:underline">
+              Watch on Facebook
+            </a>
           </div>
-        )}
-        <div className="p-4 space-y-3">
-          {post.message && (
-            <p dir="auto" className="leading-relaxed break-words text-white text-lg line-clamp-6">{post.message}</p>
+        </>
+      ) : (
+        <a href={post.permalinkUrl} target="_blank" rel="noopener noreferrer" className="block">
+          {post.image && (
+            <div className="bg-black overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={post.image} alt="" loading="lazy" className="w-full max-h-[560px] object-contain" />
+            </div>
           )}
-          <Stats post={post} />
-        </div>
-      </a>
+          {text}
+        </a>
+      )}
       <Comments postId={post.id} count={post.commentCount} />
     </article>
   )
@@ -295,8 +346,15 @@ function Spotlight({ posts }: { posts: FacebookPost[] }) {
           <button key={p.id} type="button" onClick={() => setId(p.id)} aria-pressed={p.id === active.id}
             className={`w-full flex gap-3 p-2 rounded-xl border text-left ${p.id === active.id ? 'border-gold-500 bg-gold-500/10' : 'border-white/10 hover:bg-white/[0.05]'}`}>
             {p.image && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.image} alt="" className="w-20 h-16 rounded-lg object-cover shrink-0" />
+              <span className="relative w-20 h-16 shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.image} alt="" className="w-full h-full rounded-lg object-cover" />
+                {p.isVideo && (
+                  <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/35">
+                    <FaPlay className="text-white text-sm" />
+                  </span>
+                )}
+              </span>
             )}
             <span className="flex-1 min-w-0">
               <span dir="auto" className="block text-gray-200 text-xs line-clamp-2">{p.message || 'Photo post'}</span>
