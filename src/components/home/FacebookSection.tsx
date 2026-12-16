@@ -265,36 +265,62 @@ function Stats({ post }: { post: FacebookPost }) {
 }
 
 // Plays a video post right here using Facebook's official video player.
+// The player box takes the shape of the video's thumbnail, so tall phone
+// videos (Reels) show in full instead of being cut off at the top.
 function VideoPlayer({ post }: { post: FacebookPost }) {
   const [playing, setPlaying] = useState(false)
+  const [ratio, setRatio] = useState(16 / 9) // width / height
+  const boxRef = useRef<HTMLDivElement>(null)
   const src = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(post.videoUrl || post.permalinkUrl)}&show_text=false&autoplay=true&width=734`
-  if (playing) {
-    return (
-      <div className="relative w-full aspect-video bg-black">
-        <iframe
-          src={src}
-          title="Facebook video"
-          className="absolute inset-0 w-full h-full border-0"
-          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"
-          allowFullScreen
-        />
-      </div>
-    )
+
+  // Tallest the player may be: 85% of the screen height.
+  const boxStyle = {
+    aspectRatio: String(ratio),
+    width: ratio < 1 ? `min(100%, calc(85vh * ${ratio}))` : '100%',
+    maxHeight: '85vh',
   }
+
+  function play() {
+    setPlaying(true)
+    // Bring the whole player into view so nothing is hidden above the screen.
+    setTimeout(() => boxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
+  }
+
   return (
-    <button type="button" onClick={() => setPlaying(true)} aria-label="Play video" className="relative block w-full bg-black group">
-      {post.image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.image} alt="" loading="lazy" className="w-full max-h-[560px] object-contain" />
-      ) : (
-        <div className="w-full aspect-video" />
-      )}
-      <span className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition-colors">
-        <span className="w-16 h-16 rounded-full bg-gold-500 text-black flex items-center justify-center shadow-xl">
-          <FaPlay className="ml-1 text-xl" />
-        </span>
-      </span>
-    </button>
+    <div className="bg-black">
+      <div ref={boxRef} className="relative mx-auto bg-black" style={boxStyle}>
+        {playing ? (
+          <iframe
+            src={src}
+            title="Facebook video"
+            className="absolute inset-0 w-full h-full border-0"
+            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"
+            allowFullScreen
+          />
+        ) : (
+          <button type="button" onClick={play} aria-label="Play video" className="absolute inset-0 w-full h-full group">
+            {post.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={post.image}
+                alt=""
+                loading="lazy"
+                onLoad={(e) => {
+                  const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+                  if (w && h) setRatio(w / h)
+                }}
+                className="w-full h-full object-contain"
+              />
+            )}
+            <span className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition-colors">
+              <span className="w-16 h-16 rounded-full bg-gold-500 text-black flex items-center justify-center shadow-xl">
+                <FaPlay className="ml-1 text-xl" />
+              </span>
+            </span>
+          </button>
+        )}
+      </div>
+    </div>
   )
 }
 
