@@ -22,6 +22,7 @@ import {
   FaUserTie,
   FaQuran,
   FaBullhorn,
+  FaMobileAlt,
 } from 'react-icons/fa'
 
 const navItems = [
@@ -49,6 +50,7 @@ const contentNavItems = [
   { href: '/admin/blog', label: 'Blog', icon: FaBlog },
   { href: '/admin/news', label: 'News', icon: FaNewspaper },
   { href: '/admin/faq', label: 'FAQ', icon: FaQuestionCircle },
+  { href: '/admin/app-links', label: 'App Links', icon: FaMobileAlt },
 ]
 
 const allNavItems: { href: string; label: string; icon: typeof FaTachometerAlt; exact?: boolean }[] = [

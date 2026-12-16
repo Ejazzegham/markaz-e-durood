@@ -1,10 +1,20 @@
-import { FaApple, FaGooglePlay, FaMobileAlt, FaFacebook, FaInstagram, FaYoutube, FaExternalLinkAlt } from 'react-icons/fa'
+'use client'
+
+import { useEffect, useState } from 'react'
+import { FaApple, FaGooglePlay, FaMobileAlt, FaFacebook, FaInstagram, FaYoutube, FaExternalLinkAlt, FaWindows } from 'react-icons/fa'
 import { FaSquareXTwitter } from 'react-icons/fa6'
 
 // Homepage section: "Stay Connected" (left) + "Get the App" (right).
 // Replaces the old stand-alone DownloadAppSection above the footer.
 
-const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.markazedurood.app&pli=1'
+// Download links are managed from Admin -> App Links. These defaults show
+// instantly and are replaced by the saved links once they load.
+const DEFAULT_LINKS = {
+  playStoreUrl: 'https://play.google.com/store/apps/details?id=com.markazedurood.app&pli=1',
+  iosUrl: '',
+  desktopUrl:
+    'https://github.com/Ejazzegham/markaz-e-durood/releases/download/v1.0.0/Markaz.e.Durood.Setup.1.0.0.exe',
+}
 
 const SOCIALS = [
   {
@@ -38,6 +48,23 @@ const SOCIALS = [
 ]
 
 export default function StayConnectedAppSection() {
+  const [links, setLinks] = useState(DEFAULT_LINKS)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/app-links')
+      .then((r) => r.json())
+      .then((data) => {
+        if (!cancelled && data?.links) setLinks({ ...DEFAULT_LINKS, ...data.links })
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const { playStoreUrl, iosUrl, desktopUrl } = links
+
   return (
     <section className="relative py-16 sm:py-20 px-4 sm:px-6 lg:px-10 overflow-hidden bg-gradient-to-b from-green-950 via-green-900 to-green-950">
       <div className="absolute top-[-15%] left-[-10%] w-[500px] h-[500px] bg-gold-500/5 rounded-full blur-[120px] pointer-events-none" />
@@ -96,31 +123,75 @@ export default function StayConnectedAppSection() {
           </p>
 
           <div className="flex flex-wrap gap-4 mt-auto">
-            {/* Google Play — live */}
-            <a
-              href={PLAY_STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center gap-3 bg-black hover:bg-gray-900 border border-white/15 hover:border-gold-500/40 rounded-xl px-5 py-3 transition-all"
-            >
-              <FaGooglePlay className="text-white text-2xl shrink-0" />
-              <span className="text-left leading-tight">
-                <span className="block text-[10px] text-gray-300">GET IT ON</span>
-                <span className="block text-lg font-semibold text-white -mt-0.5">Google Play</span>
-              </span>
-            </a>
+            {/* Google Play */}
+            {playStoreUrl ? (
+              <a
+                href={playStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-3 bg-black hover:bg-gray-900 border border-white/15 hover:border-gold-500/40 rounded-xl px-5 py-3 transition-all"
+              >
+                <FaGooglePlay className="text-white text-2xl shrink-0" />
+                <span className="text-left leading-tight">
+                  <span className="block text-[10px] text-gray-300">GET IT ON</span>
+                  <span className="block text-lg font-semibold text-white -mt-0.5">Google Play</span>
+                </span>
+              </a>
+            ) : (
+              <div
+                aria-disabled="true"
+                className="relative flex items-center gap-3 bg-black/60 border border-white/10 rounded-xl px-5 py-3 opacity-80 cursor-not-allowed select-none"
+              >
+                <FaGooglePlay className="text-white text-2xl shrink-0" />
+                <span className="text-left leading-tight">
+                  <span className="block text-[10px] text-gray-300">Google Play</span>
+                  <span className="block text-lg font-semibold text-white -mt-0.5">Coming Soon</span>
+                </span>
+              </div>
+            )}
 
-            {/* App Store — coming soon (not clickable) */}
-            <div
-              aria-disabled="true"
-              className="relative flex items-center gap-3 bg-black/60 border border-white/10 rounded-xl px-5 py-3 opacity-80 cursor-not-allowed select-none"
-            >
-              <FaApple className="text-white text-3xl shrink-0" />
-              <span className="text-left leading-tight">
-                <span className="block text-[10px] text-gray-300">iOS App Store</span>
-                <span className="block text-lg font-semibold text-white -mt-0.5">Coming Soon</span>
-              </span>
-            </div>
+            {/* iOS App Store */}
+            {iosUrl ? (
+              <a
+                href={iosUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-3 bg-black hover:bg-gray-900 border border-white/15 hover:border-gold-500/40 rounded-xl px-5 py-3 transition-all"
+              >
+                <FaApple className="text-white text-3xl shrink-0" />
+                <span className="text-left leading-tight">
+                  <span className="block text-[10px] text-gray-300">Download on the</span>
+                  <span className="block text-lg font-semibold text-white -mt-0.5">App Store</span>
+                </span>
+              </a>
+            ) : (
+              <div
+                aria-disabled="true"
+                className="relative flex items-center gap-3 bg-black/60 border border-white/10 rounded-xl px-5 py-3 opacity-80 cursor-not-allowed select-none"
+              >
+                <FaApple className="text-white text-3xl shrink-0" />
+                <span className="text-left leading-tight">
+                  <span className="block text-[10px] text-gray-300">iOS App Store</span>
+                  <span className="block text-lg font-semibold text-white -mt-0.5">Coming Soon</span>
+                </span>
+              </div>
+            )}
+
+            {/* Desktop software (Windows) */}
+            {desktopUrl && (
+              <a
+                href={desktopUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-3 bg-black hover:bg-gray-900 border border-white/15 hover:border-gold-500/40 rounded-xl px-5 py-3 transition-all"
+              >
+                <FaWindows className="text-white text-2xl shrink-0" />
+                <span className="text-left leading-tight">
+                  <span className="block text-[10px] text-gray-300">DOWNLOAD FOR</span>
+                  <span className="block text-lg font-semibold text-white -mt-0.5">Windows Desktop</span>
+                </span>
+              </a>
+            )}
           </div>
         </div>
       </div>
