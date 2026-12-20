@@ -42,7 +42,7 @@ const RAINBOW = ['#f5b942', '#fb923c', '#f472b6', '#a78bfa', '#38bdf8', '#2dd4bf
 // The tasbeeh dial has 99 beads in three sections of 33 (see TasbeehDial).
 // The phone buzzes a little longer each time a section of 33 is completed.
 const SECTION_SIZE = 33
-const MAX_DUROOD = 10000000 // 1 crore per send — keep in sync with /api/durood/submit
+const MAX_DUROOD = 100000000 // 10 crore per send — keep in sync with /api/durood/submit
 const QUICK_COUNTS: { value: number; label: string }[] = [
   { value: 1, label: '1' },
   { value: 10, label: '10' },
@@ -499,7 +499,7 @@ export default function DuroodCount() {
                     inputMode="numeric"
                     pattern="[0-9]*"
                     value={customInput}
-                    maxLength={8}
+                    maxLength={9}
                     onChange={(e) => setCustomInput(e.target.value.replace(/[^0-9]/g, ''))}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCustomSet() } }}
                     placeholder="Type your own number, e.g. 786"

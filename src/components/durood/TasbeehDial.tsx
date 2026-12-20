@@ -160,7 +160,7 @@ export default function TasbeehDial({ count, onTap }: Props) {
   }, [count])
 
   const label = fmt(count)
-  const size = label.length <= 3 ? 1 : label.length <= 5 ? 0.82 : label.length <= 7 ? 0.64 : label.length <= 9 ? 0.5 : 0.42
+  const size = label.length <= 3 ? 1 : label.length <= 5 ? 0.82 : label.length <= 7 ? 0.64 : label.length <= 9 ? 0.5 : label.length <= 11 ? 0.42 : 0.36
 
   return (
     <button

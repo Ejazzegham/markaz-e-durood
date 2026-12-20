@@ -9,7 +9,7 @@ import { buildStats, recordSubmission } from '@/lib/durood/stats'
 
 const submitSchema = z.object({
   userName: z.string().trim().min(1).max(60).optional(),
-  duroodCount: z.number().int().min(1).max(10000000), // 1 crore per send
+  duroodCount: z.number().int().min(1).max(100000000), // 10 crore per send
   duroodType: z.string().trim().max(60).optional(),
   isAnonymous: z.boolean().optional(),
   // Sent by the offline queue: a unique id per send, and when it was recited.
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Please enter a valid count (1 to 10,000,000) and try again.' },
+        { error: 'Please enter a valid count (1 to 100,000,000) and try again.' },
         { status: 400 }
       )
     }
