@@ -29,7 +29,7 @@ self.addEventListener('fetch', (event) => {
   // Built-in books: saved copy first, then network.
   if (url.origin === self.location.origin && url.pathname.startsWith('/books/')) {
     event.respondWith(
-      caches.open('books-v2').then((c) => c.match(url.pathname, { ignoreVary: true })).then((hit) => hit || fetch(req))
+      caches.open('books-v3').then((c) => c.match(url.pathname, { ignoreVary: true })).then((hit) => hit || fetch(req))
     );
     return;
   }

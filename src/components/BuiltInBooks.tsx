@@ -8,7 +8,7 @@ const BOOKS = [
   { id: 'risala', title: 'رسالہ روحی شریف', sub: 'Risala Roohi Sharif · with Urdu translation', size: '14.8 MB' },
   { id: 'shajra', title: 'شجرہ مبارکہ', sub: 'Shajra Mubarakah · Silsila Sarwari Qadri', size: '1.3 MB' },
 ]
-const FILES = BOOKS.flatMap((b) => [`/books/${b.id}.html`, `/books/${b.id}.pdf`, `/books/${b.id}.jpg`]).concat(['/books/pages/risala-01.jpg', '/books/pages/risala-02.jpg', '/books/pages/risala-03.jpg', '/books/pages/risala-04.jpg', '/books/pages/risala-05.jpg', '/books/pages/risala-06.jpg', '/books/pages/risala-07.jpg', '/books/pages/risala-08.jpg', '/books/pages/risala-09.jpg', '/books/pages/risala-10.jpg', '/books/pages/risala-11.jpg', '/books/pages/risala-12.jpg', '/books/pages/shajra-1.jpg'])
+const FILES = BOOKS.flatMap((b) => [`/books/${b.id}.html`, `/books/${b.id}.pdf`, `/books/${b.id}.jpg`])
 const btn = 'flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold'
 
 export default function BuiltInBooks() {
@@ -16,7 +16,7 @@ export default function BuiltInBooks() {
 
   useEffect(() => {
     if (!('caches' in window)) return
-    caches.open('books-v2').then((c) => Promise.all(FILES.map((f) => c.match(f))))
+    caches.open('books-v3').then((c) => Promise.all(FILES.map((f) => c.match(f))))
       .then((hits) => hits.every(Boolean) && setState('yes')).catch(() => {})
   }, [])
 
@@ -34,7 +34,7 @@ export default function BuiltInBooks() {
         if (u.origin === location.origin && u.pathname.startsWith('/_next/static/')) assets.add(u.pathname)
       })
       await Promise.all(Array.from(assets).map((a) => shell.add(a).catch(() => {})))
-      await (await caches.open('books-v2')).addAll(FILES)
+      await (await caches.open('books-v3')).addAll(FILES)
       setState('yes')
     } catch {
       setState('error')
@@ -61,7 +61,7 @@ export default function BuiltInBooks() {
       </div>
       <button onClick={save} disabled={state === 'saving' || state === 'yes'} className={`${btn} mx-auto mt-4 border border-gold-500/30 text-gray-200 disabled:opacity-70`}>
         {state === 'yes' ? <FaCheck /> : <FaDownload />}
-        {state === 'yes' ? 'Offline ready' : state === 'saving' ? 'Saving…' : state === 'error' ? 'Could not save. Try again' : 'Save both books for offline (20 MB)'}
+        {state === 'yes' ? 'Offline ready' : state === 'saving' ? 'Saving…' : state === 'error' ? 'Could not save. Try again' : 'Save both books for offline (26 MB)'}
       </button>
     </section>
   )
