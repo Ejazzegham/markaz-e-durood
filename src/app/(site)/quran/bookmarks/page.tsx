@@ -12,7 +12,7 @@ export default function QuranBookmarksPage() {
   return (
     <QuranBackground>
       <QuranTitleBar
-        backHref="/quran"
+        backHref="/quran/translation"
         icon={<FaBookmark className="text-gold-500 text-xl" />}
         titleWhite="My"
         titleGold="Bookmarks"
@@ -29,7 +29,7 @@ export default function QuranBookmarksPage() {
             Tap the bookmark icon on any ayah while reading to save it here.
           </p>
           <Link
-            href="/quran"
+            href="/quran/translation"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gold-500 text-[#0b1d12] text-sm font-semibold hover:bg-gold-400 transition-colors"
           >
             Browse Quran Pak <FaArrowRight className="text-xs" />

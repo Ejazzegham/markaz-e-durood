@@ -172,7 +172,7 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
   return (
     <div className={`mq${panel ? ' mq-has-panel' : ''}`}>
       <div className="mq-bar">
-        <Link href="/quran">Index</Link>
+        <Link href="/quran/translation">Index</Link>
         <select aria-label="Qari" value={settings.reciterEdition} onChange={(e) => settings.setReciterEdition(e.target.value)}>
           {qaris.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
