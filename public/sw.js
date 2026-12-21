@@ -26,6 +26,14 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
+  // Built-in books: saved copy first, then network.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/books/')) {
+    event.respondWith(
+      caches.open('books-v1').then((c) => c.match(url.pathname, { ignoreVary: true })).then((hit) => hit || fetch(req))
+    );
+    return;
+  }
+
   // Tajwid Quran pages (served from R2): saved copy first, then network.
   if (url.pathname.includes('/tajweed-16/')) {
     event.respondWith(
@@ -39,7 +47,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
 
   // Tajwid reader screen: network first, saved copy when offline.
-  if (req.mode === 'navigate' && ['/quran/tajweed', '/resources/durood'].includes(url.pathname)) {
+  if (req.mode === 'navigate' && ['/quran/tajweed', '/resources/durood', '/resources/books'].includes(url.pathname)) {
     event.respondWith(
       fetch(req).then((res) => {
         if (res.ok) {

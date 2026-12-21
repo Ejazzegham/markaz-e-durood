@@ -17,6 +17,7 @@ import {
   FaSpinner
 } from 'react-icons/fa'
 import BookCarousel3D from '@/components/BookCarousel3D'
+import BuiltInBooks from '@/components/BuiltInBooks'
 
 export default function BooksResources() {
   // Pagination State
@@ -35,6 +36,7 @@ export default function BooksResources() {
     fetch('/api/content/books')
       .then((res) => res.json())
       .then((data) => setAllBooks(data.items || []))
+      .catch(() => {})
       .finally(() => setLoading(false))
   }, [])
 
@@ -192,6 +194,8 @@ export default function BooksResources() {
             </div>
           </div>
         </div>
+
+        <BuiltInBooks />
 
         {/* ============================================
             FEATURED COLLECTION - 3D ROTATING CAROUSEL
