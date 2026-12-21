@@ -25,8 +25,32 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Tajwid Quran pages (served from R2): saved copy first, then network.
+  if (url.pathname.includes('/tajweed-16/')) {
+    event.respondWith(
+      caches.open('tajweed-pages-v1')
+        .then((c) => c.match(req.url, { ignoreVary: true }))
+        .then((hit) => hit || fetch(req))
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
+
+  // Tajwid reader screen: network first, saved copy when offline.
+  if (req.mode === 'navigate' && url.pathname === '/quran/tajweed') {
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open('tajweed-shell-v1').then((c) => c.put('/quran/tajweed', copy));
+        }
+        return res;
+      }).catch(() => caches.match('/quran/tajweed', { ignoreVary: true }).then((hit) => hit || caches.match(OFFLINE_URL)))
+    );
+    return;
+  }
 
   // Page navigations: network first, offline page if the network fails.
   if (req.mode === 'navigate') {

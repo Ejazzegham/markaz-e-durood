@@ -154,6 +154,23 @@ export default function QuranHubPage() {
         </Link>
       )}
 
+      {/* Tajwid Quran e Pak */}
+      <Link
+        href="/quran/tajweed"
+        className="flex items-center justify-between gap-4 mb-6 p-5 rounded-2xl bg-gradient-to-r from-gold-500/25 via-green-850/70 to-green-850/40 border border-gold-500/40 hover:border-gold-500 shadow-lg shadow-black/20 transition-colors"
+      >
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="p-3 rounded-xl bg-gold-500/15 border border-gold-500/30 flex-shrink-0">
+            <FaBookOpen className="text-gold-500 text-xl" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-white text-lg font-bold">Tajwid <span className="text-gold-500">Quran e Pak</span></p>
+            <p className="text-gray-400 text-xs">16 line colour coded Tajweed · works offline</p>
+          </div>
+        </div>
+        <FaArrowRight className="text-gold-500 flex-shrink-0" />
+      </Link>
+
       {/* Tabs + search */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="flex bg-green-850/80 border border-gold-500/20 rounded-xl p-1 w-fit shadow-inner shadow-black/20">
