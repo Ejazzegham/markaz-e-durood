@@ -39,15 +39,15 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
 
   // Tajwid reader screen: network first, saved copy when offline.
-  if (req.mode === 'navigate' && url.pathname === '/quran/tajweed') {
+  if (req.mode === 'navigate' && ['/quran/tajweed', '/resources/durood'].includes(url.pathname)) {
     event.respondWith(
       fetch(req).then((res) => {
         if (res.ok) {
           const copy = res.clone();
-          caches.open('tajweed-shell-v1').then((c) => c.put('/quran/tajweed', copy));
+          caches.open('tajweed-shell-v1').then((c) => c.put(url.pathname, copy));
         }
         return res;
-      }).catch(() => caches.match('/quran/tajweed', { ignoreVary: true }).then((hit) => hit || caches.match(OFFLINE_URL)))
+      }).catch(() => caches.match(url.pathname, { ignoreVary: true }).then((hit) => hit || caches.match(OFFLINE_URL)))
     );
     return;
   }

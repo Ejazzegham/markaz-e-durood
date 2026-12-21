@@ -32,6 +32,10 @@ const LANGS = [
 ]
 const SIZES = [26, 32, 38, 46, 54]
 
+// Recordings that ship with the website. They can be saved for offline listening.
+const AUDIO_CACHE = 'durood-audio-v1'
+const audioPath = (id: string) => `/audio/durood/${id}.mp3`
+
 type Recording = { durood: string; track: string; reciter: string; audioUrl: string }
 
 const pill = (on: boolean) =>
@@ -58,12 +62,17 @@ export default function DuroodResources() {
   const [track, setTrack] = useState('')
   const [playing, setPlaying] = useState(false)
   const [repeat, setRepeat] = useState(false)
+  const [offline, setOffline] = useState<'no' | 'saving' | 'yes' | 'error'>('no')
+  const [blobs, setBlobs] = useState<Record<string, string>>({})
   const audio = useRef<HTMLAudioElement>(null)
   const reader = useRef<HTMLElement>(null)
 
   const durood = DUROODS.find((d) => d.id === id) ?? DUROODS[0]
   const verses = durood.arabic.split('❁').map((v) => v.trim()).filter(Boolean)
-  const find = (t: string) => recordings.find((r) => r.durood === durood.name && r.track === t)
+  const find = (t: string): Recording | undefined =>
+    t === 'Arabic recitation'
+      ? { durood: durood.name, track: t, reciter: 'Arabic recitation', audioUrl: blobs[durood.id] || audioPath(durood.id) }
+      : recordings.find((r) => r.durood === durood.name && r.track === t)
   const current = find(track)
 
   useEffect(() => {
@@ -79,6 +88,44 @@ export default function DuroodResources() {
       .then((d) => d?.items && setRecordings(d.items))
       .catch(() => {})
   }, [])
+
+  // Read saved recordings into memory so they play (and seek) without internet.
+  const loadSaved = async () => {
+    if (!('caches' in window)) return
+    const cache = await caches.open(AUDIO_CACHE)
+    const found: Record<string, string> = {}
+    for (const d of DUROODS) {
+      const hit = await cache.match(audioPath(d.id))
+      if (hit) found[d.id] = URL.createObjectURL(await hit.blob())
+    }
+    setBlobs(found)
+    if (Object.keys(found).length === DUROODS.length) setOffline('yes')
+  }
+  useEffect(() => {
+    loadSaved().catch(() => {})
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const saveOffline = async () => {
+    setOffline('saving')
+    try {
+      const shell = await caches.open('tajweed-shell-v1')
+      const res = await fetch('/resources/durood', { cache: 'reload' })
+      if (!res.ok) throw new Error('page')
+      const html = await res.clone().text()
+      await shell.put('/resources/durood', res)
+      const assets = new Set<string>(html.match(/\/_next\/static\/[^"'\\\s)]+\.(?:js|css|woff2)/g) || [])
+      performance.getEntriesByType('resource').forEach((r) => {
+        const u = new URL(r.name)
+        if (u.origin === location.origin && u.pathname.startsWith('/_next/static/')) assets.add(u.pathname)
+      })
+      await Promise.all(Array.from(assets).map((a) => shell.add(a).catch(() => {})))
+      const cache = await caches.open(AUDIO_CACHE)
+      await cache.addAll(DUROODS.map((d) => audioPath(d.id)))
+      await loadSaved()
+    } catch {
+      setOffline('error')
+    }
+  }
 
   const save = (nextLang: string, nextSize: number) => {
     setLang(nextLang)
@@ -182,6 +229,9 @@ export default function DuroodResources() {
           <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
             <FaHeadphones className="text-gold-500" /> Listen
           </h3>
+          <button onClick={saveOffline} disabled={offline === 'saving' || offline === 'yes'} className={`${pill(false)} mb-3 border border-gold-500/30 disabled:opacity-60`}>
+            {offline === 'yes' ? '✓ Offline ready' : offline === 'saving' ? 'Saving…' : offline === 'error' ? 'Could not save. Try again' : 'Save all audio for offline (30 MB)'}
+          </button>
           <div className="grid gap-2 sm:grid-cols-3">
             {TRACKS.map((t) => {
               const rec = find(t.key)
