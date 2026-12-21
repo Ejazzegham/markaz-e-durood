@@ -42,3 +42,18 @@ body:has(.mq){background:#0a1a10}
 .mq-panel-tools button{background:#0f2a1a;color:#fbf7e9;border:1px solid #D4AF37;border-radius:6px 6px 0 0;padding:4px 10px;font-size:14px}
 @media (max-width:768px){.mq-has-panel{padding-bottom:calc(58vh + 48px)}.mq-has-panel{padding-bottom:calc(46vh + 48px)}
 .mq-split{grid-template-columns:1fr;grid-template-rows:1fr 1fr;height:58vh}.mq-col+.mq-col{border-left:0;border-top:1px solid #D4AF3755}}
+
+/* Ayah by Ayah layout */
+.mq .mq-ay { padding: 18px 8px; border-bottom: 1px solid #d4af3755; scroll-margin: 90px; color: #14241a; }
+.mq .mq-ay.on { background: #d4af3718; }
+.mq .mq-ay .mq-ar { line-height: 2.3; text-align: right; }
+.mq .mq-mean { margin-top: 10px; line-height: 2.3; color: #24422f; }
+.mq .mq-more, .mq .mq-tf-bar button { margin-top: 10px; padding: 6px 14px; border: 1px solid #d4af37; border-radius: 999px; font-size: 13px; color: #1a4d2e; background: transparent; }
+.mq .mq-more small { opacity: .65; margin-left: 6px; }
+.mq .mq-tf { margin-top: 12px; padding: 14px; border-radius: 12px; background: #fff; border-left: 4px solid #d4af37; }
+.mq .mq-tf-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.mq .mq-tf-bar button { margin-top: 0; }
+.mq .mq-tf-bar button.on { background: #1a4d2e; color: #fff; }
+.mq .mq-credit { text-align: center; font-size: 13px; color: #6b5a1e; margin: 8px 0; }
+.mq .mq-rk { text-align: center; color: #9a7b14; padding: 8px 0; }
+.mq .mq-bar .mq-lang button.on { background: #D4AF37; color: #0a1a10; }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { SURAHS } from '@/lib/quran/surahs'
 import { RECITERS, TARJUMA, TAFSEER_BOOKS, type ReaderLang } from '@/lib/quran/constants'
@@ -34,8 +34,7 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
   const [trNote, setTrNote] = useState('')
   const [tafsir, setTafsir] = useState('')
   const [tafsirFrom, setTafsirFrom] = useState(0)
-  const trBox = useRef<HTMLDivElement>(null)
-  const tfBox = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(0) // ayah whose tafseer is showing
   const book = TAFSEER_BOOKS.find((b) => b.id === bookId) ?? TAFSEER_BOOKS[0]
   const [error, setError] = useState('')
   const [urdu, setUrdu] = useState(26)
@@ -67,7 +66,7 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
 
   useEffect(() => {
     let off = false
-    setVerses([]); setSel(null); setError('')
+    setVerses([]); setSel(null); setOpen(0); setError('')
     ;(async () => {
       const parts: number[][] = kind === 'surah' ? [[number, 1, 999]] : (await get('/quran-data/juz.json'))[number]
       const all = await Promise.all(parts.map(async ([s, from, to]) =>
@@ -117,10 +116,10 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
       .catch(() => {})
   }, [])
 
-  // Tafseer of the selected ayah (first ayah until the reader taps one)
-  const tfAyah = sel ?? verses[0]
+  // Tafseer is loaded only for the ayah the reader opens
+  const tfAyah = verses.find((v) => v.g === open)
   useEffect(() => {
-    if (!tfAyah || !panel) return
+    if (!tfAyah) return
     let off = false
     setTafsir('…'); setTafsirFrom(0)
     fetchTafsirFrom(book[tfLang], tfAyah.s, tfAyah.n)
@@ -130,16 +129,8 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
         if (e?.message === 'missing') setTafsir(tfLang === 'ur' ? `${book.urLabel} ابھی ویب سائٹ میں شامل نہیں کی گئی۔` : `${book.label} (English) is not added to the site yet.`)
         else setTafsir(tfLang === 'ur' ? 'اس آیت کی تفسیر دستیاب نہیں۔' : 'Tafseer is not available for this ayah.')
       })
-    tfBox.current?.scrollTo({ top: 0 })
     return () => { off = true }
-  }, [tfAyah?.g, panel, bookId, tfLang]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Keep the highlighted translation line in view inside its column
-  useEffect(() => {
-    if (!sel || !trBox.current) return
-    const el = trBox.current.querySelector<HTMLElement>(`[data-g="${sel.g}"]`)
-    if (el) trBox.current.scrollTo({ top: el.offsetTop - trBox.current.clientHeight / 3, behavior: 'smooth' })
-  }, [sel, trans])
+  }, [tfAyah?.g, bookId, tfLang]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Follow the ayah being recited
   useEffect(() => {
@@ -170,7 +161,7 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
   })
 
   return (
-    <div className={`mq${panel ? ' mq-has-panel' : ''}`}>
+    <div className="mq">
       <div className="mq-bar">
         <Link href="/quran/translation">Index</Link>
         <select aria-label="Qari" value={settings.reciterEdition} onChange={(e) => settings.setReciterEdition(e.target.value)}>
@@ -179,13 +170,17 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
         <button disabled={!current || !audio[current.g]} onClick={() => (continuous ? stop() : playAll(current!.g))}>
           {continuous ? 'Stop' : `Play from ${key}`}
         </button>
-        <button onClick={togglePanel}>{panel ? 'Hide' : 'Show'} Tarjuma &amp; Tafseer</button>
+        <button onClick={togglePanel}>{panel ? 'Hide' : 'Show'} Tarjuma</button>
         {current && (
           <button onClick={() => settings.isBookmarked(key) ? settings.removeBookmark(key)
             : settings.addBookmark({ key, surahNumber: current.s, ayahNumberInSurah: current.n, surahName: SURAHS[current.s - 1].name })}>
             {settings.isBookmarked(key) ? '★ Saved' : '☆ Save'}
           </button>
         )}
+        <span className="mq-lang">
+          <button className={trLang === 'ur' ? 'on' : ''} onClick={() => chooseTr('ur')}>اردو</button>
+          <button className={trLang === 'en' ? 'on' : ''} onClick={() => chooseTr('en')}>English</button>
+        </span>
         <button aria-label="Smaller text" onClick={() => { settings.setArabicFontSize(Math.max(22, size - 2)); resizeUrdu(-3) }}>A−</button>
         <button aria-label="Larger text" onClick={() => { settings.setArabicFontSize(Math.min(44, size + 2)); resizeUrdu(3) }}>A+</button>
       </div>
@@ -208,29 +203,52 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
                   {s !== 1 && s !== 9 && <div className="mq-ar" style={{ fontSize: size + 3, textAlign: 'center' }}>{bismillah}</div>}
                 </>
               )}
-              <div className="mq-ar mq-ruku" lang="ar" style={{ fontSize: size }}>
-                {g.map((v) => {
-                  // U+08E2 (disputed ayah end) is in no web font; IndoPak mushafs print it as ۵
-                  const text = v.t.replace(/\u08E2/g, '۵')
-                  const stops = (text.match(STOPS)?.[0] ?? '').replace(/\s/g, '')
-                  return (
-                    <span key={v.g} id={anchor(v)} className={`mq-a${sel?.g === v.g ? ' on' : ''}`}
-                      onClick={() => setSel(v)}>
+              {panel && <p className="mq-credit">{trLang === 'ur' ? `ترجمہ ${TARJUMA.urLabel}` : `${TARJUMA.label} Translation`}</p>}
+              {trNote && panel && <p className="mq-credit">{trNote}</p>}
+              {g.map((v) => {
+                // U+08E2 (disputed ayah end) is in no web font; IndoPak mushafs print it as ۵
+                const text = v.t.replace(/\u08E2/g, '۵')
+                const stops = (text.match(STOPS)?.[0] ?? '').replace(/\s/g, '')
+                const isOpen = open === v.g
+                return (
+                  <article key={v.g} id={anchor(v)} className={`mq-ay${sel?.g === v.g ? ' on' : ''}`}>
+                    <div className="mq-ar" lang="ar" dir="rtl" style={{ fontSize: size }} onClick={() => setSel(v)}>
                       {text.replace(STOPS, '')}{'\u00a0'}
-                      <span className="mq-end">{stops && <sup>{'\u00a0' + stops}</sup>}<b>{ud(v.n)}</b></span>{' '}
-                    </span>
-                  )
-                })}
-                {/* ruku mark only where the ruku really ends inside this view */}
-                {rukus.e === 1 && (
-                  <span className="mq-mark">
-                    <i>ع</i>
-                    <span style={{ top: 0 }}>{ud(r)}</span>
-                    <span style={{ top: 32 }}>{ud(rukus.c)}</span>
-                    {rukus.p > 0 && <span style={{ bottom: -2 }}>{ud(rukus.p)}</span>}
-                  </span>
-                )}
-              </div>
+                      <span className="mq-end">{stops && <sup>{'\u00a0' + stops}</sup>}<b>{ud(v.n)}</b></span>
+                    </div>
+                    {panel && !trNote && (
+                      <p className={trLang === 'ur' ? 'mq-mean font-urdu' : 'mq-mean'} lang={trLang} dir={trLang === 'ur' ? 'rtl' : 'ltr'}
+                        style={{ fontSize: trLang === 'ur' ? urdu : Math.round(urdu * 0.68) }}>{trans[v.g] ?? '…'}</p>
+                    )}
+                    <button className="mq-more" aria-expanded={isOpen} onClick={() => { setSel(v); setTafsir('…'); setTafsirFrom(0); setOpen(isOpen ? 0 : v.g) }}>
+                      {isOpen ? 'Close Tafseer ▲' : 'Tafseer ▼'} <small>{v.s}:{v.n}</small>
+                    </button>
+                    {isOpen && (
+                      <div className="mq-tf">
+                        <div className="mq-tf-bar">
+                          {TAFSEER_BOOKS.map((b) => (
+                            <button key={b.id} className={b.id === bookId ? 'on' : ''} onClick={() => chooseBook(b.id)}>
+                              {tfLang === 'ur' ? b.urLabel : `Tafseer ${b.label}`}
+                            </button>
+                          ))}
+                          <span className="mq-lang">
+                            <button className={tfLang === 'ur' ? 'on' : ''} onClick={() => chooseTf('ur')}>اردو</button>
+                            <button className={tfLang === 'en' ? 'on' : ''} onClick={() => chooseTf('en')}>English</button>
+                          </span>
+                        </div>
+                        <div className={tfLang === 'ur' ? 'font-urdu' : ''} lang={tfLang} dir={tfLang === 'ur' ? 'rtl' : 'ltr'}
+                          style={{ fontSize: tfLang === 'ur' ? urdu - 2 : Math.round(urdu * 0.64), lineHeight: tfLang === 'ur' ? 2.5 : 1.8, whiteSpace: 'pre-line' }}>
+                          {tafsirFrom > 0 && tafsirFrom !== v.n && (
+                            <p className="mq-credit">{tfLang === 'ur' ? `یہ تفسیر آیت ${ud(tafsirFrom)} سے شروع ہوتی ہے اور اس آیت کو بھی شامل کرتی ہے۔` : `This tafseer starts at ayah ${tafsirFrom} and covers this ayah too.`}</p>
+                          )}
+                          {tafsir}
+                        </div>
+                      </div>
+                    )}
+                  </article>
+                )
+              })}
+              {rukus.e === 1 && <p className="mq-rk" dir="rtl">ع {ud(r)}{rukus.p > 0 && ` · ${ud(rukus.p)}`}</p>}
             </div>
           )
         })}
@@ -242,54 +260,6 @@ export default function MushafReader({ kind, number }: { kind: 'surah' | 'para';
         {number < max && <Link href={`/quran/${kind}/${number + 1}`}>Next {kind} →</Link>}
       </div>
 
-      {panel && current && (
-        <section className="mq-panel mq-split" aria-label="Translation and tafseer">
-          <div className="mq-col">
-            <div className="mq-tabs">
-              <b>{trLang === 'ur' ? `ترجمہ ${TARJUMA.urLabel}` : `${TARJUMA.label} Translation`}</b>
-              <span className="mq-lang">
-                <button className={trLang === 'ur' ? 'on' : ''} onClick={() => chooseTr('ur')}>اردو</button>
-                <button className={trLang === 'en' ? 'on' : ''} onClick={() => chooseTr('en')}>English</button>
-              </span>
-            </div>
-            <div ref={trBox} className={`mq-text mq-tr ${trLang === 'ur' ? 'font-urdu' : 'mq-en'}`} lang={trLang} dir={trLang === 'ur' ? 'rtl' : 'ltr'}
-              style={{ fontSize: trLang === 'ur' ? urdu : Math.round(urdu * 0.68) }}>
-              {trNote ? <p>{trNote}</p> : verses.map((v) => (
-                <p key={v.g} data-g={v.g} className={sel?.g === v.g ? 'on' : ''}
-                  onClick={() => { setSel(v); document.getElementById(anchor(v))?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }}>
-                  <span className="mq-num">{trLang === 'ur' ? ud(v.n) : v.n}</span> {trans[v.g] ?? '…'}
-                </p>
-              ))}
-            </div>
-          </div>
-          <div className="mq-col">
-            <div className="mq-tabs">
-              {TAFSEER_BOOKS.map((b) => (
-                <button key={b.id} className={b.id === bookId ? 'on' : ''} onClick={() => chooseBook(b.id)}>
-                  {tfLang === 'ur' ? b.urLabel : `Tafseer ${b.label}`}
-                </button>
-              ))}
-              <span className="mq-lang">
-                <button className={tfLang === 'ur' ? 'on' : ''} onClick={() => chooseTf('ur')}>اردو</button>
-                <button className={tfLang === 'en' ? 'on' : ''} onClick={() => chooseTf('en')}>English</button>
-              </span>
-              <b>{tfAyah ? `${tfAyah.s}:${tfAyah.n}` : ''}</b>
-            </div>
-            <div ref={tfBox} className={`mq-text ${tfLang === 'ur' ? 'font-urdu' : 'mq-en'}`} lang={tfLang} dir={tfLang === 'ur' ? 'rtl' : 'ltr'}
-              style={{ fontSize: tfLang === 'ur' ? urdu : Math.round(urdu * 0.68) }}>
-              {tfAyah && tafsirFrom > 0 && tafsirFrom !== tfAyah.n && (
-                <p className="mq-note">{tfLang === 'ur' ? `یہ تفسیر آیت ${ud(tafsirFrom)} سے شروع ہوتی ہے اور اس آیت کو بھی شامل کرتی ہے۔` : `This tafseer starts at ayah ${tafsirFrom} and covers this ayah too.`}</p>
-              )}
-              {tafsir}
-            </div>
-          </div>
-          <div className="mq-panel-tools">
-            <button aria-label="Smaller text" onClick={() => resizeUrdu(-3)}>A−</button>
-            <button aria-label="Larger text" onClick={() => resizeUrdu(3)}>A+</button>
-            <button aria-label="Close" onClick={togglePanel}>✕</button>
-          </div>
-        </section>
-      )}
     </div>
   )
 }
