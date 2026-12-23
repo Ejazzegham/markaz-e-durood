@@ -101,9 +101,11 @@ export const adminModels: Record<AdminModelKey, AdminModelConfig> = {
     singularLabel: 'Durood',
     delegate: collection('duroodPages'),
     titleField: 'title',
-    schema: z.object({ title: z.string().min(1), htmlUrl: z.string().min(1), pdfUrl: z.string().optional().nullable() }),
+    imageField: 'coverUrl',
+    schema: z.object({ title: z.string().min(1), htmlUrl: z.string().min(1), pdfUrl: z.string().optional().nullable(), coverUrl: z.string().optional().nullable() }),
     fields: [
       { name: 'title', label: 'Name', type: 'text', required: true },
+      { name: 'coverUrl', label: 'Title Image', type: 'image' },
       { name: 'htmlUrl', label: 'Durood page (HTML)', type: 'html', required: true, helpText: 'Upload the HTML file' },
       { name: 'pdfUrl', label: 'PDF for download', type: 'pdf' },
     ],
