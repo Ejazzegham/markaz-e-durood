@@ -203,7 +203,7 @@ export default function BookCarousel3D({ books, onDownload }: BookCarousel3DProp
                         className="mt-2 sm:mt-3 inline-flex items-center gap-1.5 bg-gold-500 hover:bg-gold-600 text-green-950 text-[10px] sm:text-[11px] font-bold px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg shadow-md transition-colors"
                       >
                         <FaDownload className="text-[9px] sm:text-[10px]" />
-                        Download
+                        Open
                       </button>
                     )}
                   </div>

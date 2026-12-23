@@ -17,7 +17,7 @@ import {
   FaSpinner
 } from 'react-icons/fa'
 import BookCarousel3D from '@/components/BookCarousel3D'
-import BuiltInBooks from '@/components/BuiltInBooks'
+import { bookCover } from '@/lib/bookCover'
 
 export default function BooksResources() {
   // Pagination State
@@ -35,7 +35,12 @@ export default function BooksResources() {
   useEffect(() => {
     fetch('/api/content/books')
       .then((res) => res.json())
-      .then((data) => setAllBooks(data.items || []))
+      .then((data) => setAllBooks((data.items || []).map((b: any) => ({
+        ...b,
+        coverUrl: b.coverUrl || bookCover(b.title),
+        pdf: b.pdfUrl,
+        pdfUrl: b.htmlUrl || b.pdfUrl || '',
+      }))))
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [])
@@ -195,8 +200,6 @@ export default function BooksResources() {
           </div>
         </div>
 
-        <BuiltInBooks />
-
         {/* ============================================
             FEATURED COLLECTION - 3D ROTATING CAROUSEL
             ============================================ */}
@@ -299,14 +302,10 @@ export default function BooksResources() {
                       </span>
                     </div>
 
-                    {/* Download Button - FIXED with proper handling */}
-                    <button 
-                      onClick={() => handleDownload(book.pdfUrl, book.title)}
-                      className="flex-shrink-0 bg-gold-500 hover:bg-gold-600 text-green-950 font-semibold text-[10px] sm:text-xs py-1.5 sm:py-2 px-2.5 sm:px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-gold-500/20 hover:shadow-gold-500/40"
-                    >
-                      <FaDownload className="text-[10px]" />
-                      Download
-                    </button>
+                    <div className="flex gap-1.5">
+                      <a href={book.pdfUrl} className="rounded-lg text-xs font-semibold py-2 px-3 bg-gold-500 text-green-950">Read</a>
+                      {book.pdf && <a href={book.pdf} download className="rounded-lg text-xs font-semibold py-2 px-3 border border-gold-500/40 text-gold-400">Download PDF</a>}
+                    </div>
                   </div>
                 </div>
               </div>

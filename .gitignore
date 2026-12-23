@@ -37,3 +37,7 @@ next-env.d.ts
 # IDE
 .vscode/
 .idea/
+
+# stored on Cloudflare R2
+/public/books/
+/public/duroods/

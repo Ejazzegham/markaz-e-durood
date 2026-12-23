@@ -4,6 +4,7 @@ import { DUROODS } from '@/data/duroods'
 
 export type AdminModelKey =
   | 'books'
+  | 'duroods'
   | 'naat'
   | 'bayan'
   | 'gallery'
@@ -22,7 +23,7 @@ export type AdminModelKey =
 export interface AdminFieldConfig {
   name: string
   label: string
-  type: 'text' | 'textarea' | 'youtube' | 'image' | 'pdf' | 'checkbox' | 'personSelect' | 'select' | 'audiofile'
+  type: 'text' | 'textarea' | 'youtube' | 'image' | 'pdf' | 'html' | 'checkbox' | 'personSelect' | 'select' | 'audiofile'
   required?: boolean
   placeholder?: string
   helpText?: string
@@ -78,7 +79,8 @@ export const adminModels: Record<AdminModelKey, AdminModelConfig> = {
       author: z.string().min(1),
       description: z.string().optional().nullable(),
       category: z.string().min(1),
-      pdfUrl: z.string().min(1),
+      htmlUrl: z.string().optional().nullable(),
+      pdfUrl: z.string().optional().nullable(),
       coverUrl: z.string().optional().nullable(),
       isFeatured: z.boolean().optional(),
     }),
@@ -87,9 +89,23 @@ export const adminModels: Record<AdminModelKey, AdminModelConfig> = {
       { name: 'author', label: 'Author', type: 'text', required: true },
       { name: 'category', label: 'Category', type: 'text', required: true, placeholder: 'e.g. Fiqh, Seerah, Duas' },
       { name: 'description', label: 'Description', type: 'textarea' },
-      { name: 'coverUrl', label: 'Cover Image', type: 'image', helpText: 'Upload a cover image, or paste an image URL' },
-      { name: 'pdfUrl', label: 'PDF File', type: 'pdf', required: true, helpText: 'Upload a PDF, or paste a link to one' },
+      { name: 'coverUrl', label: 'Cover Image', type: 'image', helpText: 'Leave empty to make a cover from the title' },
+      { name: 'htmlUrl', label: 'Online Book (HTML)', type: 'html', helpText: 'Upload the book HTML file for the Read button' },
+      { name: 'pdfUrl', label: 'PDF File', type: 'pdf', helpText: 'Upload a PDF, or paste a link to one' },
       { name: 'isFeatured', label: 'Feature this book', type: 'checkbox' },
+    ],
+  },
+  duroods: {
+    key: 'duroods',
+    label: 'Durood Sharif',
+    singularLabel: 'Durood',
+    delegate: collection('duroodPages'),
+    titleField: 'title',
+    schema: z.object({ title: z.string().min(1), htmlUrl: z.string().min(1), pdfUrl: z.string().optional().nullable() }),
+    fields: [
+      { name: 'title', label: 'Name', type: 'text', required: true },
+      { name: 'htmlUrl', label: 'Durood page (HTML)', type: 'html', required: true, helpText: 'Upload the HTML file' },
+      { name: 'pdfUrl', label: 'PDF for download', type: 'pdf' },
     ],
   },
   naat: {

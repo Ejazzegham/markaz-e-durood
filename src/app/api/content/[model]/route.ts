@@ -1,5 +1,7 @@
+import { ensureDuroods } from '@/lib/duroodPages'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { ensureBooks } from '@/lib/books'
 import { adminModels, isValidModelKey } from '@/lib/admin/models'
 import { cached, cacheHeaders, envSeconds } from '@/lib/cache/ttlCache'
 
@@ -34,6 +36,8 @@ export async function GET(
   // Cached so the same list isn't re-read from Firestore for every visitor.
   let items: any[]
   try {
+    if (params.model === 'books') await ensureBooks()
+  if (params.model === 'duroods') await ensureDuroods()
     const result = await cached(`content:${params.model}`, CONTENT_TTL_SECONDS * 1000, () =>
       config.delegate.findMany({
         where,

@@ -27,6 +27,7 @@ import {
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: FaTachometerAlt, exact: true },
+  { href: '/admin/duroods', label: 'Durood Sharif', icon: FaBookOpen },
   { href: '/admin/books', label: 'Books', icon: FaBookOpen },
   { href: '/admin/naat', label: 'Naat Shareef', icon: FaMicrophone },
   { href: '/admin/bayan', label: 'Bayan', icon: FaHeart },

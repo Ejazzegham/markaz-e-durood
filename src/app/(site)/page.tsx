@@ -4,6 +4,7 @@ import TopSendersLeaderboard from '@/components/home/TopSendersLeaderboard'
 import LiveDuroodCounter from '@/components/home/LiveDuroodCounter'
 import { DuroodReminderCard } from '@/components/DuroodReminder'
 import StayConnectedAppSection from '@/components/home/StayConnectedAppSection'
+import DailyAyah from '@/components/home/DailyAyah'
 import DailyHadithSection from '@/components/home/DailyHadithSection'
 import MissionSection from '@/components/home/MissionSection'
 import YouTubeChannelSection from '@/components/home/YouTubeChannelSection'
@@ -258,6 +259,7 @@ export default function Home() {
         </div>
       </section>
 
+      <DailyAyah />
       <DailyHadithSection />
 
       {/* ============================================

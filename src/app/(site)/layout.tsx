@@ -5,6 +5,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import SplashScreen from '@/components/SplashScreen'
 import VisitorTracker from '@/components/VisitorTracker'
+import OfflinePack from '@/components/OfflinePack'
 import DuroodSync from '@/components/DuroodSync'
 import DuroodReminderPopup from '@/components/DuroodReminder'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
@@ -93,6 +94,7 @@ export default function RootLayout({
             <main className="flex-grow">
               {children}
             </main>
+            <OfflinePack />
             <Footer />
           </div>
         </SplashScreen>

@@ -56,7 +56,7 @@ function UploadField({
 }: {
   value: string
   onChange: (url: string) => void
-  kind: 'image' | 'pdf' | 'audiofile'
+  kind: 'image' | 'pdf' | 'audiofile' | 'html'
   folder: string
 }) {
   const [uploading, setUploading] = useState(false)
@@ -114,10 +114,10 @@ function UploadField({
       <div className="flex items-center gap-3">
         <label className="flex items-center gap-2 text-xs font-medium text-gray-300 bg-white/5 border border-white/10 hover:border-gold-500/40 rounded-lg px-3 py-2 cursor-pointer transition-colors">
           {uploading ? <FaSpinner className="animate-spin" /> : <FaUpload />}
-          {uploading ? 'Uploading...' : `Upload ${kind === 'pdf' ? 'PDF' : kind === 'audiofile' ? 'Audio' : 'Image'}`}
+          {uploading ? 'Uploading...' : `Upload ${kind === 'pdf' ? 'PDF' : kind === 'audiofile' ? 'Audio' : kind === 'html' ? 'HTML' : 'Image'}`}
           <input
             type="file"
-            accept={kind === 'pdf' ? 'application/pdf' : kind === 'audiofile' ? '.mp3,.m4a,audio/mpeg,audio/mp4' : 'image/*'}
+            accept={kind === 'pdf' ? 'application/pdf' : kind === 'audiofile' ? '.mp3,.m4a,audio/mpeg,audio/mp4' : kind === 'html' ? '.html,text/html' : 'image/*'}
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0]
@@ -401,7 +401,7 @@ export default function ContentManager({
                 />
               )}
 
-              {(field.type === 'image' || field.type === 'pdf' || field.type === 'audiofile') && (
+              {(field.type === 'image' || field.type === 'pdf' || field.type === 'audiofile' || field.type === 'html') && (
                 <UploadField
                   value={form[field.name] ?? ''}
                   onChange={(url) => setForm({ ...form, [field.name]: url })}

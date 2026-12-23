@@ -8,6 +8,7 @@ import { motion, MotionConfig } from 'framer-motion'
 import { FaCheck, FaCopy, FaHeadphones, FaPause, FaPlay, FaRedo } from 'react-icons/fa'
 import QuranBackground, { QuranBottomOrnament } from '@/components/quran/QuranBackground'
 import { DUROODS } from '@/data/duroods'
+import { SITE_DUROODS } from '@/data/duroodList'
 import NamesGrid from './NamesGrid'
 
 // Applied as an inline style so the site-wide :lang(ar) rule in globals.css cannot override it.
@@ -67,17 +68,30 @@ export default function DuroodResources() {
   const audio = useRef<HTMLAudioElement>(null)
   const reader = useRef<HTMLElement>(null)
 
-  const durood = DUROODS.find((d) => d.id === id) ?? DUROODS[0]
+  const [pages, setPages] = useState<{ id: string; title: string; htmlUrl: string; pdfUrl?: string }[]>(SITE_DUROODS)
+  const list = [
+    ...pages.map((p) => {
+      const base = DUROODS.find((d) => d.id === p.id)
+      return { id: p.id, name: p.title, audioName: base?.name ?? p.title, subtitle: base?.subtitle ?? '', arabic: '', translationUr: '', translationEn: '', names: undefined, htmlUrl: p.htmlUrl, pdfUrl: p.pdfUrl ?? SITE_DUROODS.find((s) => s.id === p.id)?.pdfUrl ?? '' }
+    }),
+    ...DUROODS.filter((d) => d.names).map((d) => ({ ...d, audioName: d.name, htmlUrl: '', pdfUrl: '' })),
+  ]
+  const durood = list.find((d) => d.id === id) ?? list[0]
   const verses = durood.arabic.split('❁').map((v) => v.trim()).filter(Boolean)
   const find = (t: string): Recording | undefined =>
     t === 'Arabic recitation'
+      && DUROODS.some((d) => d.id === durood.id)
       ? { durood: durood.name, track: t, reciter: 'Arabic recitation', audioUrl: blobs[durood.id] || audioPath(durood.id) }
-      : recordings.find((r) => r.durood === durood.name && r.track === t)
+      : recordings.find((r) => r.durood === durood.audioName && r.track === t)
   const current = find(track)
 
   useEffect(() => {
     const hash = window.location.hash.slice(1)
-    if (DUROODS.some((d) => d.id === hash)) setId(hash)
+    if (hash) setId(hash)
+    fetch('/api/content/duroods')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.items && setPages(d.items))
+      .catch(() => {})
     try {
       const saved = JSON.parse(localStorage.getItem('durood-reading') || '{}')
       if (LANGS.some((l) => l.key === saved.lang)) setLang(saved.lang)
@@ -195,12 +209,12 @@ export default function DuroodResources() {
       <motion.div layoutRoot className="sticky top-16 z-20 rounded-2xl border border-gold-500/20 bg-green-950/95 p-2 backdrop-blur-xl">
         <motion.nav layoutScroll aria-label="Choose a Durood" className="overflow-x-auto">
           <div className="mx-auto flex w-max gap-1">
-            {DUROODS.map((d) => (
+            {list.map((d) => (
               <Option key={d.id} group="durood" on={d.id === id} onClick={() => select(d.id)}>{d.name}</Option>
             ))}
           </div>
         </motion.nav>
-        <div className="mt-2 border-t border-white/10 pt-2">
+        <div className={durood.htmlUrl ? 'hidden' : 'mt-2 border-t border-white/10 pt-2'}>
           <div className="flex flex-wrap items-center justify-center gap-1">
             {LANGS.map((l) => (
               <Option key={l.key} group="lang" on={lang === l.key} onClick={() => save(l.key, size)}>{l.label}</Option>
@@ -219,7 +233,7 @@ export default function DuroodResources() {
             <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">{durood.name}</h2>
             <p className="mt-1 text-sm text-gold-300">{durood.subtitle}</p>
           </div>
-          <button onClick={copy} className={`${pill(false)} flex items-center gap-2 border border-gold-500/30`}>
+          <button hidden={!!durood.htmlUrl} onClick={copy} className={`${pill(false)} flex items-center gap-2 border border-gold-500/30`}>
             {copied ? <FaCheck /> : <FaCopy />} {copied ? 'Copied' : 'Copy'}
           </button>
         </header>
@@ -255,7 +269,15 @@ export default function DuroodResources() {
             <button aria-pressed={repeat} aria-label="Repeat" onClick={() => setRepeat(!repeat)} className={pill(repeat)}><FaRedo /></button>
           </div>
         </section>
-        {durood.names ? (
+        {durood.htmlUrl ? (
+          <>
+            <iframe key={durood.htmlUrl} src={durood.htmlUrl} title={durood.name} className="h-[80vh] w-full rounded-2xl border border-gold-500/30" />
+            <div className="mt-3 flex justify-center gap-2">
+              <a href={durood.htmlUrl} className="block w-fit rounded-full border border-gold-500/40 px-5 py-2 text-sm text-gold-300">Read</a>
+              {durood.pdfUrl && <a href={durood.pdfUrl} download className="block w-fit rounded-full border border-gold-500/40 px-5 py-2 text-sm text-gold-300">Download PDF</a>}
+            </div>
+          </>
+        ) : durood.names ? (
           <NamesGrid names={durood.names} bismillah={verses[0]} urdu={lang === 'both' || lang === 'urdu'} size={SIZES[size]} font={arabicFont} />
         ) : (
         <div dir="rtl" lang="ar" className="rounded-3xl border-2 border-gold-500/50 bg-[#fbf8ee] px-5 py-8 text-center sm:px-10">
@@ -266,7 +288,7 @@ export default function DuroodResources() {
         )}
 
         {/* Translations */}
-        {!durood.names && (lang === 'both' || lang === 'urdu') && (
+        {!durood.names && !durood.htmlUrl && (lang === 'both' || lang === 'urdu') && (
           <section dir="rtl" lang="ur" className="mt-5 rounded-2xl border border-gold-500/20 bg-green-900/40 p-6">
             <h3 className="mb-3 font-urdu text-lg text-gold-400">اردو ترجمہ</h3>
             <p className="whitespace-pre-line text-justify font-urdu text-xl !leading-[2.4] text-gray-100">{durood.translationUr}</p>

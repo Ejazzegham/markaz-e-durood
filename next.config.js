@@ -26,6 +26,13 @@ const nextConfig = {
       ...(process.env.R2_PUBLIC_URL ? [new URL(process.env.R2_PUBLIC_URL).hostname] : []),
     ],
   },
+  // Books and duroods are stored on R2 (they are not in GitHub). The site
+  // keeps the same /books and /duroods links and fetches the files from R2.
+  async rewrites() {
+    const r2 = (process.env.R2_PUBLIC_URL || '').replace(/\/$/, '')
+    if (!r2) return []
+    return ['books', 'duroods'].map((f) => ({ source: `/${f}/:file*`, destination: `${r2}/${f}/:file*` }))
+  },
   reactStrictMode: true,
 }
 

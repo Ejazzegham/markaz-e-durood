@@ -1,3 +1,5 @@
+import { ensureDuroods } from '@/lib/duroodPages'
+import { ensureBooks } from '@/lib/books'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/auth/requireAdmin'
 import { adminModels, isValidModelKey, extractYoutubeId, slugify, AdminModelConfig } from '@/lib/admin/models'
@@ -45,6 +47,8 @@ export async function GET(
   }
 
   const config = adminModels[params.model]
+  if (params.model === 'books') await ensureBooks()
+  if (params.model === 'duroods') await ensureDuroods()
   const items = await config.delegate.findMany({ orderBy: { createdAt: 'desc' } })
 
   return NextResponse.json({ items })
