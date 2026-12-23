@@ -1,5 +1,5 @@
-// Adds a Back button, hides scrollbars and decorates the empty sides of the
-// book and durood reading pages, then uploads them to R2.
+// Adds a Back button and hides scrollbars on the book and durood reading
+// pages, then uploads them to R2.
 // Run: node scripts/update-reader-pages.js D:\markaz-backup
 const fs = require('fs')
 const path = require('path')
@@ -14,27 +14,10 @@ function ui(listPage) {
   const style = document.createElement('style')
   style.textContent =
     '*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important}' +
-    '.mz-side{background-color:#06281c!important;background-image:' +
-    'linear-gradient(45deg,transparent 46%,rgba(212,175,55,.14) 47% 53%,transparent 54%),' +
-    'linear-gradient(-45deg,transparent 46%,rgba(212,175,55,.14) 47% 53%,transparent 54%),' +
-    'radial-gradient(circle,rgba(212,175,55,.25) 3px,transparent 4px)!important;' +
-    'background-size:48px 48px!important}' +
     '#mz-back{position:fixed;left:10px;top:50%;z-index:99999;padding:10px 16px;border-radius:999px;' +
     'border:1px solid #d4af37;background:#06281c;color:#f3d77a;font:600 14px sans-serif;cursor:pointer}' +
     '@media print{#mz-back{display:none}}'
   document.head.appendChild(style)
-
-  // Large white areas behind the pages get the pattern (the pages stay as they are).
-  function decorate() {
-    document.querySelectorAll('html,body,body *').forEach(function (el) {
-      if (el.offsetWidth < innerWidth * 0.9 || el.offsetHeight < innerHeight * 0.5) return
-      const c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g).map(Number)
-      const white = c[0] > 235 && c[1] > 235 && c[2] > 225 && c[3] !== 0
-      if (white || el === document.body) el.classList.add('mz-side')
-    })
-  }
-  decorate()
-  addEventListener('load', decorate)
 
   if (window.top !== window) return // inside the website's own frame
   const back = document.createElement('button')
