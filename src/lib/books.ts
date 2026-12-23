@@ -36,7 +36,7 @@ export async function ensureBooks() {
     const now = Date.now()
     BOOKS.forEach(({ id, ...book }, i) => {
       const at = new Date(now - i * 1000)
-      tx.set(db.collection('bookResources').doc(id), { coverUrl: '', ...book, description: '', isFeatured: true, createdAt: at, updatedAt: at })
+      tx.set(db.collection('bookResources').doc(id), { ...book, description: '', isFeatured: true, createdAt: at, updatedAt: at })
     })
     tx.set(flag, { at: new Date(), v: 3 })
   })
