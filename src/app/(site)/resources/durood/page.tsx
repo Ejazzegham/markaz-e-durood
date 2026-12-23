@@ -1,5 +1,7 @@
 'use client'
 
+import { readerLink, styleReader } from '@/lib/readerUi'
+
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -274,9 +276,9 @@ export default function DuroodResources() {
         </section>
         {durood.htmlUrl ? (
           <>
-            <iframe key={durood.htmlUrl} src={durood.htmlUrl} title={durood.name} className="h-[80vh] w-full rounded-2xl border border-gold-500/30" />
+            <iframe onLoad={(e) => styleReader(e.currentTarget)} key={durood.htmlUrl} src={durood.htmlUrl} title={durood.name} className="h-[80vh] w-full rounded-2xl border border-gold-500/30" />
             <div className="mt-3 flex justify-center gap-2">
-              <a href={durood.htmlUrl} className="block w-fit rounded-full border border-gold-500/40 px-5 py-2 text-sm text-gold-300">Read</a>
+              <a href={readerLink(durood.htmlUrl)} className="block w-fit rounded-full border border-gold-500/40 px-5 py-2 text-sm text-gold-300">Read</a>
               {durood.pdfUrl && <a href={durood.pdfUrl} download className="block w-fit rounded-full border border-gold-500/40 px-5 py-2 text-sm text-gold-300">Download PDF</a>}
             </div>
           </>

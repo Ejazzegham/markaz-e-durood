@@ -1,5 +1,7 @@
 'use client'
 
+import { readerLink } from '@/lib/readerUi'
+
 import Link from 'next/link'
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { 
@@ -290,7 +292,7 @@ export default function BooksResources() {
                     </div>
 
                     <div className="flex gap-1.5">
-                      <a href={book.pdfUrl} className="rounded-lg text-xs font-semibold py-2 px-3 bg-gold-500 text-green-950">Read</a>
+                      <a href={readerLink(book.pdfUrl)} className="rounded-lg text-xs font-semibold py-2 px-3 bg-gold-500 text-green-950">Read</a>
                       {book.pdf && <a href={book.pdf} download className="rounded-lg text-xs font-semibold py-2 px-3 border border-gold-500/40 text-gold-400">Download PDF</a>}
                     </div>
                   </div>

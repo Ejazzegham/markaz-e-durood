@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { DUROODS } from '@/data/duroods'
 import { DEFAULT_TRANSLATION_EDITION, DEFAULT_RECITER_EDITION } from '@/lib/quran/constants'
 
-const PAGES = ['/', '/quran', '/quran/bookmarks', '/quran/translation', '/quran/tajweed', '/durood-count', '/resources', '/resources/books', '/resources/durood']
+const PAGES = ['/', '/quran', '/quran/bookmarks', '/quran/translation', '/quran/tajweed', '/durood-count', '/read', '/resources', '/resources/books', '/resources/durood']
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 
 // Downloads the Quran text, duroods, books and pages so they open without internet.

@@ -1,5 +1,7 @@
 'use client'
 
+import { readerLink } from '@/lib/readerUi'
+
 import { useState } from 'react'
 
 export interface SliderBook {
@@ -76,7 +78,7 @@ export default function BookSlider({ books, variant }: { books: SliderBook[]; va
       <p dir="auto" aria-live="polite" className="text-center font-urdu text-xl !leading-[2.2] text-white">{books[current].title}</p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         <button type="button" aria-label="Previous book" onClick={() => go(current - 1)} className={button}>‹</button>
-        <a href={books[current].pdfUrl} className="rounded-full bg-gold-500 px-6 py-2 text-sm font-semibold text-green-950">Read</a>
+        <a href={readerLink(books[current].pdfUrl)} className="rounded-full bg-gold-500 px-6 py-2 text-sm font-semibold text-green-950">Read</a>
         {books[current].pdf && <a href={books[current].pdf!} download className={button}>Download PDF</a>}
         <button type="button" aria-label="Next book" onClick={() => go(current + 1)} className={button}>›</button>
       </div>

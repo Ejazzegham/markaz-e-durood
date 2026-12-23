@@ -20,6 +20,7 @@ export default function TajweedReader({ base }: { base: string }) {
   const [saving, setSaving] = useState(false)
   const [note, setNote] = useState('')
   const [ready, setReady] = useState(false)
+  const [marks, setMarks] = useState<number[]>([])
   const touch = useRef<number | null>(null)
   const src = useCallback((p: number) => `${base}/${String(p).padStart(3, '0')}.webp`, [base])
 
@@ -67,6 +68,16 @@ export default function TajweedReader({ base }: { base: string }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [turn])
+
+  useEffect(() => {
+    try { setMarks(JSON.parse(localStorage.getItem('tajweedBookmarks') || '[]')) } catch {}
+  }, [])
+
+  const toggleMark = () => {
+    const next = marks.includes(page) ? marks.filter((p) => p !== page) : [...marks, page].sort((a, b) => a - b)
+    setMarks(next)
+    try { localStorage.setItem('tajweedBookmarks', JSON.stringify(next)) } catch {}
+  }
 
   async function saveOffline() {
     if (!('caches' in window) || !('serviceWorker' in navigator)) return setNote('This browser cannot save for offline reading.')
@@ -131,8 +142,17 @@ export default function TajweedReader({ base }: { base: string }) {
             {complete ? <FaCheck /> : <FaDownload />}
             {complete ? 'Offline ready' : saving ? `Saving ${Math.floor((saved / TOTAL) * 100)}%` : 'Save offline (190 MB)'}
           </button>
+          <button className={btn} onClick={toggleMark} aria-pressed={marks.includes(page)}>
+            {marks.includes(page) ? '★ Bookmarked' : '☆ Bookmark page'}
+          </button>
           <button className={btn} onClick={() => setFull(!full)}>{full ? <FaCompress /> : <FaExpand />}{full ? 'Close' : 'Full screen'}</button>
         </div>
+        {marks.length > 0 && (
+          <div className="mb-3 flex flex-wrap items-center justify-center gap-2 text-sm text-gold-300">
+            <span>My bookmarks:</span>
+            {marks.map((p) => <button key={p} className={btn} onClick={() => go(p)}>Page {p}</button>)}
+          </div>
+        )}
         {note && <p role="alert" className="text-center text-amber-300 text-sm mb-2">{note}</p>}
 
         <div className={`flex justify-center items-center select-none ${full ? 'flex-1 min-h-0' : ''}`} style={{ direction: 'ltr', touchAction: 'pan-y pinch-zoom' }}

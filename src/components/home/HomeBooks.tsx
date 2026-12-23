@@ -25,8 +25,8 @@ export default function HomeBooks() {
 
   if (!books.length) return null
   return (
-    <section className="bg-gradient-to-b from-green-950 via-green-900 to-green-950 px-4 py-12">
-      <h2 className="mb-2 text-center text-2xl font-bold text-gold-500">Our books</h2>
+    <section className="home-books bg-gradient-to-b from-green-950 via-green-900 to-green-950 px-4 py-12">
+      <h2 className="mb-2 text-center text-2xl font-bold text-gold-500">Our Books</h2>
       <BookSlider books={books} variant="flow" />
       <p className="mt-5 text-center">
         <Link href="/resources/books" className="text-sm text-gold-300 underline">View all books</Link>
