@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { FaHeart, FaArrowRight } from 'react-icons/fa'
 
@@ -31,15 +30,9 @@ export default function MissionSection() {
       <div className="absolute bottom-[-15%] left-[-10%] w-[500px] h-[500px] bg-gold-500/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Section label */}
-        <div className="flex justify-center mb-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20">
-            <FaHeart className="text-gold-500 text-xs" />
-            <span className="text-gold-500 text-xs font-medium tracking-wider">OUR MISSION</span>
-          </div>
-        </div>
+        <h2>Our Mission</h2>
 
-        <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+        <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 items-center">
           {/* ============================================
               MISSION TEXT — English + Urdu
               Wrapped in a bordered card that stretches to
@@ -94,37 +87,20 @@ export default function MissionSection() {
             </div>
           </div>
 
-          {/* ============================================
-              FOUNDER PHOTO — object-contain inside a padded
-              frame so the complete photo is always visible,
-              never cropped, at any screen size. The card
-              stretches (items-stretch on the parent grid) to
-              match the text column's height exactly.
-              ============================================ */}
-          <div className="relative group w-full flex flex-col">
-            <div className="absolute -inset-4 bg-gold-500/10 rounded-[1.75rem] blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-
-            <div className="relative flex-1 min-h-[340px] sm:min-h-[420px] lg:min-h-0 rounded-2xl overflow-hidden border-2 border-gold-500/25 group-hover:border-gold-500/50 transition-all duration-500 shadow-2xl shadow-black/40 bg-gradient-to-b from-green-900/60 to-green-950/70">
-              <Image
-                src="/mission/sultan-fiaz-ul-hassan.png"
-                alt="Sultan Fiaz-ul-Hassan Qadri"
-                fill
-                sizes="(max-width: 1024px) 100vw, 45vw"
-                className="object-contain p-3 sm:p-4"
-                priority={false}
-              />
-
-              {/* Corner accents */}
-              <div className="absolute top-2.5 left-2.5 w-6 h-6 border-t-2 border-l-2 border-gold-500/40 rounded-tl-lg pointer-events-none" />
-              <div className="absolute bottom-2.5 right-2.5 w-6 h-6 border-b-2 border-r-2 border-gold-500/40 rounded-br-lg pointer-events-none" />
+          <figure className="order-first mx-auto w-full max-w-md">
+            <svg width="0" height="0" aria-hidden className="absolute">
+              <clipPath id="mehrab" clipPathUnits="objectBoundingBox">
+                <path d="M0,1 V.32 C0,.2 .08,.17 .18,.15 C.32,.12 .46,.08 .5,0 C.54,.08 .68,.12 .82,.15 C.92,.17 1,.2 1,.32 V1 Z" />
+              </clipPath>
+            </svg>
+            <div className="bg-gradient-to-b from-gold-400 to-gold-600 p-1.5" style={{ clipPath: 'url(#mehrab)' }}>
+              <img src="/mission/founder-mehrab.jpg" alt="Sultan Fiaz-ul-Hassan Qadri" className="block w-full" style={{ clipPath: 'url(#mehrab)' }} />
             </div>
-
-            {/* Name plate */}
-            <div className="mt-3 text-center shrink-0">
-              <p className="text-white font-semibold text-xs sm:text-sm">Sultan Fiaz-ul-Hassan Qadri</p>
-              <p className="text-gold-500/80 text-[10px] sm:text-xs tracking-wide">Founder, Markaz e Durood</p>
-            </div>
-          </div>
+            <figcaption className="mt-3 text-center">
+              <p className="font-semibold text-white">Sultan Fiaz-ul-Hassan Qadri</p>
+              <p className="text-xs text-gold-500">Founder, Markaz e Durood</p>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>

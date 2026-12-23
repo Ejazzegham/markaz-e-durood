@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { DEFAULT_TRANSLATION_EDITION } from '@/lib/quran/constants'
+import { SURAHS } from '@/lib/quran/surahs'
 
 export default function DailyAyah() {
   const [ayah, setAyah] = useState<{ ar: string; tr?: string; ref: string }>()
@@ -21,15 +22,21 @@ export default function DailyAyah() {
   }, [])
 
   if (!ayah) return null
+  const number = Number(ayah.ref.split(':')[0])
+  const surah = SURAHS.find((x) => x.number === number)
   return (
-    <section className="px-4 py-12">
-      <div className="mx-auto max-w-3xl rounded-t-[10rem] border-2 border-gold-500 bg-gradient-to-b from-green-900 to-green-950 p-2 shadow-2xl">
-        <div className="rounded-t-[9.5rem] border border-gold-500/40 px-5 pb-8 pt-14 text-center sm:px-12">
-          <h2 className="text-xl font-bold text-gold-500">Ayah of the day</h2>
-          <div aria-hidden className="mx-auto my-4 h-px w-32 bg-gradient-to-r from-transparent via-gold-500 to-transparent" />
-          <p dir="rtl" lang="ar" className="font-arabic text-3xl !leading-[2.3] text-white sm:text-4xl">{ayah.ar}</p>
-          {ayah.tr && <p dir="auto" className="mt-5 border-t border-gold-500/20 pt-5 text-lg !leading-loose text-gray-200">{ayah.tr}</p>}
-          <a href={`/quran/surah/${ayah.ref.split(':')[0]}`} className="mt-6 inline-block rounded-full bg-gold-500 px-6 py-2 text-sm font-semibold text-green-950">Read Surah {ayah.ref}</a>
+    <section className="px-4 py-10 text-center">
+      <h2>Ayah of the day</h2>
+      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border-2 border-gold-500 shadow-2xl md:grid-cols-[1fr_2fr]">
+        <div className="flex flex-col items-center justify-center bg-gradient-to-br from-gold-400 to-gold-600 p-6 text-green-950">
+          <p className="font-arabic text-3xl" lang="ar" dir="rtl">{surah?.arabicName}</p>
+          <p className="mt-2 text-lg font-bold">Surah {surah?.name}</p>
+          <p className="text-sm font-semibold">Surah {number}, Ayah {ayah.ref.split(':')[1]}</p>
+        </div>
+        <div className="bg-green-950 p-6 sm:p-8">
+          <p dir="rtl" lang="ar" className="font-arabic text-3xl !leading-[2.3] text-white">{ayah.ar}</p>
+          {ayah.tr && <p dir="auto" className="mt-4 border-t border-gold-500/20 pt-4 text-lg !leading-loose text-gray-200">{ayah.tr}</p>}
+          <a href={`/quran/surah/${number}`} className="mt-5 inline-block rounded-full border border-gold-500 px-6 py-2 text-sm text-gold-300">Read Surah</a>
         </div>
       </div>
     </section>

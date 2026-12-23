@@ -1,5 +1,7 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
+
 import { useState } from 'react'
 import { DUROODS } from '@/data/duroods'
 import { DEFAULT_TRANSLATION_EDITION, DEFAULT_RECITER_EDITION } from '@/lib/quran/constants'
@@ -9,6 +11,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 
 // Downloads the Quran text, duroods, books and pages so they open without internet.
 export default function OfflinePack() {
+  const path = usePathname()
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -53,6 +56,9 @@ export default function OfflinePack() {
     setStatus(failed ? `${failed} items were not saved. Tap to try again.` : 'Ready to use offline')
     setBusy(false)
   }
+
+  // Only on the pages people read offline.
+  if (!/^\/(quran|resources\/(books|durood))/.test(path)) return null
 
   return (
     <div className="py-4 text-center">

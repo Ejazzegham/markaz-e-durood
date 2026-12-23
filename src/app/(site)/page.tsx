@@ -259,13 +259,24 @@ export default function Home() {
         </div>
       </section>
 
-      <DailyAyah />
-      <HomeBooks />
-      <DailyHadithSection />
+      <div className="hs">
+        <section className="px-4 py-10 text-center">
+          <h2>Collect Durood Shareef</h2>
+          <div className="mx-auto max-w-3xl rounded-3xl border-2 border-gold-500 bg-gradient-to-br from-[#6b4e10] to-green-900 p-6 shadow-2xl sm:p-10">
+            <p dir="rtl" lang="ar" className="font-arabic text-3xl !leading-[2.2] text-white sm:text-4xl">صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا</p>
+            <p className="mt-3 text-gray-100">Add your Durood to the global count.</p>
+            <Link href="/durood-count" className="mt-5 inline-block rounded-full bg-gold-500 px-8 py-3 font-semibold text-green-950">Submit Durood</Link>
+          </div>
+        </section>
+      </div>
+      <div className="hs hs-ivory"><DailyAyah /></div>
+      <div className="hs"><DailyHadithSection /></div>
+      <div className="hs hs-ivory"><HomeBooks /></div>
 
       {/* ============================================
           CALENDARS + WORLDWIDE PRAYER TIMES
           ============================================ */}
+      <div className="hs">
       <section className="py-14 sm:py-16 px-4" style={{ background: 'linear-gradient(to bottom, #071018, #02070d)' }}>
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-10">
@@ -285,10 +296,11 @@ export default function Home() {
           {/* Prayer Times (left) + Visitors Worldwide map (right) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
             <PrayerTimesSection />
-            <VisitorsWorldMap />
+            <div className="globe-rings"><VisitorsWorldMap /></div>
           </div>
         </div>
       </section>
+      </div>
 
       {/* ============================================
           VISION IMAGE SECTION - Responsive
@@ -320,14 +332,14 @@ export default function Home() {
       </section>
 
       {/* Our Mission — bilingual (English/Urdu) statement with founder photo */}
-      <MissionSection />
+      <div className="hs hs-ivory"><MissionSection /></div>
 
       {/* Full YouTube channel — Shorts pinned on top, every upload browsable
           via infinite scroll, and comments read right here on the site */}
-      <YouTubeChannelSection />
+      <div className="hs "><YouTubeChannelSection /></div>
 
       {/* Top Durood Senders — Today / Weekly / Monthly leaderboard with chart */}
-      <TopSendersLeaderboard />
+      <div className="hs hs-ivory"><TopSendersLeaderboard /></div>
 
       {/* Features Section */}
       <section className="py-16 bg-gray-50 px-4">
@@ -350,6 +362,7 @@ export default function Home() {
       </section>
 
       {/* What We Offer */}
+      <div className="hs">
       <section
         className="py-24 px-4"
         style={{
@@ -408,6 +421,7 @@ export default function Home() {
               <Link
                 key={i}
                 href={item.link}
+                style={{ background: ['#8e2450', '#1f5fa8', '#9a5b12', '#5b3a9b', '#0f766e', '#a8361f'][i % 6] }}
                 className="
                   group
                   relative
@@ -415,7 +429,7 @@ export default function Home() {
                   border
                   border-gold-500/25
                   rounded-xl
-                  bg-[#071018]
+                  
                   overflow-hidden
                   transition-all
                   duration-500
@@ -443,7 +457,7 @@ export default function Home() {
 
                   {/* Description */}
                   <div className="h-20 flex items-start justify-center">
-                    <p className="text-gray-400 text-sm leading-relaxed">
+                    <p className="text-white text-sm leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
@@ -461,6 +475,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </div>
 
       {/* Stats Section - Full Width */}
       <section className="py-16 bg-green-900 text-white px-4">
@@ -496,7 +511,7 @@ export default function Home() {
         </div>
       </section>
 
-      <StayConnectedAppSection />
+      <div className="hs hs-ivory hs-small"><StayConnectedAppSection /></div>
     </div>
   )
 }
