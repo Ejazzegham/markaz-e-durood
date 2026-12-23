@@ -28,6 +28,9 @@ const nextConfig = {
   },
   // Books and duroods are stored on R2 (they are not in GitHub). The site
   // keeps the same /books and /duroods links and fetches the files from R2.
+  async redirects() {
+    return [{ source: '/account/submit-durood', destination: '/durood-count', permanent: false }]
+  },
   async rewrites() {
     const r2 = (process.env.R2_PUBLIC_URL || '').replace(/\/$/, '')
     if (!r2) return []

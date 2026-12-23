@@ -184,7 +184,7 @@ export default function DuroodReminderPopup() {
     if (!r) return
     // No pop-up on the home page (the card is already there) or on the pages made for reciting.
     const path = window.location.pathname.replace(/\/+$/, '') || '/'
-    const onRecitePage = path === '/' || path === '/durood-count' || path === '/account/submit-durood'
+    const onRecitePage = path === '/' || path === '/durood-count'
     if (slot === null && !onRecitePage) setSlot(duePopupSlot())
   }, [r, slot])
 

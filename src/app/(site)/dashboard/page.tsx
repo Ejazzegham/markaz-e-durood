@@ -269,7 +269,7 @@ export default function Dashboard() {
               <div className="text-center py-8">
                 <p className="text-gray-500 text-sm mb-4">You haven&apos;t submitted any Durood yet.</p>
                 <Link
-                  href="/account/submit-durood"
+                  href="/durood-count"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold-500 hover:bg-gold-600 text-black text-sm font-bold transition-all"
                 >
                   <GiPrayer /> Submit Durood

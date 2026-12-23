@@ -29,6 +29,18 @@ function load(): QueuedDurood[] {
 }
 function save(items: QueuedDurood[]) {
   localStorage.setItem(KEY, JSON.stringify(items));
+  copyForBackground(items).catch(() => {});
+}
+
+// A copy for the service worker, so it can send even after the site is closed
+// (Chrome, Edge and Android). The clientId stops anything being counted twice.
+async function copyForBackground(items: QueuedDurood[]) {
+  if (!('caches' in window) || !('serviceWorker' in navigator)) return;
+  const cache = await caches.open('durood-queue');
+  await cache.put('/__durood-queue', new Response(JSON.stringify(items)));
+  if (!items.some((i) => !i.error)) return;
+  const registration: any = await navigator.serviceWorker.ready;
+  await registration.sync?.register('send-durood');
 }
 
 // Changes run one at a time so two of them never overwrite each other.

@@ -2,7 +2,7 @@
 // Network-first for pages (so content is always fresh), with an offline
 // fallback page. Static assets (icons, fonts, images) are cached after
 // first use. API, admin and non-GET requests are never touched.
-const VERSION = 'v6'; // bumped: new logo assets (Dec 2026)
+const VERSION = 'v7'; // bumped: background Durood sending
 const STATIC_CACHE = `med-static-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png', '/logo.png'];
@@ -34,6 +34,28 @@ const networkFirst = (name, req, key) =>
     .catch(() => match(name, key).then((hit) => hit || (req.mode === 'navigate' ? caches.match(OFFLINE_URL) : Response.error())));
 const cacheFirst = (name, req, key) =>
   match(name, key).then((hit) => hit || caches.match(req, { ignoreVary: true })).then((hit) => hit || fetch(req).then((res) => keep(name, key, res)));
+
+// Background sync: send saved Durood when the internet returns.
+async function sendSavedDurood() {
+  const cache = await caches.open('durood-queue');
+  const saved = await cache.match('/__durood-queue');
+  if (!saved) return;
+  const items = (await saved.json()).filter((i) => !i.error);
+  for (const [n, item] of items.entries()) {
+    if (n) await new Promise((r) => setTimeout(r, 3500));
+    const res = await fetch('/api/durood/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(item),
+    });
+    // Refused ones stay on the page's list; busy or server trouble: retry later.
+    if (!res.ok && res.status !== 400) throw new Error('retry');
+  }
+}
+
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'send-durood') event.waitUntil(sendSavedDurood());
+});
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;

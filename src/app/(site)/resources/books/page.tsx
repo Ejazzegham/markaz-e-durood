@@ -16,7 +16,7 @@ import {
   FaCrown,
   FaSpinner
 } from 'react-icons/fa'
-import BookCarousel3D from '@/components/BookCarousel3D'
+import BookSlider from '@/components/BookSlider'
 import { bookCover } from '@/lib/bookCover'
 
 export default function BooksResources() {
@@ -84,19 +84,6 @@ export default function BooksResources() {
       window.scrollTo({ top: y, behavior: 'smooth' })
     }
   }, [currentPage, isClient])
-
-  // Handle download - FIXED: Use Link with download attribute
-  const handleDownload = (pdfUrl: string, title: string) => {
-    if (typeof window !== 'undefined') {
-      // Check if it's a valid PDF URL
-      if (pdfUrl.startsWith('/') || pdfUrl.startsWith('http')) {
-        window.open(pdfUrl, '_blank')
-      } else {
-        // Fallback - just show message
-        alert(`Downloading: ${title}`)
-      }
-    }
-  }
 
   // Don't render until client-side
   if (!isClient) {
@@ -213,10 +200,10 @@ export default function BooksResources() {
             Featured <span className="text-gold-500">Collection</span>
           </h2>
           <p className="text-center text-gray-500 text-xs sm:text-sm mb-6">
-            Our top-rated picks — use the arrows or tap a book to bring it forward
+            Our top-rated picks — use the arrows or tap a book to open it
           </p>
 
-          <BookCarousel3D books={featuredBooks} onDownload={handleDownload} />
+          <BookSlider books={featuredBooks} variant="shelf" />
         </div>
 
         {/* ============================================

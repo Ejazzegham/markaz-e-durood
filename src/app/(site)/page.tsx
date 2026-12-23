@@ -5,10 +5,10 @@ import LiveDuroodCounter from '@/components/home/LiveDuroodCounter'
 import { DuroodReminderCard } from '@/components/DuroodReminder'
 import StayConnectedAppSection from '@/components/home/StayConnectedAppSection'
 import DailyAyah from '@/components/home/DailyAyah'
+import HomeBooks from '@/components/home/HomeBooks'
 import DailyHadithSection from '@/components/home/DailyHadithSection'
 import MissionSection from '@/components/home/MissionSection'
 import YouTubeChannelSection from '@/components/home/YouTubeChannelSection'
-import FacebookSection from '@/components/home/FacebookSection'
 import DateCalendarsSection from '@/components/home/DateCalendarsSection'
 import PrayerTimesSection from '@/components/home/PrayerTimesSection'
 import VisitorsWorldMap from '@/components/home/VisitorsWorldMap'
@@ -221,7 +221,7 @@ export default function Home() {
 
             <div className="flex flex-wrap justify-center gap-4 mt-10">
               <Link
-                href="/account/submit-durood"
+                href="/durood-count"
                 className="inline-flex items-center gap-2 bg-gold-500 hover:bg-gold-600 text-black px-8 py-4 rounded-lg font-semibold transition-all"
               >
                 <FaHeart />
@@ -260,6 +260,7 @@ export default function Home() {
       </section>
 
       <DailyAyah />
+      <HomeBooks />
       <DailyHadithSection />
 
       {/* ============================================
@@ -324,9 +325,6 @@ export default function Home() {
       {/* Full YouTube channel — Shorts pinned on top, every upload browsable
           via infinite scroll, and comments read right here on the site */}
       <YouTubeChannelSection />
-
-      {/* Facebook page — latest posts via Graph API, falls back to the official widget */}
-      <FacebookSection />
 
       {/* Top Durood Senders — Today / Weekly / Monthly leaderboard with chart */}
       <TopSendersLeaderboard />

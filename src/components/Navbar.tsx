@@ -401,7 +401,7 @@ export default function Navbar() {
                         <>
                           <MenuRow href="/dashboard" icon={<MdDashboard />} label="Dashboard" />
                           <MenuRow href="/account/profile" icon={<MdManageAccounts />} label="Profile & Settings" />
-                          <MenuRow href="/account/submit-durood" icon={<FaHands />} label="Submit Durood" />
+                          <MenuRow href="/durood-count" icon={<FaHands />} label="Submit Durood" />
                           <MenuRow href="/account/donate" icon={<FaDonate />} label="Donate" />
                           <div className="w-[calc(100%-24px)] h-px bg-white/5 my-1" />
                           <MenuRow onClick={handleLogout} icon={<FaSignOutAlt />} label="Logout" danger />
@@ -568,7 +568,7 @@ export default function Navbar() {
                       <Link href="/account/profile" className="flex items-center gap-2.5 py-2 text-[12.5px] text-gray-300 hover:text-gold-400 transition-colors" onClick={closeMobile}>
                         <MdManageAccounts className="text-gold-400 text-xs" /> Profile &amp; Settings
                       </Link>
-                      <Link href="/account/submit-durood" className="flex items-center gap-2.5 py-2 text-[12.5px] text-gray-300 hover:text-gold-400 transition-colors" onClick={closeMobile}>
+                      <Link href="/durood-count" className="flex items-center gap-2.5 py-2 text-[12.5px] text-gray-300 hover:text-gold-400 transition-colors" onClick={closeMobile}>
                         <FaHands className="text-red-400 text-xs" /> Submit Durood
                       </Link>
                       <Link href="/account/donate" className="flex items-center gap-2.5 py-2 text-[12.5px] text-gray-300 hover:text-gold-400 transition-colors" onClick={closeMobile}>

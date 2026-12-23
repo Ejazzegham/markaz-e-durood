@@ -22,11 +22,16 @@ export default function DailyAyah() {
 
   if (!ayah) return null
   return (
-    <section className="mx-auto max-w-3xl px-4 py-10 text-center">
-      <h2 className="mb-4 text-xl font-bold text-gold-500">Ayah of the day</h2>
-      <p dir="rtl" lang="ar" className="font-arabic text-3xl !leading-[2.3] text-white">{ayah.ar}</p>
-      {ayah.tr && <p dir="auto" className="mt-3 leading-loose text-gray-300">{ayah.tr}</p>}
-      <a href={`/quran/surah/${ayah.ref.split(':')[0]}`} className="mt-3 inline-block text-sm text-gold-300">Surah {ayah.ref}</a>
+    <section className="px-4 py-12">
+      <div className="mx-auto max-w-3xl rounded-t-[10rem] border-2 border-gold-500 bg-gradient-to-b from-green-900 to-green-950 p-2 shadow-2xl">
+        <div className="rounded-t-[9.5rem] border border-gold-500/40 px-5 pb-8 pt-14 text-center sm:px-12">
+          <h2 className="text-xl font-bold text-gold-500">Ayah of the day</h2>
+          <div aria-hidden className="mx-auto my-4 h-px w-32 bg-gradient-to-r from-transparent via-gold-500 to-transparent" />
+          <p dir="rtl" lang="ar" className="font-arabic text-3xl !leading-[2.3] text-white sm:text-4xl">{ayah.ar}</p>
+          {ayah.tr && <p dir="auto" className="mt-5 border-t border-gold-500/20 pt-5 text-lg !leading-loose text-gray-200">{ayah.tr}</p>}
+          <a href={`/quran/surah/${ayah.ref.split(':')[0]}`} className="mt-6 inline-block rounded-full bg-gold-500 px-6 py-2 text-sm font-semibold text-green-950">Read Surah {ayah.ref}</a>
+        </div>
+      </div>
     </section>
   )
 }

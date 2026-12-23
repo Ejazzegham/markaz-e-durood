@@ -184,6 +184,9 @@ export default function DuroodResources() {
   return (
     <MotionConfig reducedMotion="user">
     <QuranBackground sticky>
+      <Link href="/resources" className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold-500/40 px-5 py-2 text-sm text-gold-300 hover:bg-gold-500/10">
+        ← Back
+      </Link>
       {/* Hero: same height as the Quran Pak hero */}
       <section className="relative mb-8 h-[220px] overflow-hidden rounded-3xl border border-gold-500/20 shadow-2xl shadow-black/30 sm:h-[300px] lg:h-[360px]">
         <motion.div className="absolute inset-0" initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 2.4, ease: 'easeOut' }}>
@@ -207,7 +210,7 @@ export default function DuroodResources() {
 
       {/* Reading toolbar, centred */}
       <motion.div layoutRoot className="sticky top-16 z-20 rounded-2xl border border-gold-500/20 bg-green-950/95 p-2 backdrop-blur-xl">
-        <motion.nav layoutScroll aria-label="Choose a Durood" className="overflow-x-auto">
+        <motion.nav layoutScroll aria-label="Choose a Durood" className="scrollbar-hide overflow-x-auto">
           <div className="mx-auto flex w-max gap-1">
             {list.map((d) => (
               <Option key={d.id} group="durood" on={d.id === id} onClick={() => select(d.id)}>{d.name}</Option>

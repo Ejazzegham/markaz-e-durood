@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import {
   FaDonate,
   FaUser,
@@ -178,29 +177,17 @@ export default function DonatePage() {
           relative
           w-full
           max-w-5xl
-          lg:min-h-[680px]
+          border border-gold-500/20 bg-green-850/80
           rounded-3xl
           lg:rounded-[25px]
           overflow-hidden
           shadow-[0_25px_80px_rgba(0,0,0,0.45)]
         "
       >
-        {/* Background Image */}
-        <Image
-          src="/donation-bg.jpg"
-          alt="Donate"
-          fill
-          sizes="(max-width: 1024px) 100vw, 1024px"
-          className="object-cover"
-        />
-
-        {/* Overlay */}
-        <div className="absolute inset-0 bg-black/60 lg:bg-black/25" />
-
         {/* Content */}
-        <div className="relative z-10 flex items-center justify-center lg:justify-end px-5 py-10 sm:px-8 lg:px-0 lg:py-14">
+        <div className="relative z-10 flex items-center justify-center px-5 py-10 sm:px-8 lg:py-14">
 
-          <div className="w-full max-w-[420px] sm:max-w-[460px] lg:max-w-[520px] lg:mr-16">
+          <div className="w-full max-w-[420px] sm:max-w-[460px] lg:max-w-[520px]">
 
             <Link
               href="/"
