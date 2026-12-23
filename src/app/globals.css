@@ -664,3 +664,12 @@ input[type="range"]::-moz-range-thumb {
 .globe-rings > * { height: 100%; background: repeating-radial-gradient(circle, transparent 0 38px, rgba(212, 175, 55, .22) 39px 40px), #063524 !important; }
 .hs-small > section { padding: 1.5rem 1rem !important; }
 .hs-small > section > * { zoom: .78; }
+
+/* Home page motion */
+.globe-ring { animation: globe-spin 40s linear infinite; }
+@keyframes globe-spin { to { transform: rotate(360deg); } }
+.hs h2::after { animation: ornament 3s ease-in-out infinite; }
+@keyframes ornament { 50% { letter-spacing: .25em; opacity: .65; } }
+.hs a.rounded-full { transition: transform .25s, box-shadow .25s; }
+.hs a.rounded-full:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(212, 175, 55, .35); }
+@media (prefers-reduced-motion: reduce) { .globe-ring, .hs h2::after { animation: none; } }

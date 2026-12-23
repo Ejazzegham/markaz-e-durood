@@ -187,10 +187,12 @@ export default function VisitorsWorldMap() {
 
           {/* Globe */}
           <div
-            className="relative rounded-xl border border-gray-200 bg-white overflow-hidden mb-4 flex items-center justify-center py-3"
+            className="relative overflow-hidden mb-4 flex items-center justify-center py-8"
             onMouseEnter={() => setSpinning(false)}
             onMouseLeave={() => setSpinning(true)}
           >
+            <div aria-hidden className="globe-ring pointer-events-none absolute h-[96%] aspect-square rounded-full border-2 border-dashed border-gold-500/60" />
+            <div aria-hidden className="pointer-events-none absolute h-[90%] aspect-square rounded-full border border-gold-500/30 shadow-[0_0_50px_rgba(212,175,55,0.3)]" />
             <ComposableMap
               width={GLOBE_SIZE}
               height={GLOBE_SIZE}
@@ -241,7 +243,7 @@ export default function VisitorsWorldMap() {
             </ComposableMap>
 
             {!hasData && (
-              <div className="absolute inset-0 flex items-center justify-center bg-white/70 backdrop-blur-[1px] px-6">
+              <div className="absolute inset-0 flex items-center justify-center bg-green-950/70 px-6">
                 <p className="text-gray-500 text-xs text-center max-w-xs">
                   You&apos;re helping start this map — every new visitor from now on will appear here in real time.
                 </p>

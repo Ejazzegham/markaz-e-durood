@@ -32,7 +32,7 @@ export default function MissionSection() {
       <div className="relative z-10 max-w-6xl mx-auto">
         <h2>Our Mission</h2>
 
-        <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 items-center">
+        <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
           {/* ============================================
               MISSION TEXT — English + Urdu
               Wrapped in a bordered card that stretches to
@@ -87,17 +87,19 @@ export default function MissionSection() {
             </div>
           </div>
 
-          <figure className="order-first mx-auto w-full max-w-md">
+          <figure className="order-first flex w-full flex-col">
             <svg width="0" height="0" aria-hidden className="absolute">
               <clipPath id="mehrab" clipPathUnits="objectBoundingBox">
                 <path d="M0,1 V.32 C0,.2 .08,.17 .18,.15 C.32,.12 .46,.08 .5,0 C.54,.08 .68,.12 .82,.15 C.92,.17 1,.2 1,.32 V1 Z" />
               </clipPath>
             </svg>
-            <div className="bg-gradient-to-b from-gold-400 to-gold-600 p-1.5" style={{ clipPath: 'url(#mehrab)' }}>
-              <img src="/mission/founder-mehrab.jpg" alt="Sultan Fiaz-ul-Hassan Qadri" className="block w-full" style={{ clipPath: 'url(#mehrab)' }} />
+            <div className="relative min-h-[420px] flex-1 bg-gradient-to-b from-gold-400 to-gold-600 sm:min-h-[560px]" style={{ clipPath: 'url(#mehrab)' }}>
+              <div className="absolute inset-1.5" style={{ clipPath: 'url(#mehrab)' }}>
+                <img src="/mission/founder-mehrab.jpg" alt="Hazrat Sakhi Sultan Fiaz ul Hassan Sarwari Qadri" className="h-full w-full object-cover object-top" />
+              </div>
             </div>
             <figcaption className="mt-3 text-center">
-              <p className="font-semibold text-white">Sultan Fiaz-ul-Hassan Qadri</p>
+              <p className="font-semibold text-white">Hazrat Sakhi Sultan Fiaz ul Hassan Sarwari Qadri</p>
               <p className="text-xs text-gold-500">Founder, Markaz e Durood</p>
             </figcaption>
           </figure>

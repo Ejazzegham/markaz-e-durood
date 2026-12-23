@@ -6,6 +6,7 @@ import { DuroodReminderCard } from '@/components/DuroodReminder'
 import StayConnectedAppSection from '@/components/home/StayConnectedAppSection'
 import DailyAyah from '@/components/home/DailyAyah'
 import HomeBooks from '@/components/home/HomeBooks'
+import ScrollReveal from '@/components/home/ScrollReveal'
 import DailyHadithSection from '@/components/home/DailyHadithSection'
 import MissionSection from '@/components/home/MissionSection'
 import YouTubeChannelSection from '@/components/home/YouTubeChannelSection'
@@ -259,16 +260,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="hs">
-        <section className="px-4 py-10 text-center">
-          <h2>Collect Durood Shareef</h2>
-          <div className="mx-auto max-w-3xl rounded-3xl border-2 border-gold-500 bg-gradient-to-br from-[#6b4e10] to-green-900 p-6 shadow-2xl sm:p-10">
-            <p dir="rtl" lang="ar" className="font-arabic text-3xl !leading-[2.2] text-white sm:text-4xl">صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا</p>
-            <p className="mt-3 text-gray-100">Add your Durood to the global count.</p>
-            <Link href="/durood-count" className="mt-5 inline-block rounded-full bg-gold-500 px-8 py-3 font-semibold text-green-950">Submit Durood</Link>
-          </div>
-        </section>
-      </div>
+      <ScrollReveal />
       <div className="hs hs-ivory"><DailyAyah /></div>
       <div className="hs"><DailyHadithSection /></div>
       <div className="hs hs-ivory"><HomeBooks /></div>
