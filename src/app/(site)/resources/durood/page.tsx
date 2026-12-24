@@ -4,11 +4,10 @@ import PageHeading from '@/components/PageHeading'
 import { readerLink, styleReader } from '@/lib/readerUi'
 
 import { useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import localFont from 'next/font/local'
 import { motion, MotionConfig } from 'framer-motion'
-import { FaCheck, FaCopy, FaHeadphones, FaPause, FaPlay, FaRedo } from 'react-icons/fa'
+import { FaCheck, FaCopy, FaHeadphones, FaPause, FaPlay, FaRedo, FaStarAndCrescent } from 'react-icons/fa'
 import QuranBackground, { QuranBottomOrnament } from '@/components/quran/QuranBackground'
 import { DUROODS } from '@/data/duroods'
 import { SITE_DUROODS } from '@/data/duroodList'
@@ -18,10 +17,6 @@ import NamesGrid from './NamesGrid'
 const saleem = localFont({ src: './SaleemQuran.woff2', display: 'swap', adjustFontFallback: false })
 const arabicFont = saleem.style.fontFamily
 
-const rise = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-}
 
 const TRACKS = [
   { key: 'Arabic recitation', label: 'Arabic' },
@@ -186,31 +181,10 @@ export default function DuroodResources() {
 
   return (
     <MotionConfig reducedMotion="user">
-<div className="w-full max-w-5xl mx-auto px-3 pt-4"><PageHeading title="Durood Shareef" urTitle="درود شریف" urSubtitle="درود و سلام کا مجموعہ" /></div>
     <QuranBackground sticky>
-      <Link href="/resources" className="mb-4 inline-flex items-center gap-2 rounded border border-gold-500/40 px-5 py-2 text-sm text-gold-300 hover:bg-gold-500/10">
-        ← Back
-      </Link>
-      {/* Hero: same height as the Quran Pak hero */}
-      <section className="relative mb-8 h-[220px] overflow-hidden rounded-3xl border border-gold-500/20 shadow-2xl shadow-black/30 sm:h-[300px] lg:h-[360px]">
-        <motion.div className="absolute inset-0" initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 2.4, ease: 'easeOut' }}>
-          <Image src="/madina-hero.jpg" alt="Masjid an-Nabawi and the Green Dome at dusk" fill priority sizes="(max-width: 1024px) 100vw, 1600px" className="object-cover object-right" />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#030814]/95 via-[#030814]/70 to-transparent" />
-        <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.18 } } }} className="relative z-10 flex h-full max-w-2xl flex-col justify-center px-6 sm:px-10 lg:px-14">
-          <motion.h1 variants={rise} className="font-sans text-2xl font-bold text-white sm:text-4xl lg:text-5xl">Durood Shareef</motion.h1>
-          <motion.p variants={rise} dir="rtl" lang="ar" className="my-2 text-base text-gold-300 sm:text-xl lg:text-2xl" style={{ fontFamily: arabicFont, lineHeight: 2 }}>
-            إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا
-          </motion.p>
-          <motion.p variants={rise} className="hidden text-sm text-gray-300 sm:block">
-            Allah and His angels send blessings upon the Prophet. O you who believe, send blessings upon him and greet him with peace. (33:56)
-          </motion.p>
-          <motion.div variants={rise} className="mt-2 flex flex-wrap gap-3 sm:mt-4">
-            <button onClick={() => reader.current?.scrollIntoView()} className={pill(true)}>Start reading</button>
-            <Link href="/durood-count" className={`${pill(false)} border border-gold-500/40`}>Count your Durood</Link>
-          </motion.div>
-        </motion.div>
-      </section>
+      <PageHeading title="Durood Shareef" urTitle="درود شریف" subtitle="Send blessings and peace upon the Prophet ﷺ" urSubtitle="درود و سلام کا مجموعہ" backHref="/resources" icon={<FaStarAndCrescent />}>
+        <Link href="/durood-count" className={`${pill(false)} border border-gold-500/40`}>Count your Durood</Link>
+      </PageHeading>
 
       {/* Reading toolbar, centred */}
       <motion.div layoutRoot className="sticky top-16 z-20 rounded-2xl border border-gold-500/20 bg-green-950/95 p-2 backdrop-blur-xl">
