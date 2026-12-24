@@ -53,12 +53,13 @@ module.exports = {
         // Arabic-script glyphs, so any Arabic/Urdu text that is not
         // explicitly tagged falls through to Jameel Noori (Urdu).
         sans: ['var(--font-inter)', 'Jameel Noori Nastaleeq', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['var(--font-playfair)', 'Jameel Noori Nastaleeq', 'Georgia', 'serif'],
+        display: ['var(--font-inter)', 'Jameel Noori Nastaleeq', 'system-ui', 'sans-serif'],
         // Arabic text (Qur'an, durood, surah names) -> Saleem Quran
         arabic: ['Saleem Quran', 'Quran Fallback', 'serif'],
         // Urdu text and all translations -> Jameel Noori Nastaleeq
         urdu: ['Jameel Noori Nastaleeq', 'Saleem Quran', 'serif'],
       },
+      borderRadius: { sm: '2px', DEFAULT: '4px', md: '4px', lg: '4px', xl: '6px', '2xl': '6px', '3xl': '6px' },
       boxShadow: {
         gold: '0 0 0 1px rgba(212,175,55,0.2), 0 8px 24px -8px rgba(212,175,55,0.25)',
       },

@@ -304,7 +304,7 @@ export default function Navbar() {
                           <span className="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400">
                             <MdMenuBook />
                           </span>
-                          <h4 className="mt-4 text-[15px] font-semibold text-white font-display">Resources</h4>
+                          <h4 className="mt-4 text-[15px] font-semibold text-white font-sans">Resources</h4>
                           <p className="mt-1.5 text-[11px] leading-relaxed text-gray-400">
                             Naat, audio, books, bayan and more — a growing library for your heart and home.
                           </p>
@@ -360,7 +360,7 @@ export default function Navbar() {
             <div className="hidden lg:flex items-center gap-2 justify-self-end">
               <Link
                 href="/account/donate"
-                className="group/donate relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-semibold tracking-wide text-green-950 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-400 shadow-[0_4px_14px_-4px_rgba(212,175,55,0.6)] hover:shadow-[0_6px_20px_-4px_rgba(212,175,55,0.8)] hover:-translate-y-px transition-all duration-300"
+                className="group/donate relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-[12px] font-semibold tracking-wide text-green-950 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-400 shadow-[0_4px_14px_-4px_rgba(212,175,55,0.6)] hover:shadow-[0_6px_20px_-4px_rgba(212,175,55,0.8)] hover:-translate-y-px transition-all duration-300"
               >
                 <FaHeart className="text-[10px]" />
                 Donate

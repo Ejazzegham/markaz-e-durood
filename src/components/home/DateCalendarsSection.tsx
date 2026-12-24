@@ -80,7 +80,7 @@ export default function DateCalendarsSection() {
         monthYear={`${GREGORIAN_MONTHS[now.getMonth()]} ${now.getFullYear()}`}
         subtitle={weekday}
         footer={
-          <div className="flex items-center gap-2 text-gold-400 text-sm font-mono tabular-nums">
+          <div className="flex items-center gap-2 text-gold-400 text-sm tabular-nums tabular-nums">
             <FaClock className="text-xs" />
             {clockLabel}
           </div>

@@ -42,14 +42,14 @@ const audioPath = (id: string) => `/audio/durood/${id}.mp3`
 type Recording = { durood: string; track: string; reciter: string; audioUrl: string }
 
 const pill = (on: boolean) =>
-  `whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300 ${
+  `whitespace-nowrap rounded px-4 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300 ${
     on ? 'bg-gradient-to-b from-gold-400 to-gold-600 font-semibold text-green-950' : 'text-gray-300 hover:text-gold-300'
   }`
 
 // A pill whose gold background slides to the chosen option.
 function Option({ on, group, onClick, children }: { on: boolean; group: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button aria-pressed={on} onClick={onClick} className={`relative whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition-colors ${on ? 'font-semibold text-green-950' : 'text-gray-300 hover:text-gold-300'}`}>
+    <button aria-pressed={on} onClick={onClick} className={`relative whitespace-nowrap rounded px-4 py-1.5 text-sm transition-colors ${on ? 'font-semibold text-green-950' : 'text-gray-300 hover:text-gold-300'}`}>
       {on && <motion.span layoutId={group} className="absolute inset-0 rounded-full bg-gradient-to-b from-gold-400 to-gold-600" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
       <span className="relative">{children}</span>
     </button>
@@ -186,7 +186,7 @@ export default function DuroodResources() {
   return (
     <MotionConfig reducedMotion="user">
     <QuranBackground sticky>
-      <Link href="/resources" className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold-500/40 px-5 py-2 text-sm text-gold-300 hover:bg-gold-500/10">
+      <Link href="/resources" className="mb-4 inline-flex items-center gap-2 rounded border border-gold-500/40 px-5 py-2 text-sm text-gold-300 hover:bg-gold-500/10">
         ← Back
       </Link>
       {/* Hero: same height as the Quran Pak hero */}
@@ -196,7 +196,7 @@ export default function DuroodResources() {
         </motion.div>
         <div className="absolute inset-0 bg-gradient-to-r from-[#030814]/95 via-[#030814]/70 to-transparent" />
         <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.18 } } }} className="relative z-10 flex h-full max-w-2xl flex-col justify-center px-6 sm:px-10 lg:px-14">
-          <motion.h1 variants={rise} className="font-display text-2xl font-bold text-white sm:text-4xl lg:text-5xl">Durood Shareef</motion.h1>
+          <motion.h1 variants={rise} className="font-sans text-2xl font-bold text-white sm:text-4xl lg:text-5xl">Durood Shareef</motion.h1>
           <motion.p variants={rise} dir="rtl" lang="ar" className="my-2 text-base text-gold-300 sm:text-xl lg:text-2xl" style={{ fontFamily: arabicFont, lineHeight: 2 }}>
             إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا
           </motion.p>
@@ -235,7 +235,7 @@ export default function DuroodResources() {
         <motion.div key={id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
         <header className="mb-5 flex flex-col items-center gap-3 text-center">
           <div>
-            <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">{durood.name}</h2>
+            <h2 className="font-sans text-2xl font-bold text-white sm:text-3xl">{durood.name}</h2>
             <p className="mt-1 text-sm text-gold-300">{durood.subtitle}</p>
           </div>
           <button hidden={!!durood.htmlUrl} onClick={copy} className={`${pill(false)} flex items-center gap-2 border border-gold-500/30`}>
@@ -278,8 +278,8 @@ export default function DuroodResources() {
           <>
             <iframe onLoad={(e) => styleReader(e.currentTarget)} key={durood.htmlUrl} src={durood.htmlUrl} title={durood.name} className="h-[80vh] w-full rounded-2xl border border-gold-500/30" />
             <div className="mt-3 flex justify-center gap-2">
-              <a href={readerLink(durood.htmlUrl)} className="block w-fit rounded-full border border-gold-500/40 px-5 py-2 text-sm text-gold-300">Read</a>
-              {durood.pdfUrl && <a href={durood.pdfUrl} download className="block w-fit rounded-full border border-gold-500/40 px-5 py-2 text-sm text-gold-300">Download PDF</a>}
+              <a href={readerLink(durood.htmlUrl)} className="block w-fit rounded border border-gold-500/40 px-5 py-2 text-sm text-gold-300">Read</a>
+              {durood.pdfUrl && <a href={durood.pdfUrl} download className="block w-fit rounded border border-gold-500/40 px-5 py-2 text-sm text-gold-300">Download PDF</a>}
             </div>
           </>
         ) : durood.names ? (

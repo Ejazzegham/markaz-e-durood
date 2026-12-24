@@ -115,7 +115,7 @@ function ChartTooltip({ active, payload }: any) {
   return (
     <div className="bg-[#0a120e] border border-white/15 rounded-lg px-3 py-2 shadow-2xl">
       <p className="text-white text-xs font-semibold mb-0.5">{p.name}</p>
-      <p className="text-sm font-bold font-mono" style={{ color: p.color }}>
+      <p className="text-sm font-bold tabular-nums" style={{ color: p.color }}>
         {formatNumber(p.count)}
       </p>
     </div>
@@ -223,7 +223,7 @@ export default function TopSendersLeaderboard() {
           background: conic-gradient(from var(--ls-angle), rgba(212,175,55,.4), #d4af37 20%, #fff3bd 25%, #d4af37 30%, rgba(212,175,55,.4) 50%, #d4af37 70%, #fff3bd 75%, #d4af37 80%, rgba(212,175,55,.4));
           -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
           animation: ls-border 6s linear infinite; }
-        .ls-frame::after { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(212,175,55,.2); border-radius: 22px; pointer-events: none; }
+        .ls-frame::after { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(212,175,55,.2); border-radius: 6px; pointer-events: none; }
         .ls-frame h2 { margin-bottom: .25rem; }
         .ls-frame h2::after { content: none !important; }
         @media (prefers-reduced-motion: reduce) { .ls-frame::before { animation: none; } }
@@ -393,7 +393,7 @@ export default function TopSendersLeaderboard() {
                         <p className="text-white text-xs sm:text-sm font-semibold truncate w-full px-1" title={s.name}>
                           {s.name}
                         </p>
-                        <p className="text-xs sm:text-sm font-mono font-bold mt-0.5" style={{ color: light }}>
+                        <p className="text-xs sm:text-sm tabular-nums font-bold mt-0.5" style={{ color: light }}>
                           <CountUp value={s.count} instant={!animate} />
                         </p>
                         {/* podium step */}
@@ -437,7 +437,7 @@ export default function TopSendersLeaderboard() {
                             <span className="text-gray-100 text-sm truncate" title={s.name}>
                               {s.name}
                             </span>
-                            <span className="text-sm font-mono font-semibold flex-shrink-0" style={{ color: light }}>
+                            <span className="text-sm tabular-nums font-semibold flex-shrink-0" style={{ color: light }}>
                               {formatNumber(s.count)}
                             </span>
                           </div>
@@ -493,7 +493,7 @@ export default function TopSendersLeaderboard() {
                     <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
                     <Bar
                       dataKey="count"
-                      radius={[0, 8, 8, 0]}
+                      radius={[0, 4, 4, 0]}
                       maxBarSize={22}
                       minPointSize={6}
                       isAnimationActive={animate}
@@ -531,7 +531,7 @@ export default function TopSendersLeaderboard() {
                           innerRadius="62%"
                           outerRadius="96%"
                           paddingAngle={pieData.length > 1 ? 3 : 0}
-                          cornerRadius={5}
+                          cornerRadius={2}
                           startAngle={90}
                           endAngle={-270}
                           stroke="none"
@@ -547,7 +547,7 @@ export default function TopSendersLeaderboard() {
                       </PieChart>
                     </ResponsiveContainer>
                     <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-white text-xl font-bold font-mono leading-none">
+                      <span className="text-white text-xl font-bold tabular-nums leading-none">
                         <CountUp value={total} instant={!animate} />
                       </span>
                       <span className="text-gray-400 text-[11px] mt-1">{category} total</span>
@@ -566,7 +566,7 @@ export default function TopSendersLeaderboard() {
                           <span className="text-gray-300 truncate flex-1" title={d.name}>
                             {d.name}
                           </span>
-                          <span className="text-gray-100 font-mono font-semibold flex-shrink-0">
+                          <span className="text-gray-100 tabular-nums font-semibold flex-shrink-0">
                             {pct < 1 ? '<1' : Math.round(pct)}%
                           </span>
                         </li>

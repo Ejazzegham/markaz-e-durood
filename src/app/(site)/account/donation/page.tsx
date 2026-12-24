@@ -16,7 +16,7 @@ export default function LoginPage() {
           w-full
           max-w-5xl
           h-[600px]
-          rounded-[25px]
+          rounded-xl
           overflow-hidden
           shadow-[0_25px_80px_rgba(0,0,0,0.45)]
         "

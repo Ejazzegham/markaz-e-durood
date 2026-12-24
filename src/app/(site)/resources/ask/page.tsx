@@ -355,14 +355,14 @@ export default function AskAndLearn() {
                           <span className="text-xs text-gray-500 flex items-center gap-1">
                             <FaClock className="text-[10px]" /> {q.date}
                           </span>
-                          <span className={`text-[10px] px-2 py-0.5 rounded-full ${
+                          <span className={`text-[10px] px-2 py-0.5 rounded ${
                             q.isAnswered 
                               ? 'bg-green-500/20 text-green-400' 
                               : 'bg-yellow-500/20 text-yellow-400'
                           }`}>
                             {q.isAnswered ? '✓ Answered' : '⏳ Pending'}
                           </span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-500">
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-500">
                             {q.category}
                           </span>
                         </div>

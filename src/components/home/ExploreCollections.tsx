@@ -90,7 +90,7 @@ export default function ExploreCollections() {
 
 const CSS = `
 .xc-grid { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; gap: 30px; max-width: 1500px; margin: 0 auto; padding-top: 95px; }
-.xc-card { position: relative; z-index: 1; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; min-height: 345px; padding: 24px 14px 22px; color: #fff; border-radius: 16px; border: 1px solid #fff5;
+.xc-card { position: relative; z-index: 1; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; min-height: 345px; padding: 24px 14px 22px; color: #fff; border-radius: 6px; border: 1px solid #fff5;
   background: radial-gradient(circle at 50% 0, #fff6, transparent 45%), linear-gradient(160deg, var(--c), var(--d) 85%);
   box-shadow: 0 18px 40px color-mix(in srgb, var(--c), transparent 65%), inset 0 1px 0 #fff6;
   animation: xc-in .9s calc(var(--i) * .13s) cubic-bezier(.2,.9,.25,1) backwards; transition: translate .35s, border-color .35s; }

@@ -333,7 +333,7 @@ export default function PrayerTimesSection() {
           )}
           <span className="truncate max-w-[200px]">{locationLabel}</span>
           {locationSource === 'auto' && (
-            <span className="text-[10px] text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full shrink-0">Auto-detected</span>
+            <span className="text-[10px] text-green-400 bg-green-400/10 px-2 py-0.5 rounded shrink-0">Auto-detected</span>
           )}
         </div>
 

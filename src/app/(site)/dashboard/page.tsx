@@ -221,13 +221,13 @@ export default function Dashboard() {
         <div className="grid lg:grid-cols-3 gap-6 mb-8">
           <div className="bg-green-850/80 border border-gold-500/20 rounded-xl p-5 hover:border-gold-500/40 transition-all">
             <h3 className="text-white font-semibold text-sm mb-3">Today</h3>
-            <p className="text-2xl font-black text-gold-500 font-mono">{formatNumber(stats.today)}</p>
+            <p className="text-2xl font-black text-gold-500 tabular-nums">{formatNumber(stats.today)}</p>
             <p className="text-gray-500 text-xs mt-1">Durood sent today</p>
           </div>
 
           <div className="bg-green-850/80 border border-gold-500/20 rounded-xl p-5 hover:border-gold-500/40 transition-all">
             <h3 className="text-white font-semibold text-sm mb-3">This Week</h3>
-            <p className="text-2xl font-black text-gold-500 font-mono">{formatNumber(stats.week)}</p>
+            <p className="text-2xl font-black text-gold-500 tabular-nums">{formatNumber(stats.week)}</p>
             <p className="text-gray-500 text-xs mt-1">Durood sent this week</p>
           </div>
 
@@ -261,7 +261,7 @@ export default function Dashboard() {
               <h3 className="text-white font-semibold">My Durood History</h3>
             </div>
             <span className="text-xs text-gray-400">
-              Total submitted: <span className="text-gold-500 font-mono font-bold">{formatNumber(myTotalCount)}</span>
+              Total submitted: <span className="text-gold-500 tabular-nums font-bold">{formatNumber(myTotalCount)}</span>
             </span>
           </div>
           <div className="p-4">
@@ -270,7 +270,7 @@ export default function Dashboard() {
                 <p className="text-gray-500 text-sm mb-4">You haven&apos;t submitted any Durood yet.</p>
                 <Link
                   href="/durood-count"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold-500 hover:bg-gold-600 text-black text-sm font-bold transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-gold-500 hover:bg-gold-600 text-black text-sm font-bold transition-all"
                 >
                   <GiPrayer /> Submit Durood
                 </Link>
@@ -295,11 +295,11 @@ export default function Dashboard() {
                           })}
                         </td>
                         <td className="py-2.5 text-gray-300 text-xs">{sub.duroodType}</td>
-                        <td className="py-2.5 text-gold-500 font-mono text-sm text-right">
+                        <td className="py-2.5 text-gold-500 tabular-nums text-sm text-right">
                           {formatNumber(sub.duroodCount)}
                         </td>
                         <td className="py-2.5 text-right">
-                          <span className={`text-[10px] px-2 py-1 rounded-full ${
+                          <span className={`text-[10px] px-2 py-1 rounded ${
                             sub.isAnonymous
                               ? 'bg-gray-500/10 text-gray-400'
                               : 'bg-green-500/10 text-green-400'
@@ -326,7 +326,7 @@ export default function Dashboard() {
               <h3 className="text-white font-semibold">My Donations</h3>
             </div>
             <span className="text-xs text-gray-400">
-              Total donated: <span className="text-gold-500 font-mono font-bold">PKR {formatNumber(myTotalDonated)}</span>
+              Total donated: <span className="text-gold-500 tabular-nums font-bold">PKR {formatNumber(myTotalDonated)}</span>
             </span>
           </div>
           <div className="p-4">
@@ -335,7 +335,7 @@ export default function Dashboard() {
                 <p className="text-gray-500 text-sm mb-4">You haven&apos;t made any donations yet.</p>
                 <Link
                   href="/account/donate"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold-500 hover:bg-gold-600 text-black text-sm font-bold transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-gold-500 hover:bg-gold-600 text-black text-sm font-bold transition-all"
                 >
                   <FaDonate /> Donate Now
                 </Link>
@@ -360,11 +360,11 @@ export default function Dashboard() {
                           })}
                         </td>
                         <td className="py-2.5 text-gray-300 text-xs max-w-[220px] truncate">{don.message || '—'}</td>
-                        <td className="py-2.5 text-gold-500 font-mono text-sm text-right">
+                        <td className="py-2.5 text-gold-500 tabular-nums text-sm text-right">
                           {don.currency} {formatNumber(don.amount)}
                         </td>
                         <td className="py-2.5 text-right">
-                          <span className={`text-[10px] px-2 py-1 rounded-full ${
+                          <span className={`text-[10px] px-2 py-1 rounded ${
                             don.isAnonymous
                               ? 'bg-gray-500/10 text-gray-400'
                               : 'bg-green-500/10 text-green-400'
@@ -453,7 +453,7 @@ export default function Dashboard() {
                     <span className="text-sm text-white">{user.name}</span>
                     {user.rank === 1 && <FaStar className="text-yellow-400 text-[10px]" />}
                   </div>
-                  <span className="text-sm text-gold-500 font-mono">{formatNumber(user.count)}</span>
+                  <span className="text-sm text-gold-500 tabular-nums">{formatNumber(user.count)}</span>
                 </div>
               ))}
             </div>

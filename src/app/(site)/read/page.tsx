@@ -20,7 +20,7 @@ export default function ReadPage() {
   return (
     <div className="fixed inset-0 z-[100] flex flex-col bg-green-950">
       <div className="flex items-center border-b border-gold-500/40 px-3 py-2">
-        <button type="button" onClick={back} className="rounded-full border border-gold-500 px-5 py-2 text-sm font-semibold text-gold-300">← Back</button>
+        <button type="button" onClick={back} className="rounded border border-gold-500 px-5 py-2 text-sm font-semibold text-gold-300">← Back</button>
       </div>
       {src && <iframe src={src} title="Reading page" onLoad={(e) => styleReader(e.currentTarget)} className="w-full flex-1 border-0" />}
     </div>

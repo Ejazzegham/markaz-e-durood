@@ -242,7 +242,7 @@ export default function BooksResources() {
                 <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-white/5 to-transparent pointer-events-none"></div>
                 <div className="absolute top-0 left-0 w-0.5 h-full bg-gradient-to-b from-gold-500 via-gold-500/50 to-transparent"></div>
 
-                <div className="absolute top-2 right-3 text-[10px] font-mono font-medium text-gold-500/20 z-10">
+                <div className="absolute top-2 right-3 text-[10px] tabular-nums font-medium text-gold-500/20 z-10">
                   {String(startIndex + index + 1).padStart(2, '0')}
                 </div>
 

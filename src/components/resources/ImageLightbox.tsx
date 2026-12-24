@@ -65,7 +65,7 @@ export default function ImageLightbox({ images, index, onClose, onIndexChange }:
       </button>
 
       {/* Counter */}
-      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-10 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-xs font-medium">
+      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-10 px-3 py-1.5 rounded bg-white/10 border border-white/20 text-white text-xs font-medium">
         {index + 1} / {total}
       </div>
 

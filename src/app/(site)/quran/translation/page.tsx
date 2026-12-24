@@ -72,7 +72,7 @@ export default function QuranTranslationPage() {
 
         <div className="relative z-10 h-full flex items-center px-6 sm:px-10 lg:px-14">
           <div className="max-w-lg">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-400 text-[11px] font-semibold uppercase tracking-widest mb-4">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded bg-gold-500/15 border border-gold-500/30 text-gold-400 text-[11px] font-semibold uppercase tracking-widest mb-4">
               <FaQuran className="text-[10px]" />
               Kalam-e-Ilahi
             </span>

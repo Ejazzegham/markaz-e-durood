@@ -22,7 +22,7 @@ export default function BookSlider({ books, variant }: { books: SliderBook[]; va
   const current = index % n
   const go = (i: number) => setIndex((i + n) % n)
   const shelf = variant === 'shelf'
-  const button = 'rounded-full border border-gold-500/50 px-5 py-2 text-sm text-gold-300 hover:bg-gold-500/10'
+  const button = 'rounded border border-gold-500/50 px-5 py-2 text-sm text-gold-300 hover:bg-gold-500/10'
 
   return (
     <div>
@@ -78,7 +78,7 @@ export default function BookSlider({ books, variant }: { books: SliderBook[]; va
       <p dir="auto" aria-live="polite" className="text-center font-urdu text-xl !leading-[2.2] text-white">{books[current].title}</p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         <button type="button" aria-label="Previous book" onClick={() => go(current - 1)} className={button}>‹</button>
-        <a href={readerLink(books[current].pdfUrl)} className="rounded-full bg-gold-500 px-6 py-2 text-sm font-semibold text-green-950">Read</a>
+        <a href={readerLink(books[current].pdfUrl)} className="rounded bg-gold-500 px-6 py-2 text-sm font-semibold text-green-950">Read</a>
         {books[current].pdf && <a href={books[current].pdf!} download className={button}>Download PDF</a>}
         <button type="button" aria-label="Next book" onClick={() => go(current + 1)} className={button}>›</button>
       </div>

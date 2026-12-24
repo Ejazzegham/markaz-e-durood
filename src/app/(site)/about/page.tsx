@@ -110,7 +110,7 @@ export default function About() {
               ============================================ */}
           <div className="space-y-6">
             {/* Our Vision Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-gold-500/10 border border-gold-500/20">
               <FaHeart className="text-gold-500 text-xs" />
               <span className="text-gold-500 text-xs font-medium tracking-wider">OUR VISION</span>
             </div>

@@ -248,10 +248,10 @@ export default function Blog() {
                     
                     {/* Category Badge */}
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] px-3 py-1 rounded-full bg-gold-500/20 text-gold-500 font-medium">
+                      <span className="text-[10px] px-3 py-1 rounded bg-gold-500/20 text-gold-500 font-medium">
                         {post.category}
                       </span>
-                      <span className="text-[10px] font-mono font-medium text-gold-500/20">
+                      <span className="text-[10px] tabular-nums font-medium text-gold-500/20">
                         {String(startIndex + index + 1).padStart(2, '0')}
                       </span>
                     </div>

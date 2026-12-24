@@ -228,10 +228,10 @@ export default function News() {
               <div className="relative z-10 flex flex-col md:flex-row items-start gap-6">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-3 flex-wrap">
-                    <span className="text-[10px] px-3 py-1 rounded-full bg-gold-500/20 text-gold-500 font-medium">
+                    <span className="text-[10px] px-3 py-1 rounded bg-gold-500/20 text-gold-500 font-medium">
                       {featuredNews.category}
                     </span>
-                    <span className="text-[10px] px-3 py-1 rounded-full bg-red-500/20 text-red-400 font-medium flex items-center gap-1">
+                    <span className="text-[10px] px-3 py-1 rounded bg-red-500/20 text-red-400 font-medium flex items-center gap-1">
                       <FaFire className="text-[10px]" /> Featured
                     </span>
                   </div>
@@ -304,10 +304,10 @@ export default function News() {
                     
                     {/* Category Badge */}
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] px-3 py-1 rounded-full bg-gold-500/20 text-gold-500 font-medium">
+                      <span className="text-[10px] px-3 py-1 rounded bg-gold-500/20 text-gold-500 font-medium">
                         {news.category}
                       </span>
-                      <span className="text-[10px] font-mono font-medium text-gold-500/20">
+                      <span className="text-[10px] tabular-nums font-medium text-gold-500/20">
                         {String(startIndex + index + 1).padStart(2, '0')}
                       </span>
                     </div>

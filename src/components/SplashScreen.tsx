@@ -58,7 +58,7 @@ export default function SplashScreen({ children }: SplashScreenProps) {
           </div>
 
           {/* Brand Name */}
-          <h1 className="font-display text-2xl md:text-4xl font-bold text-white text-center mb-2">
+          <h1 className="font-sans text-2xl md:text-4xl font-bold text-white text-center mb-2">
             Markaz e <span className="text-gold-500">Durood</span>
           </h1>
 

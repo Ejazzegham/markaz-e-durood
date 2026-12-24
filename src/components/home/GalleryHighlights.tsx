@@ -99,7 +99,7 @@ export default function GalleryHighlights() {
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
           <div className="text-center sm:text-left">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-green-50 border border-green-200 mb-3">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-green-50 border border-green-200 mb-3">
               <FaImages className="text-green-700 text-xs" />
               <span className="text-green-800 text-xs font-semibold tracking-wider">GALLERY</span>
             </div>

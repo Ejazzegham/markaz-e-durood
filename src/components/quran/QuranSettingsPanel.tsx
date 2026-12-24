@@ -98,7 +98,7 @@ export default function QuranSettingsPanel({ open, onClose }: QuranSettingsPanel
                 onChange={(e) => settings.setArabicFontSize(parseInt(e.target.value, 10))}
                 className="w-full h-1.5 cursor-pointer accent-gold-500"
               />
-              <span className="text-gold-400 text-xs font-mono w-8 text-right">{settings.arabicFontSize}</span>
+              <span className="text-gold-400 text-xs tabular-nums w-8 text-right">{settings.arabicFontSize}</span>
             </div>
           </div>
 
@@ -132,7 +132,7 @@ export default function QuranSettingsPanel({ open, onClose }: QuranSettingsPanel
                   onChange={(e) => settings.setTranslationFontSize(parseInt(e.target.value, 10))}
                   className="w-full h-1.5 cursor-pointer accent-gold-500"
                 />
-                <span className="text-gold-400 text-xs font-mono w-8 text-right">{settings.translationFontSize}</span>
+                <span className="text-gold-400 text-xs tabular-nums w-8 text-right">{settings.translationFontSize}</span>
               </div>
             )}
           </div>

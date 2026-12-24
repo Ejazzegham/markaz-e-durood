@@ -25,7 +25,7 @@ export default function RevelationIcon({
       alt={icon.alt}
       width={size}
       height={size}
-      className={`rounded-[3px] object-contain flex-shrink-0 ${className}`}
+      className={`rounded-sm object-contain flex-shrink-0 ${className}`}
     />
   )
 }

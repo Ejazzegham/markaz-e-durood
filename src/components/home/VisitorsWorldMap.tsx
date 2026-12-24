@@ -179,7 +179,7 @@ export default function VisitorsWorldMap() {
                 className="rounded-xl border border-white/5 bg-white/[0.02] px-3 py-3 flex flex-col items-center text-center gap-1"
               >
                 <span className="text-gold-500 text-sm">{s.icon}</span>
-                <span className="text-white text-lg font-bold font-mono tabular-nums leading-none">{s.value}</span>
+                <span className="text-white text-lg font-bold tabular-nums tabular-nums leading-none">{s.value}</span>
                 <span className="text-gray-500 text-[10px] uppercase tracking-wide leading-tight">{s.label}</span>
               </div>
             ))}
@@ -267,7 +267,7 @@ export default function VisitorsWorldMap() {
                         <div className="w-14 h-1.5 rounded-full bg-white/5 overflow-hidden shrink-0">
                           <div className="h-full bg-gold-500/70 rounded-full" style={{ width: `${pct}%` }} />
                         </div>
-                        <span className="text-gold-400 text-xs font-semibold font-mono tabular-nums w-6 text-right shrink-0">
+                        <span className="text-gold-400 text-xs font-semibold tabular-nums tabular-nums w-6 text-right shrink-0">
                           {c.visitors}
                         </span>
                       </div>

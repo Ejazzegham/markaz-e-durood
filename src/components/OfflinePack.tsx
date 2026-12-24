@@ -62,7 +62,7 @@ export default function OfflinePack() {
 
   return (
     <div className="py-4 text-center">
-      <button onClick={save} disabled={busy} className="rounded-full border border-gold-500/40 bg-green-950 px-5 py-2.5 text-sm text-gold-300 disabled:opacity-70">
+      <button onClick={save} disabled={busy} className="rounded border border-gold-500/40 bg-green-950 px-5 py-2.5 text-sm text-gold-300 disabled:opacity-70">
         {status || 'Save for offline use (about 200 MB)'}
       </button>
     </div>

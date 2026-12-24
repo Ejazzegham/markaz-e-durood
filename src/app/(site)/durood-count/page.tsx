@@ -59,7 +59,7 @@ function ChartTooltip({ active, payload, label }: any) {
   return (
     <div className="bg-green-950 border border-gold-500/30 rounded-lg px-3 py-2 shadow-xl">
       <p className="text-gray-400 text-[10px] mb-1">{label}</p>
-      <p className="text-gold-500 text-sm font-bold font-mono">
+      <p className="text-gold-500 text-sm font-bold tabular-nums">
         {new Intl.NumberFormat('en-US').format(payload[0].value)}
       </p>
     </div>
@@ -369,7 +369,7 @@ export default function DuroodCount() {
             HEADER
             ============================================ */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 mb-4">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-gold-500/10 border border-gold-500/20 mb-4">
             <FaChartLine className="text-gold-500 text-xs" />
             <span className="text-gold-500 text-xs font-medium tracking-wider">LIVE COUNTER</span>
           </div>
@@ -604,7 +604,7 @@ export default function DuroodCount() {
                   </div>
                   <div className="text-gray-300 text-xs font-semibold">{c.label}</div>
                   <div
-                    className={`font-black font-mono tabular-nums mt-1 ${c.big ? 'text-2xl sm:text-3xl' : 'text-xl'}`}
+                    className={`font-black tabular-nums tabular-nums mt-1 ${c.big ? 'text-2xl sm:text-3xl' : 'text-xl'}`}
                     style={{ color: c.color }}
                   >
                     {formatNumber(c.value)}
@@ -627,7 +627,7 @@ export default function DuroodCount() {
                   const max = Math.max(...bars.map((b) => b.value), 1)
                   return bars.map((b) => (
                     <div key={b.label} className="flex-1 flex flex-col items-center min-w-0">
-                      <span className="text-xs font-extrabold font-mono tabular-nums mb-1.5 truncate max-w-full" style={{ color: b.color }}>
+                      <span className="text-xs font-extrabold tabular-nums tabular-nums mb-1.5 truncate max-w-full" style={{ color: b.color }}>
                         {formatNumber(b.value)}
                       </span>
                       <div className="flex-1 w-full flex items-end bg-white/5">
@@ -859,7 +859,7 @@ export default function DuroodCount() {
                           }`}>{i + 1}</span>
                           <span className="text-sm text-white truncate">{s.name}</span>
                         </div>
-                        <span className="text-sm text-gold-500 font-mono">{formatNumber(s.count)}</span>
+                        <span className="text-sm text-gold-500 tabular-nums">{formatNumber(s.count)}</span>
                       </div>
                     ))
                   )}
@@ -885,7 +885,7 @@ export default function DuroodCount() {
                           }`}>{i + 1}</span>
                           <span className="text-sm text-white truncate">{s.name}</span>
                         </div>
-                        <span className="text-sm text-gold-500 font-mono">{formatNumber(s.count)}</span>
+                        <span className="text-sm text-gold-500 tabular-nums">{formatNumber(s.count)}</span>
                       </div>
                     ))
                   )}

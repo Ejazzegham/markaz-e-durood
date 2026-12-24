@@ -249,15 +249,15 @@ export default function ProfilePage() {
             <p className="text-gray-400 text-sm truncate">{profile.email}</p>
             <div className="mt-3 flex flex-wrap justify-center sm:justify-start gap-2 text-xs">
               {profile.role !== 'USER' && (
-                <span className="px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-400 font-semibold">
+                <span className="px-3 py-1 rounded bg-gold-500/15 border border-gold-500/30 text-gold-400 font-semibold">
                   {profile.role.replace('_', ' ')}
                 </span>
               )}
-              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300">
+              <span className="px-3 py-1 rounded bg-white/5 border border-white/10 text-gray-300">
                 {profile.totalSubmissions.toLocaleString()} Durood submissions
               </span>
               {joined && (
-                <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300">
+                <span className="px-3 py-1 rounded bg-white/5 border border-white/10 text-gray-300">
                   Member since {joined}
                 </span>
               )}

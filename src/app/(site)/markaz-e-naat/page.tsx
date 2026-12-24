@@ -202,7 +202,7 @@ export default function MarkazENaat() {
                 </span>
                 {!loading && (
                   <span
-                    className={`text-[11px] font-medium rounded-full px-2 py-0.5 ${
+                    className={`text-[11px] font-medium rounded px-2 py-0.5 ${
                       isActive ? 'bg-gold-500/20 text-gold-400' : 'bg-white/10 text-gray-500'
                     }`}
                   >
@@ -243,7 +243,7 @@ export default function MarkazENaat() {
                 className="group relative bg-gradient-to-br from-green-850/90 via-green-900/80 to-green-850/90 backdrop-blur-xl border border-gold-500/20 hover:border-gold-500/50 rounded-2xl overflow-hidden shadow-lg shadow-black/20 hover:shadow-gold-500/10 transition-all duration-300 hover:-translate-y-1"
               >
                 {profile.isFeatured && (
-                  <div className="absolute top-2 right-2 z-10 bg-gold-500 text-green-950 text-[9px] font-bold px-2 py-0.5 rounded-full">
+                  <div className="absolute top-2 right-2 z-10 bg-gold-500 text-green-950 text-[9px] font-bold px-2 py-0.5 rounded">
                     Featured
                   </div>
                 )}

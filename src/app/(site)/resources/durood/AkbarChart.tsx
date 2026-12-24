@@ -6,7 +6,7 @@ type Props = { urdu: boolean; font: string; size: number }
 export default function AkbarChart({ urdu, font, size }: Props) {
   return (
     <div className="rounded-3xl bg-gradient-to-b from-gold-300 via-gold-600 to-gold-300 p-[3px] shadow-2xl shadow-black/30">
-      <div className="rounded-[21px] bg-green-900 p-2 sm:p-3">
+      <div className="rounded-xl bg-green-900 p-2 sm:p-3">
         <div className="rounded-2xl border border-gold-500/60 bg-[#fbf8ee] px-2 py-4 sm:px-6">
           <h3 dir="rtl" lang="ur" className="mx-auto mb-4 w-fit rounded-xl border-2 border-gold-500 bg-green-900 px-10 py-2 font-urdu text-3xl !leading-[2] text-gold-300">
             درودِ اکبر

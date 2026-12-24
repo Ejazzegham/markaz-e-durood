@@ -69,7 +69,7 @@ function ResetPasswordForm() {
           max-w-5xl
           lg:h-[600px]
           rounded-3xl
-          lg:rounded-[25px]
+          lg:rounded-xl
           overflow-hidden
           shadow-[0_25px_80px_rgba(0,0,0,0.45)]
         "
@@ -166,7 +166,7 @@ function ResetPasswordForm() {
                   </div>
 
                   {error && (
-                    <p className="text-red-300 bg-red-500/10 border border-red-500/30 rounded-full px-5 py-2.5 text-sm mb-5 text-center">
+                    <p className="text-red-300 bg-red-500/10 border border-red-500/30 rounded px-5 py-2.5 text-sm mb-5 text-center">
                       {error}
                     </p>
                   )}

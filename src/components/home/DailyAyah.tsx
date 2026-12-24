@@ -36,7 +36,7 @@ export default function DailyAyah() {
         <div className="bg-green-950 p-6 sm:p-8">
           <p dir="rtl" lang="ar" className="font-arabic text-3xl !leading-[2.3] text-white">{ayah.ar}</p>
           {ayah.tr && <p dir="auto" className="mt-4 border-t border-gold-500/20 pt-4 text-lg !leading-loose text-gray-200">{ayah.tr}</p>}
-          <a href={`/quran/surah/${number}`} className="mt-5 inline-block rounded-full border border-gold-500 px-6 py-2 text-sm text-gold-300">Read Surah</a>
+          <a href={`/quran/surah/${number}`} className="mt-5 inline-block rounded border border-gold-500 px-6 py-2 text-sm text-gold-300">Read Surah</a>
         </div>
       </div>
     </section>

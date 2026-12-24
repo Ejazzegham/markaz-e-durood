@@ -177,7 +177,7 @@ export default function YouTubeChannelSection() {
             background: conic-gradient(from var(--yt-angle), rgba(212,175,55,.4), #d4af37 20%, #fff3bd 25%, #d4af37 30%, rgba(212,175,55,.4) 50%, #d4af37 70%, #fff3bd 75%, #d4af37 80%, rgba(212,175,55,.4));
             -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
             animation: yt-border 6s linear infinite; }
-          .yt-frame::after { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(212,175,55,.2); border-radius: 22px; pointer-events: none; }
+          .yt-frame::after { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(212,175,55,.2); border-radius: 6px; pointer-events: none; }
           .yt-frame h2 { margin-bottom: .25rem; }
           .yt-frame h2::after { content: none !important; }
           .yt-title { background: linear-gradient(100deg, #d4af37 40%, #fff3bd 50%, #d4af37 60%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: yt-shine 5s ease-in-out infinite; }
@@ -200,7 +200,7 @@ export default function YouTubeChannelSection() {
           <p className="text-center text-gray-500 text-sm py-20">No videos found yet.</p>
         ) : (
           <div className="rounded-2xl p-[3px] bg-[linear-gradient(135deg,#f6d365,#f0568c,#8b5cf6,#38bdf8,#34d399,#f6d365)] shadow-[-14px_0_50px_-18px_#f0568c,14px_0_50px_-18px_#38bdf8]">
-            <div className="rounded-[13px] bg-[#050c13] p-4 sm:p-8">
+            <div className="rounded-xl bg-[#050c13] p-4 sm:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
             {/* ---------------- Player (left) ---------------- */}
             <div ref={playerTopRef} className="min-w-0 scroll-mt-28">
@@ -279,7 +279,7 @@ export default function YouTubeChannelSection() {
                         />
                         {isActive ? (
                           <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                            <span className="bg-gold-500 text-black text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                            <span className="bg-gold-500 text-black text-[9px] font-bold px-1.5 py-0.5 rounded">
                               Playing
                             </span>
                           </div>

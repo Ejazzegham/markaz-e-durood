@@ -200,7 +200,7 @@ export default function YoutubeStyleTheater({
                   />
                   {isActive ? (
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                      <div className="flex items-center gap-1.5 bg-gold-500 text-green-950 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      <div className="flex items-center gap-1.5 bg-gold-500 text-green-950 text-[10px] font-bold px-2 py-0.5 rounded">
                         <span className="flex gap-0.5 items-end h-2.5">
                           <span className="w-0.5 h-1.5 bg-green-950 animate-[wave_0.8s_ease-in-out_infinite]" />
                           <span className="w-0.5 h-2.5 bg-green-950 animate-[wave_0.6s_ease-in-out_infinite_0.2s]" />
