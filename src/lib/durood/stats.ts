@@ -151,6 +151,27 @@ function boardName(r: SubmissionRow): string {
   return r.city ? `Anonymous · ${r.city}` : 'Anonymous'
 }
 
+// Per-category leaderboards (home page dropdown), one small document each:
+// duroodAgg/cat__{hash}. Sends with no category count as Durood.
+type Period = 'day' | 'week' | 'month'
+const PERIODS: Period[] = ['day', 'week', 'month']
+type CatBoards = Record<Period, Board>
+
+function boardCategory(type: string | null): string {
+  const t = canonicalDuroodCategory(type || 'Durood')
+  return t === 'General' ? 'Durood' : t
+}
+
+const catDocId = (category: string) => `cat__${userHash(category)}`
+
+export async function getCategoryLeaderboard(category: string, now: Date = new Date()) {
+  const snap = await getDb().collection(AGG_COLLECTION).doc(catDocId(boardCategory(category))).get()
+  const boards = snap.data() as CatBoards | undefined
+  const cur = emptySummary(now).boards
+  const top = (p: Period) => (boards?.[p]?.key === cur[p].key ? boards[p].top : [])
+  return { today: top('day'), weekly: top('week'), monthly: top('month') }
+}
+
 function bump(top: Sender[], name: string, count: number): Sender[] {
   const next = top.map((t) => ({ ...t }))
   const hit = next.find((t) => t.name === name)
@@ -248,6 +269,38 @@ export async function rebuildAggregates(): Promise<Summary> {
     }
     await batch.commit()
   }
+  const byCategory = new Map<string, SubmissionRow[]>()
+  for (const r of rows) {
+    const c = boardCategory(r.duroodType)
+    const list = byCategory.get(c)
+    if (list) list.push(r)
+    else byCategory.set(c, [r])
+  }
+  for (const [category, list] of Array.from(byCategory)) {
+    const boards = {} as CatBoards
+    const counters: { id: string; name: string; count: number }[] = []
+    for (const p of PERIODS) {
+      const totals = new Map<string, number>()
+      for (const r of list) {
+        if (!inPeriod[p](r.createdAt)) continue
+        const name = boardName(r)
+        totals.set(name, (totals.get(name) || 0) + r.duroodCount)
+      }
+      totals.forEach((count, name) =>
+        counters.push({ id: `${cur[p]}__${userHash(name)}__${userHash(category)}`, name, count })
+      )
+      boards[p] = { key: s.boards[p].key, top: topOf(totals) }
+    }
+    for (let i = 0; i < counters.length; i += 400) {
+      const batch = db.batch()
+      for (const w of counters.slice(i, i + 400)) {
+        batch.set(db.collection(USER_TOTALS).doc(w.id), { name: w.name, count: w.count })
+      }
+      await batch.commit()
+    }
+    await db.collection(AGG_COLLECTION).doc(catDocId(category)).set(boards)
+  }
+
   await db.collection(AGG_COLLECTION).doc(SUMMARY_DOC).set(s)
   return s
 }
@@ -276,8 +329,14 @@ export async function recordSubmission(r: SubmissionRow): Promise<Summary> {
     ref: db.collection(USER_TOTALS).doc(`${ids[p]}__${hash}`),
   }))
 
+  const category = boardCategory(r.duroodType)
+  const catRef = db.collection(AGG_COLLECTION).doc(catDocId(category))
+  const catUserRefs = PERIODS.map((p) =>
+    db.collection(USER_TOTALS).doc(`${ids[p]}__${hash}__${userHash(category)}`)
+  )
+
   const result = await db.runTransaction(async (tx) => {
-    const snaps = await tx.getAll(summaryRef, ...userRefs.map((u) => u.ref))
+    const snaps = await tx.getAll(summaryRef, ...userRefs.map((u) => u.ref), catRef, ...catUserRefs)
     const sumSnap = snaps[0]
     if (!sumSnap.exists) return null // first run — rebuild below (includes this submission)
 
@@ -297,6 +356,16 @@ export async function recordSubmission(r: SubmissionRow): Promise<Summary> {
       tx.set(u.ref, { name, count })
       s.boards[u.p].top = bump(s.boards[u.p].top, name, count)
     })
+
+    const catSnaps = snaps.slice(1 + userRefs.length)
+    const boards = (catSnaps[0].data() || {}) as CatBoards
+    PERIODS.forEach((p, i) => {
+      if (boards[p]?.key !== fresh.boards[p].key) boards[p] = fresh.boards[p]
+      const count = (Number(catSnaps[i + 1].data()?.count) || 0) + r.duroodCount
+      tx.set(catUserRefs[i], { name, count })
+      boards[p] = { key: boards[p].key, top: bump(boards[p].top, name, count) }
+    })
+    tx.set(catRef, boards)
 
     s.updatedAt = now.toISOString()
     tx.set(summaryRef, s)

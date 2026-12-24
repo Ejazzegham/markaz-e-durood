@@ -331,7 +331,7 @@ export default function Home() {
       <div className="hs "><YouTubeChannelSection /></div>
 
       {/* Top Durood Senders — Today / Weekly / Monthly leaderboard with chart */}
-      <div className="hs hs-ivory"><TopSendersLeaderboard /></div>
+      <div className="hs hs-ivory hs-wide"><TopSendersLeaderboard /></div>
 
       {/* Features Section */}
       <section className="py-16 bg-gray-50 px-4">

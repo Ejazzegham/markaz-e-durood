@@ -22,6 +22,8 @@ import {
   FaCalendarAlt,
   FaUserCircle,
 } from 'react-icons/fa'
+import CategoryDropdown from './CategoryDropdown'
+import { DUROOD_CATEGORIES } from '@/constants/duroodCategories'
 
 interface LeaderEntry {
   name: string
@@ -69,7 +71,7 @@ function initials(name: string) {
   return (
     name
       .split(' ')
-      .filter(Boolean)
+      .filter((w) => w && w !== '·')
       .slice(0, 2)
       .map((w) => w[0]?.toUpperCase())
       .join('') || '?'
@@ -114,7 +116,7 @@ function ChartTooltip({ active, payload }: any) {
     <div className="bg-[#0a120e] border border-white/15 rounded-lg px-3 py-2 shadow-2xl">
       <p className="text-white text-xs font-semibold mb-0.5">{p.name}</p>
       <p className="text-sm font-bold font-mono" style={{ color: p.color }}>
-        {formatNumber(p.count)} Durood
+        {formatNumber(p.count)}
       </p>
     </div>
   )
@@ -138,15 +140,25 @@ function YTick({ x, y, payload }: any) {
 export default function TopSendersLeaderboard() {
   const [data, setData] = useState<LeaderboardData | null>(null)
   const [range, setRange] = useState<RangeKey>('today')
+  const [category, setCategory] = useState('Durood')
+  const [custom, setCustom] = useState<string[]>([])
+  const options = Array.from(new Set<string>(['Durood', ...DUROOD_CATEGORIES, ...custom]))
   const reduceMotion = !!useReducedMotion()
   const animate = !reduceMotion
 
   useEffect(() => {
+    let active = true // ignore a late reply for a previously chosen category
+    setData(null)
     const load = () => {
-      fetch('/api/durood/stats', { cache: 'no-store' })
+      fetch(`/api/durood/stats?category=${encodeURIComponent(category)}`, { cache: 'no-store' })
         .then((res) => res.json())
         .then((json) => {
-          if (json?.leaderboard) {
+          if (active && json?.leaderboard) {
+            setCustom(
+              (json.categories || [])
+                .map((c: { type: string }) => c.type)
+                .filter((t: string) => t !== 'General')
+            )
             setData({
               today: json.leaderboard.today || [],
               weekly: json.leaderboard.weekly || [],
@@ -160,8 +172,11 @@ export default function TopSendersLeaderboard() {
     const interval = setInterval(() => {
       if (!document.hidden) load()
     }, 10000)
-    return () => clearInterval(interval)
-  }, [])
+    return () => {
+      active = false
+      clearInterval(interval)
+    }
+  }, [category])
 
   const list = useMemo(() => (data ? data[range] : []), [data, range])
   const top3 = list.slice(0, 3)
@@ -208,8 +223,16 @@ export default function TopSendersLeaderboard() {
         .ls-halo { animation: ls-spin 6s linear infinite; }
         .ls-crown { animation: ls-float 2.4s ease-in-out infinite; }
         .ls-orb { animation: ls-drift 14s ease-in-out infinite; }
+        @keyframes ls-shine { to { background-position: -200% center; } }
+        @keyframes ls-rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-420px) scale(1); opacity: 0; } }
+        @keyframes ls-sweep { 0%,60% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(320%) skewX(-20deg); } }
+        .ls-title { background: linear-gradient(90deg,#d4af37 20%,#fff6c2 40%,#d4af37 60%) 0 center / 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: ls-shine 5s linear infinite; }
+        .ls-spark { animation: ls-rise 9s ease-in infinite; opacity: 0; }
+        .ls-card { position: relative; transition: border-color .3s, box-shadow .3s; }
+        .ls-card:hover { border-color: rgba(212,175,55,.45); box-shadow: 0 18px 45px rgba(0,0,0,.3), 0 0 30px rgba(212,175,55,.12); }
+        .ls-card::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 30%; pointer-events: none; background: linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent); transform: translateX(-120%); animation: ls-sweep 7s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) {
-          .ls-halo, .ls-crown, .ls-orb { animation: none; }
+          .ls-halo, .ls-crown, .ls-orb, .ls-title, .ls-spark, .ls-card::after { animation: none; }
         }
       `}</style>
 
@@ -225,7 +248,18 @@ export default function TopSendersLeaderboard() {
         style={{ background: '#059669', animationDelay: '-7s' }}
       />
 
-      <div className="relative max-w-7xl mx-auto">
+      {/* Gold sparks drifting up */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        {Array.from({ length: 18 }, (_, i) => (
+          <span
+            key={i}
+            className="ls-spark absolute bottom-0 h-1.5 w-1.5 rounded-full bg-[#ffe27a] shadow-[0_0_10px_#ffe27a]"
+            style={{ left: `${(i * 53) % 100}%`, animationDelay: `${(i * 1.7) % 9}s` }}
+          />
+        ))}
+      </div>
+
+      <div className="relative max-w-[92rem] mx-auto">
         {/* Heading */}
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 mb-5">
@@ -235,7 +269,7 @@ export default function TopSendersLeaderboard() {
             </span>
           </div>
           <h2 className="text-gold-500 text-4xl md:text-5xl font-bold mb-4">
-            Top Durood Senders
+            <span className="ls-title">Top {category} Senders</span>
           </h2>
           <p className="text-gray-400 max-w-xl mx-auto">
             Honouring those spreading the most blessings upon the Prophet ﷺ — ranked live.
@@ -245,6 +279,11 @@ export default function TopSendersLeaderboard() {
           </div>
         </div>
 
+        {/* Category dropdown */}
+        <div className="relative z-30 flex justify-center mb-6">
+          <CategoryDropdown value={category} options={options} onChange={setCategory} />
+        </div>
+
         {/* Range tabs */}
         <div className="flex justify-center mb-10">
           <div className="inline-flex items-center gap-1 bg-white/[0.03] border border-white/10 rounded-full p-1">
@@ -252,14 +291,21 @@ export default function TopSendersLeaderboard() {
               <button
                 key={t.key}
                 onClick={() => setRange(t.key)}
-                className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 ${
+                className={`relative flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 ${
                   range === t.key
-                    ? 'bg-gold-500 text-green-950 shadow-lg shadow-gold-500/20'
+                    ? 'text-green-950'
                     : 'text-gray-400 hover:text-gold-400'
                 }`}
               >
-                <span className="text-xs">{t.icon}</span>
-                {t.label}
+                {range === t.key && (
+                  <motion.span
+                    layoutId="ls-tab"
+                    className="absolute inset-0 rounded-full bg-gold-500 shadow-lg shadow-gold-500/30"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
+                <span className="relative text-xs">{t.icon}</span>
+                <span className="relative">{t.label}</span>
               </button>
             ))}
           </div>
@@ -279,9 +325,15 @@ export default function TopSendersLeaderboard() {
           </div>
         ) : (
           /* Two equal columns, both cards stretch to the same height */
-          <div key={range} className="grid lg:grid-cols-2 gap-6 items-stretch">
+          <motion.div
+            key={`${category}-${range}`}
+            initial={animate ? { opacity: 0, y: 30, scale: 0.98 } : false}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="grid lg:grid-cols-2 gap-6 items-stretch"
+          >
             {/* ───────── LEFT: podium + ranks ───────── */}
-            <div className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden">
+            <div className="ls-card flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden">
               {/* Podium */}
               <div
                 className="px-4 pt-10 pb-6"
@@ -403,9 +455,9 @@ export default function TopSendersLeaderboard() {
             </div>
 
             {/* ───────── RIGHT: bar chart + donut ───────── */}
-            <div className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+            <div className="ls-card flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
               <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
-                <FaChartBar className="text-gold-500" /> Durood Sent — Top Contributors
+                <FaChartBar className="text-gold-500" /> {category} — Top Contributors
               </h3>
 
               <div style={{ height: Math.max(barData.length * 44, 176) }}>
@@ -494,7 +546,7 @@ export default function TopSendersLeaderboard() {
                       <span className="text-white text-xl font-bold font-mono leading-none">
                         <CountUp value={total} instant={!animate} />
                       </span>
-                      <span className="text-gray-400 text-[11px] mt-1">Durood total</span>
+                      <span className="text-gray-400 text-[11px] mt-1">{category} total</span>
                     </div>
                   </div>
 
@@ -520,7 +572,7 @@ export default function TopSendersLeaderboard() {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
       </div>
     </section>

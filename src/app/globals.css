@@ -688,3 +688,7 @@ input[type="range"]::-moz-range-thumb {
     radial-gradient(circle at 90% 100%, rgba(42, 165, 138, .33), transparent 50%),
     #0a2e22 !important;
 }
+
+/* Wider green card for the Top Senders section */
+.hs.hs-ivory.hs-wide { padding-left: 6px; padding-right: 6px; }
+.hs.hs-ivory.hs-wide > section { max-width: 100rem !important; }
