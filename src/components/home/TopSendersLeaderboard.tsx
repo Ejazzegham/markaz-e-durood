@@ -213,10 +213,20 @@ export default function TopSendersLeaderboard() {
 
   return (
     <section
-      className="relative overflow-hidden py-20 sm:py-24 px-4"
+      className="ls-frame relative overflow-hidden py-6 px-4"
       style={{ background: 'linear-gradient(to bottom, #071018, #02070d)' }}
     >
       <style>{`
+        @property --ls-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+        @keyframes ls-border { to { --ls-angle: 360deg; } }
+        .ls-frame::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; z-index: 20; pointer-events: none;
+          background: conic-gradient(from var(--ls-angle), rgba(212,175,55,.4), #d4af37 20%, #fff3bd 25%, #d4af37 30%, rgba(212,175,55,.4) 50%, #d4af37 70%, #fff3bd 75%, #d4af37 80%, rgba(212,175,55,.4));
+          -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+          animation: ls-border 6s linear infinite; }
+        .ls-frame::after { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(212,175,55,.2); border-radius: 22px; pointer-events: none; }
+        .ls-frame h2 { margin-bottom: .25rem; }
+        .ls-frame h2::after { content: none !important; }
+        @media (prefers-reduced-motion: reduce) { .ls-frame::before { animation: none; } }
         @keyframes ls-spin { to { transform: rotate(360deg); } }
         @keyframes ls-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
         @keyframes ls-drift { 0%,100% { transform: translate(0,0); } 50% { transform: translate(30px,-20px); } }
@@ -261,37 +271,29 @@ export default function TopSendersLeaderboard() {
 
       <div className="relative max-w-[92rem] mx-auto">
         {/* Heading */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 mb-5">
-            <FaChartBar className="text-gold-500 text-xs" />
-            <span className="text-gold-500 text-xs font-medium tracking-wider uppercase">
-              Community Leaderboard
-            </span>
-          </div>
-          <h2 className="text-gold-500 text-4xl md:text-5xl font-bold mb-4">
+        <div className="text-center mb-4">
+          <h2 className="text-gold-500 text-3xl font-bold">
             <span className="ls-title">Top {category} Senders</span>
           </h2>
-          <p className="text-gray-400 max-w-xl mx-auto">
-            Honouring those spreading the most blessings upon the Prophet ﷺ — ranked live.
+          <p className="text-gray-400 text-sm">
+            Honouring those sending the most blessings upon the Prophet ﷺ
           </p>
-          <div className="mt-6 flex justify-center">
-            <div className="w-24 h-[2px] bg-gold-500"></div>
-          </div>
         </div>
 
+        <div className="relative z-30 flex flex-col sm:flex-row items-center justify-center gap-3 mb-5">
         {/* Category dropdown */}
-        <div className="relative z-30 flex justify-center mb-6">
+        <div className="flex w-full sm:w-72 justify-center">
           <CategoryDropdown value={category} options={options} onChange={setCategory} />
         </div>
 
         {/* Range tabs */}
-        <div className="flex justify-center mb-10">
-          <div className="inline-flex items-center gap-1 bg-white/[0.03] border border-white/10 rounded-full p-1">
+        <div className="flex justify-center">
+          <div className="inline-flex items-center gap-1 bg-[#08291c] border border-gold-500/50 rounded-2xl p-1">
             {RANGE_TABS.map((t) => (
               <button
                 key={t.key}
                 onClick={() => setRange(t.key)}
-                className={`relative flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 ${
+                className={`relative flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-300 ${
                   range === t.key
                     ? 'text-green-950'
                     : 'text-gray-400 hover:text-gold-400'
@@ -300,7 +302,7 @@ export default function TopSendersLeaderboard() {
                 {range === t.key && (
                   <motion.span
                     layoutId="ls-tab"
-                    className="absolute inset-0 rounded-full bg-gold-500 shadow-lg shadow-gold-500/30"
+                    className="absolute inset-0 rounded-xl bg-gold-500 shadow-lg shadow-gold-500/30"
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                   />
                 )}
@@ -309,6 +311,8 @@ export default function TopSendersLeaderboard() {
               </button>
             ))}
           </div>
+        </div>
+
         </div>
 
         {!data ? (

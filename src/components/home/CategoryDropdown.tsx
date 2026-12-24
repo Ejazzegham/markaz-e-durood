@@ -54,14 +54,14 @@ export default function CategoryDropdown({ value, options, onChange }: Props) {
           aria-haspopup="listbox"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className="flex w-full items-center gap-3 rounded-2xl bg-[#0a2c1f] px-4 py-3 text-left"
+          className="flex w-full items-center gap-3 rounded-2xl bg-[#0a2c1f] px-3 py-1.5 text-left"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#ffe27a] to-[#d4af37] text-[#06281c]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#ffe27a] to-[#d4af37] text-[#06281c]">
             <FaStarAndCrescent />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[10px] uppercase tracking-[0.2em] text-gray-400">Category</span>
-            <span className="block truncate text-base font-semibold text-[#ffe27a]">{value}</span>
+            <span className="block text-[9px] leading-3 uppercase tracking-[0.2em] text-gray-400">Category</span>
+            <span className="block truncate text-sm font-semibold text-[#ffe27a]">{value}</span>
           </span>
           <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-[#d4af37]">
             <FaChevronDown />
@@ -71,14 +71,17 @@ export default function CategoryDropdown({ value, options, onChange }: Props) {
 
       <AnimatePresence>
         {open && (
-          <motion.ul
-            role="listbox"
-            aria-label="Category"
+          <motion.div
             initial={{ opacity: 0, y: -10, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="absolute left-0 right-0 top-full z-50 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-[#d4af37]/40 bg-[#082419]/95 p-2 shadow-2xl backdrop-blur-xl"
+            className="absolute left-0 right-0 top-full z-50 mt-2 rounded-2xl bg-gradient-to-b from-[#ffe27a] via-[#d4af37]/40 to-[#8a6d1d] p-px shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_30px_rgba(212,175,55,0.18)]"
+          >
+          <ul
+            role="listbox"
+            aria-label="Category"
+            className="max-h-72 overflow-y-auto overscroll-contain rounded-2xl bg-gradient-to-b from-[#0e3626] to-[#061b12] p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {options.map((option, i) => {
               const selected = option === value
@@ -101,17 +104,23 @@ export default function CategoryDropdown({ value, options, onChange }: Props) {
                       onChange(option)
                       close()
                     }}
-                    className={`flex w-full items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-left text-sm outline-none transition-colors hover:bg-white/10 focus-visible:bg-white/10 ${
-                      selected ? 'bg-[#d4af37]/20 font-semibold text-[#ffe27a]' : 'text-gray-200'
+                    className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left text-sm outline-none transition-all hover:border-[#d4af37]/40 hover:bg-[#d4af37]/10 hover:pl-5 focus-visible:border-[#d4af37]/60 focus-visible:bg-[#d4af37]/10 ${
+                      selected
+                        ? 'border-[#d4af37]/60 bg-gradient-to-r from-[#d4af37]/30 to-[#d4af37]/5 font-semibold text-[#ffe27a]'
+                        : 'border-transparent text-gray-200'
                     }`}
                   >
-                    <span className="truncate">{option}</span>
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#d4af37]" />
+                      <span className="truncate">{option}</span>
+                    </span>
                     {selected && <FaCheck className="shrink-0 text-xs" />}
                   </button>
                 </motion.li>
               )
             })}
-          </motion.ul>
+          </ul>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

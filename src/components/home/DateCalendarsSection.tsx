@@ -18,12 +18,17 @@ interface CalendarCardProps {
   monthYear: string
   subtitle?: string
   footer?: React.ReactNode
+  tone: string
+  delay?: number
 }
 
-function CalendarCard({ icon, label, day, monthYear, subtitle, footer }: CalendarCardProps) {
+function CalendarCard({ icon, label, day, monthYear, subtitle, footer, tone, delay = 0 }: CalendarCardProps) {
   return (
-    <div className="relative flex-1 min-w-0 bg-gradient-to-b from-green-850/90 to-green-850/60 border border-gold-500/20 rounded-2xl p-5 sm:p-6 shadow-lg shadow-black/20 hover:border-gold-500/40 transition-colors duration-300">
-      <div className="flex items-center gap-2.5 mb-4">
+    <div
+      className={`au-date flex-1 min-w-0 rounded-2xl border bg-gradient-to-br p-4 shadow-lg ${tone}`}
+      style={{ animationDelay: `${delay}s, ${1.5 + delay}s` }}
+    >
+      <div className="flex items-center gap-2.5 mb-2">
         <div className="p-2 rounded-lg bg-gold-500/10 border border-gold-500/20 text-gold-500 text-sm shrink-0">
           {icon}
         </div>
@@ -31,12 +36,12 @@ function CalendarCard({ icon, label, day, monthYear, subtitle, footer }: Calenda
       </div>
 
       <div className="flex items-baseline gap-2 flex-wrap">
-        <span className="text-white text-4xl sm:text-5xl font-bold tabular-nums leading-none">{day}</span>
+        <span className="au-day text-white text-4xl font-bold tabular-nums leading-none">{day}</span>
       </div>
-      <p className="text-gold-400 text-sm sm:text-base font-medium mt-1.5">{monthYear}</p>
-      {subtitle && <p className={`text-gray-500 text-xs mt-0.5 truncate ${/[\u0600-\u06FF]/.test(subtitle) ? 'font-arabic text-sm' : ''}`} lang={/[\u0600-\u06FF]/.test(subtitle) ? 'ar' : undefined}>{subtitle}</p>}
+      <p className="text-[#fff3bd] text-sm font-semibold mt-1">{monthYear}</p>
+      {subtitle && <p className={`text-white/70 text-xs mt-0.5 truncate ${/[\u0600-\u06FF]/.test(subtitle) ? 'font-arabic text-sm' : ''}`} lang={/[\u0600-\u06FF]/.test(subtitle) ? 'ar' : undefined}>{subtitle}</p>}
 
-      {footer && <div className="mt-3 pt-3 border-t border-gold-500/10">{footer}</div>}
+      {footer && <div className="mt-2 pt-2 border-t border-white/15">{footer}</div>}
     </div>
   )
 }
@@ -70,6 +75,7 @@ export default function DateCalendarsSection() {
       <CalendarCard
         icon={<FaCalendarAlt />}
         label="English"
+        tone="from-[#1d4ed8] to-[#0b1f55] border-[#7dd3fc]"
         day={now.getDate()}
         monthYear={`${GREGORIAN_MONTHS[now.getMonth()]} ${now.getFullYear()}`}
         subtitle={weekday}
@@ -83,18 +89,22 @@ export default function DateCalendarsSection() {
       <CalendarCard
         icon={<FaMoon />}
         label="Islamic — Hijri"
+        tone="from-[#059669] to-[#043b2c] border-[#6ee7b7]"
+        delay={0.2}
         day={hijri.day}
         monthYear={`${hijri.monthName} ${hijri.year} AH`}
         subtitle={hijri.monthNameArabic}
-        footer={<p className="text-gray-500 text-[11px]">Umm al-Qura calculation — may vary ±1 day by moon sighting</p>}
+        footer={<p className="text-white/70 text-[11px]">Umm al-Qura calculation — may vary ±1 day by moon sighting</p>}
       />
       <CalendarCard
         icon={<FaLeaf />}
         label="Punjabi — Bikrami"
+        tone="from-[#c2410c] to-[#4a1508] border-[#fdba74]"
+        delay={0.4}
         day={bikrami.day}
         monthYear={`${bikrami.monthName} ${bikrami.year} Bk`}
         subtitle={bikrami.monthNameGurmukhi}
-        footer={<p className="text-gray-500 text-[11px]">Desi solar calendar — Chet 1 (New Year) falls on 14 March</p>}
+        footer={<p className="text-white/70 text-[11px]">Desi solar calendar — Chet 1 (New Year) falls on 14 March</p>}
       />
     </div>
   )

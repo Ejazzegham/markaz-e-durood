@@ -8,10 +8,6 @@ import {
   FaPlay,
   FaStop,
   FaCompass,
-  FaCloudSun,
-  FaSun,
-  FaCloudMoon,
-  FaMoon,
   FaLocationArrow,
   FaSpinner,
 } from 'react-icons/fa'
@@ -36,12 +32,12 @@ const METHOD_STORAGE_KEY = 'markaz-azan-method'
 const MADHAB_STORAGE_KEY = 'markaz-azan-madhab'
 
 const PRAYER_ICONS: Record<PrayerKey, React.ReactNode> = {
-  fajr: <FaCloudSun />,
-  sunrise: <FaSun />,
-  dhuhr: <FaSun />,
-  asr: <FaCloudSun />,
-  maghrib: <FaCloudMoon />,
-  isha: <FaMoon />,
+  fajr: <><path d="M13 4a6 6 0 1 0 6 8 5 5 0 0 1-6-8Z" /><path d="M6 4v3M4.5 5.5h3" /><path d="M3 18h18M6 21h12" /></>,
+  sunrise: <><path d="M7 18a5 5 0 0 1 10 0M4 12l2 1.5M20 12l-2 1.5" /><path d="M12 10V3M9 6l3-3 3 3" /><path d="M3 18h18M6 21h12" /></>,
+  dhuhr: <><circle cx="12" cy="12" r="4.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" /></>,
+  asr: <><circle cx="15" cy="9" r="4" /><path d="M15 2v1M22 9h-1M20 4l-1 1M10 4l1 1" /><path d="M7 20a4 4 0 1 1 1-7.9 4.5 4.5 0 0 1 8 2.9 2.5 2.5 0 0 1-1 5Z" /></>,
+  maghrib: <><path d="M7 18a5 5 0 0 1 10 0M4 12l2 1.5M20 12l-2 1.5" /><path d="M12 3v7M9 7l3 3 3-3" /><path d="M3 18h18M6 21h12" /></>,
+  isha: <><path d="M12 3a9 9 0 1 0 9 11 7 7 0 0 1-9-11Z" /><path d="M17 3v4M15 5h4M21 9v2M20 10h2" /></>,
 }
 
 type LocationSource = 'locating' | 'auto' | 'manual' | 'denied'
@@ -398,8 +394,8 @@ export default function PrayerTimesSection() {
           )}
 
           {/* Prayer rows */}
-          <div className="space-y-2">
-            {rows.map((row) => {
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {rows.map((row, i) => {
               const isCurrent = row.key === currentPrayer
               const isNext = row.key === nextKey
               const canAzan = AZAN_PRAYERS.includes(row.key)
@@ -408,28 +404,19 @@ export default function PrayerTimesSection() {
               return (
                 <div
                   key={row.key}
-                  className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border transition-colors ${
-                    isCurrent
-                      ? 'bg-gold-500/15 border-gold-500/40'
-                      : isNext
-                      ? 'border-gold-500/20 bg-gold-500/5'
-                      : 'border-white/5 bg-white/[0.02]'
+                  style={{ animationDelay: `${i * 0.1}s` }}
+                  className={`au-tile flex flex-col items-center gap-1 px-2 py-3 rounded-2xl border ${
+                    isNext ? 'au-now bg-gold-500/25 border-gold-500' : isCurrent ? 'bg-gold-500/15 border-gold-500/40' : 'border-white/10 bg-white/5'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className={`text-base shrink-0 ${isCurrent || isNext ? 'text-gold-400' : 'text-gray-500'}`}>
+                  <span className="au-medal flex h-11 w-11 items-center justify-center rounded-full border border-gold-500/50 bg-gradient-to-b from-[#1b6244] to-[#06281c]">
+                    <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6 fill-none stroke-[#ffe27a] stroke-[1.5]" strokeLinecap="round" strokeLinejoin="round">
                       {PRAYER_ICONS[row.key]}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-white text-sm font-semibold">{row.label}</p>
-                      {isCurrent && <p className="text-green-400 text-[10px] font-medium">Current</p>}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-white text-sm sm:text-base font-bold tabular-nums">
-                      {formatClockTime(row.time, timeZone)}
-                    </span>
+                    </svg>
+                  </span>
+                  <p className="text-white text-xs font-semibold">{row.label}</p>
+                  <span className="text-white text-base font-bold tabular-nums">{formatClockTime(row.time, timeZone)}</span>
+                  {isCurrent && <p className="text-green-400 text-[10px] font-medium">Current</p>}
                     {canAzan && (
                       <button
                         onClick={() => previewAzan(row.key)}
@@ -444,7 +431,6 @@ export default function PrayerTimesSection() {
                         {isActiveAudio ? <FaStop className="text-xs" /> : <FaPlay className="text-[10px]" />}
                       </button>
                     )}
-                  </div>
                 </div>
               )
             })}

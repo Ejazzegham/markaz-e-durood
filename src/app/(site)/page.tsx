@@ -48,11 +48,14 @@ function AnimatedStat({
   target,
   suffix,
   label,
+  delay = 0,
 }: {
   target: number
   suffix: string
   label: string
+  delay?: number
 }) {
+  const [shown, setShown] = useState(false)
   const [count, setCount] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
   const hasRun = useRef(false)
@@ -66,6 +69,7 @@ function AnimatedStat({
         entries.forEach((entry) => {
           if (entry.isIntersecting && !hasRun.current) {
             hasRun.current = true
+            setShown(true)
             const duration = 1800
             const start = performance.now()
 
@@ -87,11 +91,15 @@ function AnimatedStat({
   }, [target])
 
   return (
-    <div ref={ref}>
-      <div className="text-4xl font-bold text-yellow-400">
+    <div
+      ref={ref}
+      className={`gf-stat transition-all duration-700 motion-reduce:transition-none ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      <div className="gf-number text-3xl sm:text-4xl font-bold tabular-nums">
         {count.toLocaleString()}{suffix}
       </div>
-      <div className="text-green-300 text-sm">{label}</div>
+      <div className="text-gold-100 text-sm">{label}</div>
     </div>
   )
 }
@@ -269,25 +277,48 @@ export default function Home() {
       {/* ============================================
           CALENDARS + WORLDWIDE PRAYER TIMES
           ============================================ */}
-      <div className="hs">
-      <section className="py-14 sm:py-16 px-4" style={{ background: 'linear-gradient(to bottom, #071018, #02070d)' }}>
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-gold-500 text-3xl sm:text-4xl font-bold mb-3">Today&apos;s Date &amp; Prayer Times</h2>
-            <p className="text-gray-400 max-w-xl mx-auto text-sm sm:text-base">
-              English, Islamic and Punjabi dates at a glance, accurate Namaz timings for anywhere in the world, and a live look at visitors joining us worldwide.
-            </p>
-            <div className="mt-5 flex justify-center">
-              <div className="w-20 h-[2px] bg-gold-500"></div>
-            </div>
+      <div className="hs hs-ivory hs-wide">
+      <section className="au py-6 px-3 sm:px-5">
+        <style>{`
+          .hs.hs-ivory > section.au { position: relative; background: linear-gradient(135deg, #06281c, #0f4a32, #0a3323, #06281c) !important; background-size: 300% 300% !important; border: 0 !important; animation: au-flow 10s ease infinite alternate; }
+          .au::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 3px; pointer-events: none; z-index: 20;
+            background: linear-gradient(90deg, #d4af37, #fff3bd, #34d399, #d4af37); background-size: 200% 100%;
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: au-run 5s linear infinite alternate; }
+          .au h2 { margin-bottom: .25rem !important; } .au h2::after { content: none !important; }
+          .au-spark { position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: #fff3bd; box-shadow: 0 0 10px 2px #d4af37; opacity: 0; animation: au-rise 8s linear infinite; }
+          .au-date { position: relative; overflow: hidden; animation: au-flip .9s cubic-bezier(.2,1.4,.4,1) both, au-float 4s ease-in-out 1.5s infinite; }
+          .au-date::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 35%; transform: skewX(-20deg); pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent); animation: au-sweep 4s ease-in-out infinite; }
+          .au-day { display: inline-block; animation: au-pop 3s ease-in-out infinite; }
+          .au-tile { animation: au-in .6s both; transition: translate .3s; } .au-tile:hover { translate: 0 -5px; }
+          .au-now .au-medal { animation: au-glow 2s ease-in-out infinite; }
+          @keyframes au-flow { to { background-position: 100% 100%; } }
+          @keyframes au-run { to { background-position: 100% 0; } }
+          @keyframes au-rise { 15% { opacity: 1; } 100% { opacity: 0; transform: translate(30px, -500px); } }
+          @keyframes au-flip { from { opacity: 0; transform: perspective(900px) rotateY(-100deg) scale(.7); } }
+          @keyframes au-float { 50% { transform: translateY(-4px); } }
+          @keyframes au-sweep { 50%, 100% { left: 140%; } }
+          @keyframes au-pop { 50% { scale: 1.1; } }
+          @keyframes au-in { from { opacity: 0; transform: translateY(20px) scale(.8); } }
+          @keyframes au-glow { 50% { box-shadow: 0 0 18px #fff3bd; transform: scale(1.08); } }
+          @media (prefers-reduced-motion: reduce) { .au, .au::before, .au-spark, .au-date, .au-date::after, .au-day, .au-tile, .au-now .au-medal { animation: none !important; } }
+        `}</style>
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          {Array.from({ length: 20 }, (_, i) => (
+            <span key={i} className="au-spark" style={{ left: `${(i * 47) % 100}%`, animationDelay: `${(i * 1.3) % 8}s` }} />
+          ))}
+        </div>
+        <div className="relative max-w-7xl mx-auto">
+          <div className="text-center mb-4">
+            <h2 className="text-gold-500 text-3xl font-bold">Today&apos;s Date &amp; Prayer Times</h2>
+            <p className="text-gray-300 text-sm">Three calendars, Namaz timings and our worldwide visitors</p>
           </div>
 
-          <div className="mb-6">
+          <div className="mb-4">
             <DateCalendarsSection />
           </div>
 
           {/* Prayer Times (left) + Visitors Worldwide map (right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-4 items-stretch">
             <PrayerTimesSection />
             <div className="globe-rings"><VisitorsWorldMap /></div>
           </div>
@@ -329,7 +360,7 @@ export default function Home() {
 
       {/* Full YouTube channel — Shorts pinned on top, every upload browsable
           via infinite scroll, and comments read right here on the site */}
-      <div className="hs "><YouTubeChannelSection /></div>
+      <div className="hs hs-ivory hs-wide"><YouTubeChannelSection /></div>
 
       {/* Top Durood Senders — Today / Weekly / Monthly leaderboard with chart */}
       <div className="hs hs-ivory hs-wide"><TopSendersLeaderboard /></div>
@@ -357,18 +388,6 @@ export default function Home() {
       {/* What We Offer */}
       <div className="hs"><ExploreCollections /></div>
 
-      {/* Stats Section - Full Width */}
-      <section className="py-16 bg-green-900 text-white px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <AnimatedStat target={500} suffix="K+" label="People Reached Worldwide" />
-            <AnimatedStat target={50} suffix="+" label="Countries Covered" />
-            <AnimatedStat target={100} suffix="+" label="Projects Completed" />
-            <AnimatedStat target={100} suffix="%" label="Donation Transparency" />
-          </div>
-        </div>
-      </section>
-
       {/* ============================================
           SLIDES STRIP - small, continuously running marquee
           ============================================ */}
@@ -387,6 +406,32 @@ export default function Home() {
                 />
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section - Full Width */}
+      <section className="gf-bar relative py-4 bg-green-850 text-white px-4">
+        <style>{`
+          .gf-bar::before, .gf-bar::after { content: ""; position: absolute; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, #D4AF37 35%, #fff6c8 50%, #D4AF37 65%); background-size: 200% 100%;
+            animation: gf-run 3s linear infinite; }
+          .gf-bar::before { top: 0; }
+          .gf-bar::after { bottom: 0; animation-direction: reverse; }
+          .gf-number { background: linear-gradient(100deg, #D4AF37 40%, #fff6c8 50%, #D4AF37 60%); background-size: 300% 100%;
+            -webkit-background-clip: text; background-clip: text; color: transparent; animation: gf-shine 4s ease-in-out infinite; }
+          .gf-stat + .gf-stat { border-left: 1px solid rgba(212, 175, 55, 0.4); }
+          @media (max-width: 767px) { .gf-stat:nth-child(3) { border-left: 0; } }
+          @keyframes gf-run { from { background-position: 200% 0; } to { background-position: 0 0; } }
+          @keyframes gf-shine { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+          @media (prefers-reduced-motion: reduce) { .gf-bar::before, .gf-bar::after, .gf-number { animation: none; } }
+        `}</style>
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4 text-center">
+            <AnimatedStat target={500} suffix="K+" label="People Reached Worldwide" />
+            <AnimatedStat target={50} suffix="+" label="Countries Covered" delay={150} />
+            <AnimatedStat target={100} suffix="+" label="Projects Completed" delay={300} />
+            <AnimatedStat target={100} suffix="%" label="Donation Transparency" delay={450} />
           </div>
         </div>
       </section>

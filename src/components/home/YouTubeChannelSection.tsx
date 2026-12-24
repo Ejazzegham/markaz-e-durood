@@ -162,28 +162,33 @@ export default function YouTubeChannelSection() {
   return (
     <section
       id="youtube-channel"
-      className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-10 overflow-hidden scroll-mt-20"
+      className="yt-frame relative py-6 px-4 sm:px-6 overflow-hidden scroll-mt-20"
       style={{ background: 'linear-gradient(to bottom, #02070d, #071018)' }}
     >
       <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-red-500/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-10 sm:mb-12">
-          <div className="flex justify-center mb-6">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/20">
-              <FaYoutube className="text-red-500 text-xs" />
-              <span className="text-red-400 text-xs font-medium tracking-wider">OUR CHANNEL</span>
-            </div>
-          </div>
-          <h2 className="text-gold-500 text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
-            Watch on YouTube
+        <style>{`
+          @property --yt-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+          @keyframes yt-border { to { --yt-angle: 360deg; } }
+          @keyframes yt-shine { 60%, 100% { background-position: 0 0; } }
+          .yt-frame::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; z-index: 20; pointer-events: none;
+            background: conic-gradient(from var(--yt-angle), rgba(212,175,55,.4), #d4af37 20%, #fff3bd 25%, #d4af37 30%, rgba(212,175,55,.4) 50%, #d4af37 70%, #fff3bd 75%, #d4af37 80%, rgba(212,175,55,.4));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+            animation: yt-border 6s linear infinite; }
+          .yt-frame::after { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(212,175,55,.2); border-radius: 22px; pointer-events: none; }
+          .yt-frame h2 { margin-bottom: .25rem; }
+          .yt-frame h2::after { content: none !important; }
+          .yt-title { background: linear-gradient(100deg, #d4af37 40%, #fff3bd 50%, #d4af37 60%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: yt-shine 5s ease-in-out infinite; }
+          @media (prefers-reduced-motion: reduce) { .yt-frame::before, .yt-title { animation: none; } }
+        `}</style>
+        <div className="text-center mb-4">
+          <h2 className="text-gold-500 text-3xl font-bold">
+            <span className="yt-title">Watch on YouTube</span>
           </h2>
-          <div className="flex justify-center mb-5">
-            <div className="w-20 h-[2px] bg-gold-500" />
-          </div>
-          <p className="text-gray-400 text-sm sm:text-base max-w-xl mx-auto">
-            Every video and every Short, right here — scroll the list to browse the whole channel.
+          <p className="text-gray-400 text-sm">
+            Every video and every Short, right here. Scroll the list to browse the whole channel.
           </p>
         </div>
 
