@@ -1,6 +1,7 @@
 'use client'
 
 import TopSendersLeaderboard from '@/components/home/TopSendersLeaderboard'
+import ExploreCollections from '@/components/home/ExploreCollections'
 import LiveDuroodCounter from '@/components/home/LiveDuroodCounter'
 import { DuroodReminderCard } from '@/components/DuroodReminder'
 import StayConnectedAppSection from '@/components/home/StayConnectedAppSection'
@@ -354,120 +355,7 @@ export default function Home() {
       </section>
 
       {/* What We Offer */}
-      <div className="hs">
-      <section
-        className="py-24 px-4"
-        style={{
-          background: 'linear-gradient(to bottom, #02070d, #071018)'
-        }}
-      >
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-gold-500 text-5xl md:text-5xl font-bold mb-6">
-              Explore Our Collections
-            </h2>
-            <div className="mt-5 flex justify-center">
-              <div className="w-30 h-[2px] bg-gold-500"></div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
-            {[
-              {
-                icon: <GiPrayer />, 
-                title: 'Naat Shareef', 
-                desc: 'Watch Beautiful Video Naat Collections and Sufi Kalam.', 
-                link: '/resources/naat' 
-              },
-              {
-                icon: <FaHeadphones />,
-                title: 'Audio Library',
-                desc: 'Listen to Durood recitations, Naats and Islamic audio content.',
-                link: '/resources/audio'
-              },
-              {
-                icon: <GiBookCover />,
-                title: 'Books & PDFs',
-                desc: 'Access Islamic books and downloadable resources.',
-                link: '/resources/books'
-              },
-              {
-                icon: <FaVideo />,
-                title: 'Bayan',
-                desc: 'Watch Spiritual, Heart-touching and Life Changing Bayan.',
-                link: '/resources/bayan'
-              },
-              {
-                icon: <FaBlog />,
-                title: 'Articles & Insights',
-                desc: 'Explore inspiring articles, research and Islamic knowledge.',
-                link: '/blog'
-              },
-              {
-                icon: <FaQuestionCircle />,
-                title: 'Ask & Learn',
-                desc: 'Submit your questions and receive authentic Islamic guidance.',
-                link: '/resources/ask'
-              }
-            ].map((item, i) => (
-              <Link
-                key={i}
-                href={item.link}
-                style={{ background: ['#8e2450', '#1f5fa8', '#9a5b12', '#5b3a9b', '#0f766e', '#a8361f'][i % 6] }}
-                className="
-                  group
-                  relative
-                  h-[300px]
-                  border
-                  border-gold-500/25
-                  rounded-xl
-                  
-                  overflow-hidden
-                  transition-all
-                  duration-500
-                  hover:border-gold-500
-                  hover:-translate-y-2
-                  hover:shadow-[0_0_40px_rgba(212,175,55,0.15)]
-                "
-              >
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.08),transparent_70%)]"></div>
-
-                <div className="relative z-10 h-full flex flex-col items-center text-center p-5">
-                  {/* Icon */}
-                  <div className="h-13 flex items-start justify-center pt-0">
-                    <div className="text-4xl text-gold-500">
-                      {item.icon}
-                    </div>
-                  </div>
-
-                  {/* Title */}
-                  <div className="h-12 flex items-center justify-center">
-                    <h3 className="text-white font-semibold text-x3 leading-tight">
-                      {item.title}
-                    </h3>
-                  </div>
-
-                  {/* Description */}
-                  <div className="h-20 flex items-start justify-center">
-                    <p className="text-white text-sm leading-relaxed">
-                      {item.desc}
-                    </p>
-                  </div>
-
-                  {/* Button */}
-                  <div className="mt-8">
-                    <span className="text-gold-500 text-sm font-semibold flex items-center gap-2">
-                      Explore
-                      <FaArrowRight className="text-xs" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-      </div>
+      <div className="hs"><ExploreCollections /></div>
 
       {/* Stats Section - Full Width */}
       <section className="py-16 bg-green-900 text-white px-4">
