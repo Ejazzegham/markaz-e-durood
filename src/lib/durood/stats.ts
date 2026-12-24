@@ -144,6 +144,13 @@ function addToTotals(s: Summary, r: SubmissionRow, now: Date) {
   for (const k of Object.keys(s.days)) if (k < cutoff) delete s.days[k]
 }
 
+// Name shown on the leaderboards. Anonymous sends are included too,
+// grouped by city, so the boards are not empty when nobody types a name.
+function boardName(r: SubmissionRow): string {
+  if (!r.isAnonymous && r.userName) return String(r.userName)
+  return r.city ? `Anonymous · ${r.city}` : 'Anonymous'
+}
+
 function bump(top: Sender[], name: string, count: number): Sender[] {
   const next = top.map((t) => ({ ...t }))
   const hit = next.find((t) => t.name === name)
@@ -211,8 +218,8 @@ export async function rebuildAggregates(): Promise<Summary> {
 
   for (const r of rows) {
     addToTotals(s, r, now)
-    if (r.isAnonymous || !r.userName) continue
-    const add = (m: Map<string, number>) => m.set(r.userName, (m.get(r.userName) || 0) + r.duroodCount)
+    const name = boardName(r)
+    const add = (m: Map<string, number>) => m.set(name, (m.get(name) || 0) + r.duroodCount)
     add(perUser.all)
     if (inPeriod.day(r.createdAt)) add(perUser.day)
     if (inPeriod.week(r.createdAt)) add(perUser.week)
@@ -261,15 +268,13 @@ export async function recordSubmission(r: SubmissionRow): Promise<Summary> {
   const db = getDb()
   const now = new Date()
   const summaryRef = db.collection(AGG_COLLECTION).doc(SUMMARY_DOC)
-  const named = !r.isAnonymous && !!r.userName
+  const name = boardName(r)
   const ids = periodIds(r.createdAt)
-  const hash = named ? userHash(r.userName) : ''
-  const userRefs = named
-    ? (['all', 'day', 'week', 'month'] as const).map((p) => ({
-        p,
-        ref: db.collection(USER_TOTALS).doc(`${ids[p]}__${hash}`),
-      }))
-    : []
+  const hash = userHash(name)
+  const userRefs = (['all', 'day', 'week', 'month'] as const).map((p) => ({
+    p,
+    ref: db.collection(USER_TOTALS).doc(`${ids[p]}__${hash}`),
+  }))
 
   const result = await db.runTransaction(async (tx) => {
     const snaps = await tx.getAll(summaryRef, ...userRefs.map((u) => u.ref))
@@ -289,8 +294,8 @@ export async function recordSubmission(r: SubmissionRow): Promise<Summary> {
     userRefs.forEach((u, i) => {
       const prev = snaps[i + 1].exists ? Number(snaps[i + 1].data()?.count) || 0 : 0
       const count = prev + r.duroodCount
-      tx.set(u.ref, { name: r.userName, count })
-      s.boards[u.p].top = bump(s.boards[u.p].top, r.userName, count)
+      tx.set(u.ref, { name, count })
+      s.boards[u.p].top = bump(s.boards[u.p].top, name, count)
     })
 
     s.updatedAt = now.toISOString()
