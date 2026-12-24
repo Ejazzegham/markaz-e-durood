@@ -391,7 +391,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="hs hs-ivory hs-small"><StayConnectedAppSection /></div>
+      <StayConnectedAppSection />
     </div>
   )
 }
