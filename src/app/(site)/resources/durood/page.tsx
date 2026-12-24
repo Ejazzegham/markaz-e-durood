@@ -1,4 +1,5 @@
 'use client'
+import PageHeading from '@/components/PageHeading'
 
 import { readerLink, styleReader } from '@/lib/readerUi'
 
@@ -185,6 +186,7 @@ export default function DuroodResources() {
 
   return (
     <MotionConfig reducedMotion="user">
+<div className="w-full max-w-5xl mx-auto px-3 pt-4"><PageHeading title="Durood Shareef" urTitle="درود شریف" urSubtitle="درود و سلام کا مجموعہ" /></div>
     <QuranBackground sticky>
       <Link href="/resources" className="mb-4 inline-flex items-center gap-2 rounded border border-gold-500/40 px-5 py-2 text-sm text-gold-300 hover:bg-gold-500/10">
         ← Back

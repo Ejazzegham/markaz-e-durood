@@ -1,4 +1,5 @@
 'use client'
+import PageHeading from '@/components/PageHeading'
 
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -155,32 +156,14 @@ export default function Dashboard() {
         {/* ============================================
             TITLE BAR
             ============================================ */}
-        <div className="relative mb-8">
-          <div className="absolute inset-0 bg-gold-500/5 rounded-2xl blur-2xl"></div>
-          
-          <div className="relative bg-gradient-to-r from-green-850/90 via-green-900/80 to-green-850/90 backdrop-blur-xl border border-gold-500/20 rounded-2xl overflow-hidden shadow-2xl shadow-gold-500/5">
-            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-gold-500 to-transparent"></div>
-            
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 px-6 md:px-8 py-4">
-              <div className="flex items-center gap-4">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gold-500/20 rounded-xl blur-lg"></div>
-                  <div className="relative p-2.5 rounded-xl bg-gradient-to-br from-gold-500/30 to-gold-500/10 border border-gold-500/30">
-                    <MdDashboard className="text-gold-500 text-xl" />
-                  </div>
-                </div>
-                <div>
-                  <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-                    <span className="text-white">{me?.name ? me.name.split(' ')[0] : 'User'}</span>
-                    <span className="text-gold-500">&apos;s Dashboard</span>
-                  </h1>
-                  <p className="text-gray-400 text-xs hidden sm:block">
-                    Welcome back{me?.name ? `, ${me.name}` : ''}! Here&apos;s your activity overview
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
+        <PageHeading
+  title="Dashboard"
+  urTitle="ڈیش بورڈ"
+  urSubtitle="آپ کی سرگرمی کا خلاصہ"
+  subtitle={<>Welcome back{me?.name ? `, ${me.name}` : ''}! Here&apos;s your activity overview</>}
+  icon={<MdDashboard className="text-gold-500 text-xl" />}
+  backHref="/account/profile">
+<div className="flex items-center gap-3">
                 <button className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gold-500/10 border border-gold-500/20 hover:bg-gold-500/20 transition">
                   <FaBell className="text-gold-500 text-xs" />
                   <span className="text-gray-300 text-xs font-medium">3 Notifications</span>
@@ -190,9 +173,7 @@ export default function Dashboard() {
                   <span className="text-gray-300 text-xs font-medium">Profile &amp; Settings</span>
                 </Link>
               </div>
-            </div>
-          </div>
-        </div>
+</PageHeading>
 
         {/* ============================================
             STATS CARDS - 6 COLUMN

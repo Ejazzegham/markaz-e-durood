@@ -1,4 +1,5 @@
 'use client'
+import PageHeading from '@/components/PageHeading'
 
 import Link from 'next/link'
 import Image from 'next/image'
@@ -111,20 +112,8 @@ export default function PerformerTheaterPage({
 
       <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="relative mb-8">
-          <div className="absolute inset-0 bg-gold-500/5 rounded-2xl blur-2xl"></div>
-          <div className="relative bg-gradient-to-r from-green-850/90 via-green-900/80 to-green-850/90 backdrop-blur-xl border border-gold-500/20 rounded-2xl overflow-hidden shadow-2xl shadow-gold-500/5">
-            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-gold-500 to-transparent"></div>
-
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-4 px-6 md:px-8 py-5">
-              <Link
-                href={backHref}
-                className="group relative p-2.5 rounded-xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/20 hover:border-gold-500/40 text-gold-500 transition-all duration-300 flex-shrink-0"
-              >
-                <FaArrowLeft className="group-hover:-translate-x-1 transition-transform text-sm" />
-              </Link>
-
-              {loading && !profile ? (
+        <PageHeading title={profile?.name ?? kindLabel} backHref={backHref}>
+{loading && !profile ? (
                 <div className="flex items-center gap-2 text-gray-400 text-sm">
                   <FaSpinner className="animate-spin" /> Loading profile...
                 </div>
@@ -140,16 +129,14 @@ export default function PerformerTheaterPage({
                         {kindLabel}
                       </span>
                     </div>
-                    <h1 className="text-xl md:text-2xl font-bold text-white truncate">{profile.name}</h1>
+                    <p className="text-xl md:text-2xl font-bold text-white truncate">{profile.name}</p>
                     {profile.bio && (
                       <p className="text-gray-400 text-xs mt-1 line-clamp-2 max-w-xl">{profile.bio}</p>
                     )}
                   </div>
                 </div>
               ) : null}
-            </div>
-          </div>
-        </div>
+</PageHeading>
 
         {/* Theater */}
         <YoutubeStyleTheater

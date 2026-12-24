@@ -1,3 +1,4 @@
+import PageHeading from '@/components/PageHeading'
 import Link from 'next/link'
 import { 
   FaHeadphones, 
@@ -17,13 +18,7 @@ export default function Resources() {
   return (
     <div className="min-h-screen bg-gray-50 py-16 px-4">
       <div className="max-w-6xl mx-auto">
-        <h1 className="text-4xl font-bold text-green-900 mb-4 text-center flex items-center justify-center gap-3">
-          <MdLibraryMusic className="text-yellow-500" />
-          Our Resources
-        </h1>
-        <p className="text-gray-600 text-center mb-12 text-lg">
-          Explore our collection of Islamic resources to learn and grow
-        </p>
+        <PageHeading title="Our Resources" urTitle="ہمارے وسائل" urSubtitle="سیکھنے اور آگے بڑھنے کے لیے اسلامی مواد" subtitle="Explore our collection of Islamic resources to learn and grow" />
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {resources.map((resource, index) => (

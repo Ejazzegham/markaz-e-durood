@@ -1,10 +1,9 @@
 'use client'
+import PageHeading from '@/components/PageHeading'
 
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
 import {
   FaDonate,
-  FaArrowLeft,
   FaCheckCircle,
   FaLock,
   FaCopy,
@@ -173,13 +172,7 @@ export default function DonatePage() {
     <div className="min-h-[calc(100vh-80px)] bg-[#041a11] px-3 py-8">
       <style>{CSS}</style>
       <div className="dn mx-auto max-w-5xl rounded-xl p-4 text-white sm:p-6">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm text-gold-500 hover:text-white">
-          <FaArrowLeft /> Back
-        </Link>
-        <div className="mb-4 text-center">
-          <h1 className="dn-title">Support Markaz e Durood</h1>
-          <p className="text-sm text-white/80">Help us spread Durood and Salam worldwide. No account needed.</p>
-        </div>
+        <PageHeading title="Support Markaz e Durood" urTitle="مرکزِ درود سے تعاون" urSubtitle="درود و سلام کو دنیا بھر میں پھیلانے میں ہمارا ساتھ دیں" subtitle="Help us spread Durood and Salam worldwide. No account needed." />
 
         <div className="grid items-start gap-3 md:grid-cols-2">
           {BANK_ACCOUNTS.map((b, i) => (

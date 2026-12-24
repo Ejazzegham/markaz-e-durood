@@ -1,4 +1,5 @@
 'use client'
+import PageHeading from '@/components/PageHeading'
 
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -61,7 +62,8 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-green-875 flex items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
+    <div className="min-h-[calc(100vh-80px)] bg-green-875 flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
+<div className="w-full max-w-5xl mx-auto px-3 pt-4"><PageHeading title="Reset Password" urTitle="نیا پاس ورڈ" urSubtitle="اپنا نیا پاس ورڈ مقرر کریں" /></div>
       <div
         className="
           relative
@@ -94,9 +96,9 @@ function ResetPasswordForm() {
               Back to Login
             </Link>
 
-            <h1 className="text-white text-3xl md:text-4xl font-bold mb-3">
+            <h2 className="text-white text-3xl md:text-4xl font-bold mb-3">
               Set New Password
-            </h1>
+            </h2>
 
             {success ? (
               <div className="py-6">

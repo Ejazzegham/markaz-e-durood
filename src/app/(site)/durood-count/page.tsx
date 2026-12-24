@@ -1,4 +1,5 @@
 'use client'
+import PageHeading from '@/components/PageHeading'
 
 import { sendDurood } from '@/lib/durood/offlineQueue'
 import { useState, useEffect, useMemo, useRef } from 'react'
@@ -368,18 +369,7 @@ export default function DuroodCount() {
         {/* ============================================
             HEADER
             ============================================ */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-gold-500/10 border border-gold-500/20 mb-4">
-            <FaChartLine className="text-gold-500 text-xs" />
-            <span className="text-gold-500 text-xs font-medium tracking-wider">LIVE COUNTER</span>
-          </div>
-          <h1 className="text-3xl md:text-5xl font-bold text-white mb-3">
-            Global <span className="text-gold-500">Durood</span> Count
-          </h1>
-          <p className="text-gray-400 max-w-xl mx-auto">
-            Every real submission from around the world, counted honestly and shown live.
-          </p>
-        </div>
+        <PageHeading title="Global Durood Count" urTitle="عالمی درود شمار" urSubtitle="دنیا بھر سے پڑھے گئے درود شریف کی براہِ راست گنتی" subtitle="Every real submission from around the world, counted honestly and shown live." />
 
         {/* ============================================
             COUNTER — tasbeeh dial (tap to count), then send

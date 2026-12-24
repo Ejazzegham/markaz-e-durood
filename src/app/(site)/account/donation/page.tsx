@@ -1,4 +1,5 @@
 'use client'
+import PageHeading from '@/components/PageHeading'
 
 import { useState } from 'react'
 import Image from 'next/image'
@@ -8,7 +9,8 @@ export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false)
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-green-875 flex items-center justify-center px-6 py-10">
+    <div className="min-h-[calc(100vh-64px)] bg-green-875 flex flex-col items-center justify-center px-6 py-10">
+<div className="w-full max-w-5xl mx-auto px-3 pt-4"><PageHeading title="Donation" urTitle="عطیات" urSubtitle="نیک کام میں اپنا حصہ ڈالیں" /></div>
 
       <div
         className="

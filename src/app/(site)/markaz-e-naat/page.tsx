@@ -1,4 +1,5 @@
 'use client'
+import PageHeading from '@/components/PageHeading'
 
 import Link from 'next/link'
 import Image from 'next/image'
@@ -138,45 +139,13 @@ export default function MarkazENaat() {
         {/* ============================================
             PREMIUM TITLE BAR
             ============================================ */}
-        <div className="relative mb-8">
-          <div className="absolute inset-0 bg-gold-500/5 rounded-2xl blur-2xl"></div>
-
-          <div className="relative bg-gradient-to-r from-green-850/90 via-green-900/80 to-green-850/90 backdrop-blur-xl border border-gold-500/20 rounded-2xl overflow-hidden shadow-2xl shadow-gold-500/5">
-
-            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-gold-500 to-transparent"></div>
-
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 px-6 md:px-8 py-4">
-
-              <div className="flex items-center gap-4">
-                <Link
-                  href="/"
-                  className="group relative p-2.5 rounded-xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/20 hover:border-gold-500/40 text-gold-500 transition-all duration-300 overflow-hidden"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-gold-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                  <FaArrowLeft className="relative group-hover:-translate-x-1 transition-transform text-sm" />
-                </Link>
-
-                <div className="flex items-center gap-3">
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-gold-500/20 rounded-xl blur-lg"></div>
-                    <div className="relative p-2.5 rounded-xl bg-gradient-to-br from-gold-500/30 to-gold-500/10 border border-gold-500/30">
-                      <FaMicrophone className="text-gold-500 text-xl" />
-                    </div>
-                  </div>
-                  <div>
-                    <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-                      <span className="text-white">Markaz-e-</span>
-                      <span className="text-gold-500">Naat</span>
-                    </h1>
-                    <p className="text-gray-400 text-xs hidden sm:block">
-                      A home for the voices of Naat, Quran Pak recitation, and Naqabat
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PageHeading
+  title="Markaz-e-Naat"
+  urTitle="مرکزِ نعت"
+  urSubtitle="نعت، تلاوتِ قرآن پاک اور نقابت کی آوازوں کا مرکز"
+  subtitle={<>A home for the voices of Naat, Quran Pak recitation, and Naqabat</>}
+  icon={<FaMicrophone className="text-gold-500 text-xl" />}
+  backHref="/" />
 
         {/* ============================================
             SECTION TABS

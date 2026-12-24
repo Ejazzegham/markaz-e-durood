@@ -1,4 +1,5 @@
 'use client'
+import PageHeading from '@/components/PageHeading'
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -239,6 +240,7 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-950 via-green-850 to-green-950 pt-28 pb-16 px-4">
       <div className="max-w-3xl mx-auto space-y-6">
+<div className="w-full "><PageHeading title="My Profile" urTitle="میرا پروفائل" urSubtitle="اپنی معلومات دیکھیں اور تبدیل کریں" /></div>
         {/* Header */}
         <div className={`${card} flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left`}>
           <span className="w-20 h-20 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 text-green-950 flex items-center justify-center text-3xl font-bold shrink-0">

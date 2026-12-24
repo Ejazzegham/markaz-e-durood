@@ -1,4 +1,5 @@
 'use client'
+import PageHeading from '@/components/PageHeading'
 
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -81,7 +82,8 @@ function LoginPageInner() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-green-875 flex items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
+    <div className="min-h-[calc(100vh-80px)] bg-green-875 flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
+<div className="w-full max-w-5xl mx-auto px-3 pt-4"><PageHeading title="Sign In" urTitle="لاگ اِن" urSubtitle="اپنے اکاؤنٹ میں داخل ہوں" /></div>
 
       <div
         className="
@@ -119,7 +121,7 @@ function LoginPageInner() {
                   WELCOME TO
                 </p>
 
-                <h1
+                <h2
                   className="
                     text-white
                     text-4xl
@@ -130,7 +132,7 @@ function LoginPageInner() {
                   "
                 >
                   Markaz e Durood
-                </h1>
+                </h2>
 
                 <p className="text-white/80 text-base leading-7 mb-8 max-w-md">
                   Join our global community dedicated to spreading

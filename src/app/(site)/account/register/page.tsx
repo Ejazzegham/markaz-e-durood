@@ -1,4 +1,5 @@
 'use client'
+import PageHeading from '@/components/PageHeading'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -73,7 +74,8 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-green-875 flex items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
+    <div className="min-h-[calc(100vh-80px)] bg-green-875 flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
+<div className="w-full max-w-5xl mx-auto px-3 pt-4"><PageHeading title="Create Account" urTitle="نیا اکاؤنٹ" urSubtitle="مرکزِ درود کی برادری میں شامل ہوں" /></div>
 
       <div
         className="
@@ -101,9 +103,9 @@ export default function RegisterPage() {
 
           <div className="w-full max-w-[420px] sm:max-w-[460px] lg:max-w-[520px] lg:mr-16">
 
-            <h1 className="text-white text-4xl font-bold mb-2">
+            <h2 className="text-white text-4xl font-bold mb-2">
               Create Account
-            </h1>
+            </h2>
 
             <p className="text-white/80 mb-8">
               Join Markaz e Durood Community

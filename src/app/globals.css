@@ -698,3 +698,22 @@ h1:not(.hero-title):not(.font-arabic):not(.font-urdu):not([lang="ar"]):not([lang
 h2:not(.hero-title):not(.font-arabic):not(.font-urdu):not([lang="ar"]):not([lang="ur"]) { font-family: var(--font-inter), 'Jameel Noori Nastaleeq', sans-serif !important; font-size: clamp(1.5rem, 2.5vw, 1.875rem) !important; font-weight: 900 !important; line-height: 1.25 !important; text-transform: uppercase; }
 h3:not(.font-arabic):not(.font-urdu):not([lang="ar"]):not([lang="ur"]),
 h4:not(.font-arabic):not(.font-urdu):not([lang="ar"]):not([lang="ur"]) { font-family: var(--font-inter), 'Jameel Noori Nastaleeq', sans-serif; font-weight: 800; }
+
+/* Page heading: running title in a gold light frame */
+@font-face { font-family: 'Aslam Urdu'; src: url('/fonts/AslamUrdu.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Jameel Kasheeda'; src: url('/fonts/JameelNooriKasheeda.ttf') format('truetype'); font-display: swap; }
+.ph { position: relative; background: linear-gradient(100deg, #132e1d, #1a4429, #132e1d); }
+.ph::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(212,175,55,.35), #d4af37, #fff3bd, #d4af37, rgba(212,175,55,.35)) 0 0 / 200% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: ph-light 3s linear infinite; }
+.ph-title { overflow: hidden; white-space: nowrap; font-size: clamp(1.5rem, 2.5vw, 1.875rem); font-weight: 900; text-transform: uppercase; line-height: 2.1;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.ph-track { display: flex; width: max-content; align-items: center; animation: ph-run 45s linear infinite; }
+.ph-set { display: flex; align-items: center; }
+.ph-set b { margin: 0 .8em; font-size: .5em; color: #d4af37; }
+.ph-word { line-height: 2.1; background: linear-gradient(100deg, #d4af37 40%, #fffbe6 50%, #d4af37 60%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ph-light 3s linear infinite; }
+.ph-ur { font-family: 'Aslam Urdu', 'Jameel Noori Nastaleeq', serif; font-weight: 400; font-size: 1.2em; padding: 0 .3em; }
+.ph-ursub { font-family: 'Jameel Kasheeda', 'Jameel Noori Nastaleeq', serif; font-size: 21px; line-height: 2.1; color: #f3e3a6; }
+@keyframes ph-light { to { background-position: 200% 0; } }
+@keyframes ph-run { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ph::before, .ph-track, .ph-word { animation: none; } }
