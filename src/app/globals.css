@@ -717,3 +717,7 @@ h4:not(.font-arabic):not(.font-urdu):not([lang="ar"]):not([lang="ur"]) { font-fa
 @keyframes ph-light { to { background-position: 200% 0; } }
 @keyframes ph-run { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .ph::before, .ph-track, .ph-word { animation: none; } }
+
+/* Headings: Outfit Semibold. Arabic and Urdu keep their own fonts. */
+:is(h1, h2, h3, h4):not(.font-arabic):not(.font-urdu):not([lang="ar"]):not([lang="ur"]):not(#_),
+:is(.ls-title, .yt-title, .ph-word:not(.ph-ur)) { font-family: var(--font-heading), 'Jameel Noori Nastaleeq', sans-serif !important; font-weight: 600 !important; }

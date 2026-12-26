@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Playfair_Display } from 'next/font/google'
+import { Inter, Playfair_Display, Outfit } from 'next/font/google'
 import '../globals.css'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -10,6 +10,7 @@ import DuroodSync from '@/components/DuroodSync'
 import DuroodReminderPopup from '@/components/DuroodReminder'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
 
+const outfit = Outfit({ subsets: ['latin'], display: 'swap', variable: '--font-heading' })
 const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
@@ -83,7 +84,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${playfair.variable} font-sans`}>
+      <body className={`${inter.variable} ${outfit.variable} ${playfair.variable} font-sans`}>
         <VisitorTracker />
         <DuroodSync />
         <DuroodReminderPopup />
