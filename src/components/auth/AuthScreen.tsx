@@ -203,7 +203,7 @@ function Screen({ initial }: { initial: Mode }) {
                 <>
                   <div className="au-or">or <Ur>یا</Ur></div>
                   <a className="au-google" href={`/api/auth/google?from=${encodeURIComponent(redirectTo)}`}>
-                    <FaGoogle aria-hidden /> Continue with Google <Ur>گوگل سے جاری رکھیں</Ur>
+                    <FaGoogle aria-hidden /> Continue with Google
                   </a>
                 </>
               )}
@@ -277,9 +277,8 @@ const CSS = `
 .au-go::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, #fff9, transparent); animation: au-shine 3s infinite; }
 .au-or { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: #b8cdbf; }
 .au-or::before, .au-or::after { content: ''; flex: 1; border-top: 1px solid #d4af3755; }
-.au-google { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: #fff; color: #1f1f1f; font-weight: 500; transition: transform .2s; }
-.au-google:hover { transform: translateY(-2px); }
-.au .au-google .au-ur { font-size: 16px; }
+.au-google { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px; border-radius: 8px; background: #1a73e8; color: #fff; font-weight: 500; transition: transform .2s, background .2s; }
+.au-google:hover { transform: translateY(-2px); background: #1765cc; }
 .au-link { padding: 4px; text-decoration: underline; }
 .au-done { max-width: 320px; text-align: center; display: grid; gap: 12px; justify-items: center; }
 .au-done > svg { font-size: 56px; color: #d4af37; }
