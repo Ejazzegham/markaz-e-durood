@@ -13,7 +13,7 @@ const ITEMS = [
   { Icon: HelpCircle, title: 'Ask & Learn', desc: 'Submit your questions and receive authentic Islamic guidance.', link: '/resources/ask', from: '#ff5a36', to: '#86101f', line: '#ff8a70' },
 ]
 
-const BUS = 45 // height of the main horizontal bar
+const BUS = 32 // height of the main horizontal bar
 
 export default function ExploreCollections() {
   const grid = useRef<HTMLDivElement>(null)
@@ -42,7 +42,7 @@ export default function ExploreCollections() {
   const last = points[points.length - 1]
 
   return (
-    <section className="px-4 py-20">
+    <section className="px-4 py-8">
       <style>{CSS}</style>
       <h2 className="text-gold-500 text-4xl md:text-5xl font-bold text-center" style={{ marginBottom: 0 }}>
         Explore Our Collections
@@ -57,7 +57,7 @@ export default function ExploreCollections() {
             style={{ '--c': from, '--d': to, '--i': i } as React.CSSProperties}
           >
             <span className="xc-icon">
-              <Icon size={36} strokeWidth={1.15} aria-hidden />
+              <Icon size={28} strokeWidth={1.15} aria-hidden />
             </span>
             <h3>{title}</h3>
             <p>{desc}</p>
@@ -89,18 +89,18 @@ export default function ExploreCollections() {
 }
 
 const CSS = `
-.xc-grid { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; gap: 30px; max-width: 1500px; margin: 0 auto; padding-top: 95px; }
-.xc-card { position: relative; z-index: 1; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; min-height: 345px; padding: 24px 14px 22px; color: #fff; border-radius: 6px; border: 1px solid #fff5;
+.xc-grid { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; gap: 22px; max-width: 1240px; margin: 0 auto; padding-top: 68px; }
+.xc-card { position: relative; z-index: 1; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; min-height: 272px; padding: 18px 12px 16px; color: #fff; border-radius: 6px; border: 1px solid #fff5;
   background: radial-gradient(circle at 50% 0, #fff6, transparent 45%), linear-gradient(160deg, var(--c), var(--d) 85%);
   box-shadow: 0 18px 40px color-mix(in srgb, var(--c), transparent 65%), inset 0 1px 0 #fff6;
   animation: xc-in .9s calc(var(--i) * .13s) cubic-bezier(.2,.9,.25,1) backwards; transition: translate .35s, border-color .35s; }
-.xc-card:nth-child(even) { margin-top: 150px; }
+.xc-card:nth-child(even) { margin-top: 76px; }
 .xc-card:hover, .xc-card:focus-visible { translate: 0 -14px; border-color: #e3bd45; }
 .xc-card::after { content: ''; position: absolute; top: 0; bottom: 0; left: -80%; width: 50%; background: linear-gradient(100deg, transparent, #fff4, transparent); animation: xc-shine 4s calc(var(--i) * .4s) infinite; }
 .xc-card > * { position: relative; z-index: 1; }
-.xc-icon { display: grid; place-items: center; width: 80px; height: 80px; flex-shrink: 0; border-radius: 50%; background: #0003; color: #fff1c4; border: 1px solid #f1dfaecc; box-shadow: 0 0 0 6px #ffffff0d, 0 0 0 7px #f1dfae55; }
-.xc-card h3 { margin: 8px 0 0; font-size: 1.15rem; font-weight: 700; line-height: 1.3; text-shadow: 0 1px 4px #0008; }
-.xc-card p { margin: 0; font-size: .875rem; line-height: 1.6; text-shadow: 0 1px 4px #0008; }
+.xc-icon { display: grid; place-items: center; width: 60px; height: 60px; flex-shrink: 0; border-radius: 50%; background: #0003; color: #fff1c4; border: 1px solid #f1dfaecc; box-shadow: 0 0 0 6px #ffffff0d, 0 0 0 7px #f1dfae55; }
+.xc-card h3 { margin: 8px 0 0; font-size: 1.05rem; font-weight: 700; line-height: 1.3; text-shadow: 0 1px 4px #0008; }
+.xc-card p { margin: 0; font-size: .8125rem; line-height: 1.55; text-shadow: 0 1px 4px #0008; }
 .xc-card b { margin-top: auto; font-size: .875rem; color: #fff1b0; }
 .xc-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; }
 .xc-lines path { stroke-width: 3; }
@@ -113,7 +113,7 @@ const CSS = `
 }
 @media (max-width: 620px) {
   .xc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .xc-card { min-height: 315px; padding: 18px 10px; }
+  .xc-card { min-height: 255px; padding: 16px 10px; }
   .xc-card:nth-child(even) { margin-top: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
