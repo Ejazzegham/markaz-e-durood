@@ -14,6 +14,7 @@ const GLOBE_SCALE = 190
 // rotation takes a couple of minutes, slow enough to feel ambient rather
 // than distracting.
 const SPIN_STEP = 0.06
+const STAT_COLORS = ['#ffd966', '#6ee7c8', '#8fcaff']
 
 interface CountryStat {
   country: string
@@ -139,7 +140,7 @@ export default function VisitorsWorldMap() {
   }, [stats, rotate])
 
   return (
-    <div className="relative bg-gradient-to-b from-green-850/90 to-green-850/60 border border-gold-500/20 rounded-2xl p-5 sm:p-7 shadow-lg shadow-black/20 h-full flex flex-col">
+    <div className="pt-panel relative min-w-0 border border-gold-500/40 rounded p-4 sm:p-6 shadow-lg shadow-black/20">
       {/* Header */}
       <div className="flex items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-2.5">
@@ -148,7 +149,7 @@ export default function VisitorsWorldMap() {
           </div>
           <div>
             <h3 className="text-white font-bold text-lg leading-tight">Visitors Worldwide</h3>
-            <p className="text-gray-500 text-[11px]">Every Durood lover, live on the map</p>
+            <p className="text-gray-100 text-[11px]">Every Durood lover, live on the map</p>
           </div>
         </div>
 
@@ -162,32 +163,19 @@ export default function VisitorsWorldMap() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-14 text-gray-500 text-sm gap-2">
+        <div className="flex items-center justify-center py-14 text-gray-100 text-sm gap-2">
           <FaSpinner className="animate-spin" /> Loading visitor data...
         </div>
       ) : failed ? (
-        <div className="flex items-center justify-center py-14 text-gray-500 text-sm text-center px-6">
+        <div className="flex items-center justify-center py-14 text-gray-100 text-sm text-center px-6">
           Visitor map is temporarily unavailable — please check back shortly.
         </div>
       ) : (
         <>
-          {/* Stat strip */}
-          <div className="grid grid-cols-3 gap-2.5 mb-4">
-            {statCards.map((s, i) => (
-              <div
-                key={i}
-                className="rounded-xl border border-white/5 bg-white/[0.02] px-3 py-3 flex flex-col items-center text-center gap-1"
-              >
-                <span className="text-gold-500 text-sm">{s.icon}</span>
-                <span className="text-white text-lg font-bold tabular-nums tabular-nums leading-none">{s.value}</span>
-                <span className="text-gray-500 text-[10px] tracking-wide leading-tight">{s.label}</span>
-              </div>
-            ))}
-          </div>
-
+          <div className="grid grid-cols-1 md:grid-cols-[320px_minmax(0,1fr)] gap-4 items-center">
           {/* Globe */}
           <div
-            className="relative overflow-hidden mb-4 flex items-center justify-center py-8"
+            className="relative overflow-hidden flex items-center justify-center py-6 min-w-0"
             onMouseEnter={() => setSpinning(false)}
             onMouseLeave={() => setSpinning(true)}
           >
@@ -198,7 +186,7 @@ export default function VisitorsWorldMap() {
               height={GLOBE_SIZE}
               projection="geoOrthographic"
               projectionConfig={{ scale: GLOBE_SCALE, rotate }}
-              className="w-full max-w-[420px] h-auto block drop-shadow-[0_18px_30px_rgba(15,23,20,0.35)]"
+              className="w-full max-w-[270px] h-auto block drop-shadow-[0_18px_30px_rgba(15,23,20,0.35)]"
             >
               <defs>
                 <radialGradient id="globeOcean" cx="32%" cy="30%" r="80%">
@@ -244,17 +232,28 @@ export default function VisitorsWorldMap() {
 
             {!hasData && (
               <div className="absolute inset-0 flex items-center justify-center bg-green-950/70 px-6">
-                <p className="text-gray-500 text-xs text-center max-w-xs">
+                <p className="text-gray-100 text-xs text-center max-w-xs">
                   You&apos;re helping start this map — every new visitor from now on will appear here in real time.
                 </p>
               </div>
             )}
           </div>
 
+          <div className="min-w-0">
+          <div className="grid grid-cols-3 gap-2 mb-4">
+            {statCards.map((s, i) => (
+              <div key={i} className="pt-stat rounded border border-white/20 bg-white/10 px-2 py-3 flex flex-col items-center text-center gap-1" style={{ animationDelay: `${i * 0.12}s` }}>
+                <span className="text-sm" style={{ color: STAT_COLORS[i] }}>{s.icon}</span>
+                <span className="text-2xl font-bold tabular-nums leading-none" style={{ color: STAT_COLORS[i] }}>{s.value}</span>
+                <span className="text-white text-xs font-semibold leading-tight">{s.label}</span>
+              </div>
+            ))}
+          </div>
+
           {/* Top countries + live activity */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 ">
             <div>
-              <p className="text-gray-500 text-[11px] mb-2 font-semibold">Top Countries</p>
+              <p className="text-[#ffe08a] text-sm mb-2 font-bold border-b border-gold-500/40 pb-1">Top Countries</p>
               {stats && stats.topCountries.length > 0 ? (
                 <div className="space-y-1.5">
                   {stats.topCountries.slice(0, 5).map((c) => {
@@ -263,7 +262,7 @@ export default function VisitorsWorldMap() {
                     return (
                       <div key={c.countryCode} className="flex items-center gap-2">
                         <span className="text-sm shrink-0 text-white">{countryCodeToFlag(c.countryCode)}</span>
-                        <span className="text-gray-300 text-xs truncate flex-1">{c.country}</span>
+                        <span className="text-gray-100 text-xs truncate flex-1">{c.country}</span>
                         <div className="w-14 h-1.5 rounded-full bg-white/5 overflow-hidden shrink-0">
                           <div className="h-full bg-gold-500/70 rounded-full" style={{ width: `${pct}%` }} />
                         </div>
@@ -275,29 +274,31 @@ export default function VisitorsWorldMap() {
                   })}
                 </div>
               ) : (
-                <p className="text-gray-600 text-xs">No countries yet.</p>
+                <p className="text-gray-200 text-xs">No countries yet.</p>
               )}
             </div>
 
             <div>
-              <p className="text-gray-500 text-[11px] mb-2 font-semibold">Recent Activity</p>
+              <p className="text-[#ffe08a] text-sm mb-2 font-bold border-b border-gold-500/40 pb-1">Recent Activity</p>
               {stats && stats.recentVisitors.length > 0 ? (
                 <div className="space-y-1.5">
                   {stats.recentVisitors.slice(0, 5).map((v, i) => (
                     <div key={i} className="flex items-center gap-2 text-xs">
                       <FaCircle className="text-green-400 text-[5px] shrink-0" />
-                      <span className="text-gray-300 truncate flex-1">
+                      <span className="text-gray-100 truncate flex-1">
                         <span className="text-white">{countryCodeToFlag(v.countryCode)}</span> {v.city ? `${v.city}, ` : ''}
                         {v.country}
                       </span>
-                      <span className="text-gray-600 shrink-0">{timeAgo(v.lastSeenAt)}</span>
+                      <span className="text-gray-200 shrink-0">{timeAgo(v.lastSeenAt)}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-600 text-xs">No activity yet.</p>
+                <p className="text-gray-200 text-xs">No activity yet.</p>
               )}
             </div>
+          </div>
+          </div>
           </div>
         </>
       )}

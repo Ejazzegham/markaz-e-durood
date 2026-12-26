@@ -26,6 +26,7 @@ import {
   type MadhabKey,
   type PrayerKey,
 } from '@/lib/prayer/compute'
+import RakatPanel from './RakatPanel'
 
 const MUTE_STORAGE_KEY = 'markaz-azan-muted'
 const METHOD_STORAGE_KEY = 'markaz-azan-method'
@@ -38,6 +39,10 @@ const PRAYER_ICONS: Record<PrayerKey, React.ReactNode> = {
   asr: <><circle cx="15" cy="9" r="4" /><path d="M15 2v1M22 9h-1M20 4l-1 1M10 4l1 1" /><path d="M7 20a4 4 0 1 1 1-7.9 4.5 4.5 0 0 1 8 2.9 2.5 2.5 0 0 1-1 5Z" /></>,
   maghrib: <><path d="M7 18a5 5 0 0 1 10 0M4 12l2 1.5M20 12l-2 1.5" /><path d="M12 3v7M9 7l3 3 3-3" /><path d="M3 18h18M6 21h12" /></>,
   isha: <><path d="M12 3a9 9 0 1 0 9 11 7 7 0 0 1-9-11Z" /><path d="M17 3v4M15 5h4M21 9v2M20 10h2" /></>,
+}
+
+const PRAYER_COLORS: Record<PrayerKey, string> = {
+  fajr: '#6fb7ff', sunrise: '#ffab5e', dhuhr: '#ffd966', asr: '#ffc04d', maghrib: '#ff7fa0', isha: '#b79bff',
 }
 
 type LocationSource = 'locating' | 'auto' | 'manual' | 'denied'
@@ -63,6 +68,7 @@ export default function PrayerTimesSection() {
 
   const [nowPlaying, setNowPlaying] = useState<PrayerKey | null>(null)
   const [previewing, setPreviewing] = useState<PrayerKey | null>(null)
+  const [picked, setPicked] = useState<PrayerKey | null>(null)
   const [needsUnlock, setNeedsUnlock] = useState<PrayerKey | null>(null)
 
   const fajrAudioRef = useRef<HTMLAudioElement | null>(null)
@@ -291,8 +297,22 @@ export default function PrayerTimesSection() {
 
   const isLoading = !now || !coords
 
+  // Before Fajr the prayer still running is last night's Isha
+  const activePrayer = (currentPrayer === 'none' ? 'isha' : currentPrayer) as PrayerKey
+  const shownPrayer = picked ?? activePrayer
+  // Friday, as it is at the chosen location
+  const isFriday = !!now && new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone }).format(now) === 'Friday'
+
+  // How far we are from the previous prayer to the next one
+  let progress = 0
+  if (now && nextTime) {
+    const past = rows.filter((r) => r.time <= now)
+    const from = past.length ? past[past.length - 1].time : rows.length ? new Date(rows[rows.length - 1].time.getTime() - 86400000) : now
+    progress = Math.min(100, Math.max(0, ((now.getTime() - from.getTime()) / (nextTime.getTime() - from.getTime())) * 100))
+  }
+
   return (
-    <div className="relative bg-gradient-to-b from-green-850/90 to-green-850/60 border border-gold-500/20 rounded-2xl p-5 sm:p-7 shadow-lg shadow-black/20">
+    <div className="pt-panel relative min-w-0 border border-gold-500/40 rounded p-4 sm:p-6 shadow-lg shadow-black/20">
       {/* Hidden audio elements — Fajr gets its own (longer) Azan */}
       <audio ref={fajrAudioRef} src="/audio/azan-fajr.mp3" preload="auto" />
       <audio ref={regularAudioRef} src="/audio/azan.mp3" preload="auto" />
@@ -305,7 +325,7 @@ export default function PrayerTimesSection() {
           </div>
           <div>
             <h3 className="text-white font-bold text-lg leading-tight">Prayer Times</h3>
-            <p className="text-gray-500 text-[11px]">Worldwide — with Azan</p>
+            <p className="text-gray-200 text-[11px]">Worldwide, with Azan</p>
           </div>
         </div>
 
@@ -313,7 +333,7 @@ export default function PrayerTimesSection() {
           onClick={() => setMuted((m) => !m)}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${
             muted
-              ? 'bg-white/5 border-white/15 text-gray-400 hover:border-white/30'
+              ? 'bg-white/5 border-white/15 text-gray-200 hover:border-white/30'
               : 'bg-gold-500/10 border-gold-500/30 text-gold-400 hover:bg-gold-500/15'
           }`}
           aria-pressed={muted}
@@ -360,7 +380,7 @@ export default function PrayerTimesSection() {
       {/* Method + Madhab */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
         <div>
-          <label className="text-gray-500 text-[11px] mb-1 block">Calculation Method</label>
+          <label className="text-gray-200 text-[11px] mb-1 block">Calculation Method</label>
           <PremiumSelect
             value={method}
             onChange={(v) => setMethod(v as MethodKey)}
@@ -368,13 +388,13 @@ export default function PrayerTimesSection() {
           />
         </div>
         <div>
-          <label className="text-gray-500 text-[11px] mb-1 block">Madhab (Asr Time)</label>
+          <label className="text-gray-200 text-[11px] mb-1 block">Madhab (Asr Time)</label>
           <PremiumSelect value={madhab} onChange={(v) => setMadhab(v as MadhabKey)} options={MADHAB_OPTIONS} />
         </div>
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-14 text-gray-500 text-sm gap-2">
+        <div className="flex items-center justify-center py-14 text-gray-200 text-sm gap-2">
           <FaSpinner className="animate-spin" /> Calculating prayer times...
         </div>
       ) : (
@@ -388,53 +408,52 @@ export default function PrayerTimesSection() {
               </div>
               <div className="text-right">
                 <p className="text-gold-400 text-xl font-bold tabular-nums">{formatClockTime(nextTime, timeZone)}</p>
-                <p className="text-gray-400 text-xs">in {formatCountdown(nextTime, now)}</p>
+                <p className="text-gray-200 text-xs">in {formatCountdown(nextTime, now)}</p>
               </div>
             </div>
           )}
 
-          {/* Prayer rows */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="h-1.5 rounded-sm bg-white/15 overflow-hidden mb-3" aria-hidden>
+            <div className="pt-progress h-full" style={{ width: `${progress}%` }} />
+          </div>
+
+          {/* Prayer times: tap one to see its rakat */}
+          <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
             {rows.map((row, i) => {
-              const isCurrent = row.key === currentPrayer
-              const isNext = row.key === nextKey
               const canAzan = AZAN_PRAYERS.includes(row.key)
               const isActiveAudio = previewing === row.key || nowPlaying === row.key
+              const color = PRAYER_COLORS[row.key]
 
               return (
                 <div
                   key={row.key}
-                  style={{ animationDelay: `${i * 0.1}s` }}
-                  className={`au-tile flex flex-col items-center gap-1 px-2 py-3 rounded-2xl border ${
-                    isNext ? 'au-now bg-gold-500/25 border-gold-500' : isCurrent ? 'bg-gold-500/15 border-gold-500/40' : 'border-white/10 bg-white/5'
-                  }`}
+                  style={{ '--c': color, animationDelay: `${i * 0.08}s` } as React.CSSProperties}
+                  className={`pt-tile relative flex flex-col rounded ${shownPrayer === row.key ? 'pt-on' : ''}`}
                 >
-                  <span className="au-medal flex h-11 w-11 items-center justify-center rounded-full border border-gold-500/50 bg-gradient-to-b from-[#1b6244] to-[#06281c]">
-                    <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6 fill-none stroke-[#ffe27a] stroke-[1.5]" strokeLinecap="round" strokeLinejoin="round">
+                  <button type="button" onClick={() => setPicked(row.key)} aria-pressed={shownPrayer === row.key} className="flex flex-col items-center px-1 py-1.5 leading-tight">
+                    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 fill-none stroke-[1.6]" style={{ stroke: color }} strokeLinecap="round" strokeLinejoin="round">
                       {PRAYER_ICONS[row.key]}
                     </svg>
-                  </span>
-                  <p className="text-white text-xs font-semibold">{row.label}</p>
-                  <span className="text-white text-base font-bold tabular-nums">{formatClockTime(row.time, timeZone)}</span>
-                  {isCurrent && <p className="text-green-400 text-[10px] font-medium">Current</p>}
-                    {canAzan && (
-                      <button
-                        onClick={() => previewAzan(row.key)}
-                        className={`w-8 h-8 flex items-center justify-center rounded-lg border transition-colors ${
-                          isActiveAudio
-                            ? 'bg-gold-500 border-gold-500 text-green-950'
-                            : 'bg-white/5 border-white/15 text-gray-400 hover:border-gold-500/40 hover:text-gold-400'
-                        }`}
-                        aria-label={`${isActiveAudio ? 'Stop' : 'Preview'} ${row.label} Azan`}
-                        title={`${isActiveAudio ? 'Stop' : 'Preview'} Azan`}
-                      >
-                        {isActiveAudio ? <FaStop className="text-xs" /> : <FaPlay className="text-[10px]" />}
-                      </button>
-                    )}
+                    <span className="text-[11px] text-gray-100">{row.key === 'dhuhr' && isFriday ? "Jumu'ah" : row.label}</span>
+                    <span className="text-white text-sm font-bold tabular-nums">{formatClockTime(row.time, timeZone)}</span>
+                    <span className="h-3.5 text-[10px] font-semibold text-green-300">{row.key === activePrayer ? 'Now' : ''}</span>
+                  </button>
+                  {canAzan && (
+                    <button
+                      onClick={() => previewAzan(row.key)}
+                      className={`absolute right-1 top-1 w-5 h-5 flex items-center justify-center rounded-sm ${isActiveAudio ? 'bg-gold-500 text-green-950' : 'bg-white/10 text-gray-200'}`}
+                      aria-label={`${isActiveAudio ? 'Stop' : 'Preview'} ${row.label} Azan`}
+                      title={`${isActiveAudio ? 'Stop' : 'Preview'} Azan`}
+                    >
+                      {isActiveAudio ? <FaStop className="text-[8px]" /> : <FaPlay className="text-[7px]" />}
+                    </button>
+                  )}
                 </div>
               )
             })}
           </div>
+
+          <RakatPanel prayer={shownPrayer === 'dhuhr' && isFriday ? 'jumuah' : shownPrayer} />
 
           {/* Now playing banner */}
           {nowPlaying && (
@@ -473,13 +492,13 @@ export default function PrayerTimesSection() {
           {/* Qibla + footnote */}
           <div className="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-gold-500/10">
             {qiblaDegrees !== null && (
-              <div className="flex items-center gap-2 text-gray-400 text-xs">
+              <div className="flex items-center gap-2 text-gray-200 text-xs">
                 <FaCompass className="text-gold-500" style={{ transform: `rotate(${qiblaDegrees}deg)` }} />
                 Qibla: {qiblaDegrees}&deg; from North
               </div>
             )}
-            <p className="text-gray-600 text-[10px]">
-              Azan plays automatically while this tab stays open — some browsers require one tap on the page first.
+            <p className="text-gray-100 text-xs bg-black/25 border-l-2 border-gold-500 rounded-sm px-3 py-2">
+              Azan plays automatically while this tab stays open. Some browsers need one tap on the page first.
             </p>
           </div>
         </>

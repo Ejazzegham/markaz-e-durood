@@ -317,10 +317,10 @@ export default function Home() {
             <DateCalendarsSection />
           </div>
 
-          {/* Prayer Times (left) + Visitors Worldwide map (right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-4 items-stretch">
+          {/* Prayer Times, then Visitors Worldwide, each full width */}
+          <div className="grid grid-cols-1 gap-4">
             <PrayerTimesSection />
-            <div className="globe-rings"><VisitorsWorldMap /></div>
+            <VisitorsWorldMap />
           </div>
         </div>
       </section>
