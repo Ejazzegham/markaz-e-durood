@@ -26,7 +26,7 @@ export default function DailyAyah() {
   const surah = SURAHS.find((x) => x.number === number)
   return (
     <section className="px-4 py-10 text-center">
-      <h2>Ayah of the day</h2>
+      <h2>Ayah of the Day</h2>
       <div className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border-2 border-gold-500 shadow-2xl md:grid-cols-[1fr_2fr]">
         <div className="flex flex-col items-center justify-center bg-gradient-to-br from-gold-400 to-gold-600 p-6 text-green-950">
           <p className="font-arabic text-3xl" lang="ar" dir="rtl">{surah?.arabicName}</p>

@@ -262,10 +262,10 @@ export default function Navbar() {
                 <Image src="/logo.png" alt="Markaz e Durood" fill sizes="36px" priority className="object-contain p-1" />
               </div>
               <div className="flex flex-col leading-none">
-                <span className="text-[13px] font-semibold tracking-[0.14em] uppercase whitespace-nowrap text-white group-hover:text-gold-400 transition-colors duration-300">
+                <span className="text-[15px] font-semibold tracking-wide whitespace-nowrap text-white group-hover:text-gold-400 transition-colors duration-300">
                   Markaz e Durood
                 </span>
-                <span className="hidden sm:block mt-1 text-[8.5px] tracking-[0.32em] uppercase text-gold-500/70">
+                <span className="hidden sm:block mt-1 text-[10px] tracking-wide text-gold-500/70">
                   Salawat · Naat · Quran
                 </span>
               </div>
@@ -456,7 +456,7 @@ export default function Navbar() {
 
           <div className="px-3.5 py-4">
             <div className="flex items-center gap-2.5 px-2 mb-1.5">
-              <span className="text-[10px] uppercase tracking-[0.25em] text-gray-500 font-semibold">Menu</span>
+              <span className="text-[10px] text-gray-500 font-semibold">Menu</span>
               <div className="flex-1 h-px bg-gradient-to-r from-gold-500/20 to-transparent"></div>
             </div>
 
@@ -545,7 +545,7 @@ export default function Navbar() {
 
             {/* Account */}
             <div className="flex items-center gap-2.5 px-2 mt-5 mb-1.5">
-              <span className="text-[10px] uppercase tracking-[0.25em] text-gray-500 font-semibold">Account</span>
+              <span className="text-[10px] text-gray-500 font-semibold">Account</span>
               <div className="flex-1 h-px bg-gradient-to-r from-gold-500/20 to-transparent"></div>
             </div>
 

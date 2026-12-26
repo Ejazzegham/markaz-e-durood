@@ -117,8 +117,8 @@ function LoginPageInner() {
             {/* Hide Welcome Section when Register */}
             {!isRegister && !success && (
               <>
-                <p className="text-gold-500 text-sm tracking-[6px] mb-2 uppercase">
-                  WELCOME TO
+                <p className="text-gold-500 text-sm mb-2 ">
+                  Welcome To
                 </p>
 
                 <h2

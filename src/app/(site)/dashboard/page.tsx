@@ -260,7 +260,7 @@ export default function Dashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="text-gray-500 text-[10px] uppercase tracking-wider">
+                    <tr className="text-gray-500 text-[10px]">
                       <th className="pb-2 font-semibold">Date</th>
                       <th className="pb-2 font-semibold">Type</th>
                       <th className="pb-2 font-semibold text-right">Count</th>
@@ -325,7 +325,7 @@ export default function Dashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="text-gray-500 text-[10px] uppercase tracking-wider">
+                    <tr className="text-gray-500 text-[10px]">
                       <th className="pb-2 font-semibold">Date</th>
                       <th className="pb-2 font-semibold">Message</th>
                       <th className="pb-2 font-semibold text-right">Amount</th>

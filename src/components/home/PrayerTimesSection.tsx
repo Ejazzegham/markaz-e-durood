@@ -360,7 +360,7 @@ export default function PrayerTimesSection() {
       {/* Method + Madhab */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
         <div>
-          <label className="text-gray-500 text-[11px] uppercase tracking-wider mb-1 block">Calculation Method</label>
+          <label className="text-gray-500 text-[11px] mb-1 block">Calculation Method</label>
           <PremiumSelect
             value={method}
             onChange={(v) => setMethod(v as MethodKey)}
@@ -368,7 +368,7 @@ export default function PrayerTimesSection() {
           />
         </div>
         <div>
-          <label className="text-gray-500 text-[11px] uppercase tracking-wider mb-1 block">Madhab (Asr time)</label>
+          <label className="text-gray-500 text-[11px] mb-1 block">Madhab (Asr Time)</label>
           <PremiumSelect value={madhab} onChange={(v) => setMadhab(v as MadhabKey)} options={MADHAB_OPTIONS} />
         </div>
       </div>
@@ -383,7 +383,7 @@ export default function PrayerTimesSection() {
           {nextKey && nextTime && now && (
             <div className="flex items-center justify-between gap-3 mb-4 px-4 py-3 rounded-xl bg-gradient-to-r from-gold-500/15 to-transparent border border-gold-500/25">
               <div>
-                <p className="text-[11px] uppercase tracking-widest text-gold-500/80 font-semibold">Next Prayer</p>
+                <p className="text-[11px] text-gold-500/80 font-semibold">Next Prayer</p>
                 <p className="text-white text-base font-bold">{PRAYER_LABELS[nextKey]}</p>
               </div>
               <div className="text-right">

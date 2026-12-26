@@ -237,7 +237,7 @@ export default function DonatePage() {
                 <FaLock className="text-gold-500" /> Donate anonymously
               </label>
               {error && <p className="rounded border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
-              <button type="submit" disabled={submitting} className="dn-go flex w-full items-center justify-center gap-2 rounded py-3 font-black uppercase text-green-950 disabled:opacity-60">
+              <button type="submit" disabled={submitting} className="dn-go flex w-full items-center justify-center gap-2 rounded py-3 font-black text-green-950 disabled:opacity-60">
                 <FaDonate /> {submitting ? 'Submitting...' : "I've Sent This Donation"}
               </button>
             </form>

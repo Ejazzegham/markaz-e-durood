@@ -393,7 +393,7 @@ export default function DuroodCount() {
                 <span className="w-10 h-10 rounded-lg bg-[#1a1405] flex items-center justify-center text-[#f7e3a6]">
                   <FaPlus />
                 </span>
-                <span className="text-[#1a1405] text-xl font-black tracking-[0.3em]">COUNT</span>
+                <span className="text-[#1a1405] text-xl font-black tracking-[0.3em]">Count</span>
               </button>
 
               <button
@@ -414,7 +414,7 @@ export default function DuroodCount() {
             {/* ---- category, quick set, name, send ---- */}
             <div className="space-y-5">
               <div>
-                <label className="text-gray-400 text-[11px] font-semibold uppercase tracking-wider block mb-2">Category</label>
+                <label className="text-gray-400 text-[11px] font-semibold block mb-2">Category</label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {catChips.map((c, i) => {
                     const selected = category === c
@@ -453,7 +453,7 @@ export default function DuroodCount() {
               </div>
 
               <div>
-                <label className="text-gray-400 text-[11px] font-semibold uppercase tracking-wider block mb-2">Quick Set</label>
+                <label className="text-gray-400 text-[11px] font-semibold block mb-2">Quick Set</label>
                 <div className="grid grid-cols-4 gap-2">
                   {QUICK_COUNTS.map((qc, i) => {
                     const on = localCount === qc.value
@@ -480,7 +480,7 @@ export default function DuroodCount() {
 
               {/* Custom Durood send box — type any number you recited */}
               <div>
-                <label className="text-gray-400 text-[11px] font-semibold uppercase tracking-wider block mb-2">
+                <label className="text-gray-400 text-[11px] font-semibold block mb-2">
                   Custom Durood Count
                 </label>
                 <div className="flex gap-2">
@@ -509,7 +509,7 @@ export default function DuroodCount() {
               </div>
 
               <div>
-                <label className="text-gray-400 text-[11px] font-semibold uppercase tracking-wider block mb-2">Your Name (optional)</label>
+                <label className="text-gray-400 text-[11px] font-semibold block mb-2">Your Name (Optional)</label>
                 <input
                   type="text"
                   value={name}
@@ -704,7 +704,7 @@ export default function DuroodCount() {
                             <span className="text-white text-[12.5px] font-semibold truncate">{c.type}</span>
                             {isCustom(c.type) && (
                               <span className="shrink-0 border border-[rgba(245,185,66,0.4)] bg-[rgba(245,185,66,0.15)] text-[#f5d98a] text-[8.5px] font-extrabold tracking-[0.08em] px-1.5 py-px">
-                                CUSTOM
+                                Custom
                               </span>
                             )}
                             <span className="flex-1" />

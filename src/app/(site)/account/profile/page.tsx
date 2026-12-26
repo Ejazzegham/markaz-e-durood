@@ -42,7 +42,7 @@ type Notice = { type: 'ok' | 'err'; text: string } | null
 const card = 'bg-green-850/80 border border-gold-500/20 rounded-2xl p-5 sm:p-6'
 const input =
   'w-full h-12 rounded-xl bg-white/10 border border-white/20 px-4 text-white placeholder-white/50 focus:outline-none focus:border-gold-500'
-const label = 'block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5'
+const label = 'block text-xs font-semibold text-gray-400 mb-1.5'
 const primaryBtn =
   'inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-gold-500 hover:bg-gold-600 text-black font-semibold transition disabled:opacity-60 disabled:cursor-not-allowed'
 

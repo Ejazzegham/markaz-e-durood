@@ -72,7 +72,7 @@ export default function QuranTranslationPage() {
 
         <div className="relative z-10 h-full flex items-center px-6 sm:px-10 lg:px-14">
           <div className="max-w-lg">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded bg-gold-500/15 border border-gold-500/30 text-gold-400 text-[11px] font-semibold uppercase tracking-widest mb-4">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded bg-gold-500/15 border border-gold-500/30 text-gold-400 text-[11px] font-semibold mb-4">
               <FaQuran className="text-[10px]" />
               Kalam-e-Ilahi
             </span>
@@ -101,7 +101,7 @@ export default function QuranTranslationPage() {
             className="text-center px-3 py-3.5 rounded-xl bg-gradient-to-b from-green-850/70 to-green-850/40 border border-gold-500/10 hover:border-gold-500/30 transition-colors"
           >
             <p className="text-gold-400 text-lg sm:text-2xl font-bold tabular-nums leading-tight">{stat.value}</p>
-            <p className="text-gray-500 text-[10px] sm:text-[11px] uppercase tracking-wider mt-1">{stat.label}</p>
+            <p className="text-gray-500 text-[10px] sm:text-[11px] mt-1">{stat.label}</p>
           </div>
         ))}
       </div>
@@ -146,7 +146,7 @@ export default function QuranTranslationPage() {
               <FaHistory className="text-gold-500 text-sm" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-widest text-gold-500/80 font-semibold">Continue Reading</p>
+              <p className="text-[11px] text-gold-500/80 font-semibold">Continue Reading</p>
               <p className="text-white text-sm font-medium truncate">{lastRead.label}</p>
             </div>
           </div>

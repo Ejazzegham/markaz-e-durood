@@ -101,7 +101,7 @@ export default function GalleryHighlights() {
           <div className="text-center sm:text-left">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-green-50 border border-green-200 mb-3">
               <FaImages className="text-green-700 text-xs" />
-              <span className="text-green-800 text-xs font-semibold tracking-wider">GALLERY</span>
+              <span className="text-green-800 text-xs font-semibold tracking-wider">Gallery</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold text-green-900">Moments Worth Sharing</h2>
             <p className="text-gray-500 mt-1.5 max-w-xl">

@@ -65,7 +65,7 @@ export default function QuranSettingsPanel({ open, onClose }: QuranSettingsPanel
         <div className="px-5 py-6 space-y-7">
           {/* Theme */}
           <div>
-            <p className="text-xs uppercase tracking-widest text-gray-400 font-semibold mb-3">Theme</p>
+            <p className="text-xs text-gray-400 font-semibold mb-3">Theme</p>
             <div className="grid grid-cols-3 gap-2">
               {THEME_OPTIONS.map((opt) => (
                 <button
@@ -85,7 +85,7 @@ export default function QuranSettingsPanel({ open, onClose }: QuranSettingsPanel
 
           {/* Arabic font size */}
           <div>
-            <p className="text-xs uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2">
+            <p className="text-xs text-gray-400 font-semibold mb-3 flex items-center gap-2">
               <FaFont className="text-gold-500" /> Arabic Font Size
             </p>
             <div className="flex items-center gap-3">
@@ -105,7 +105,7 @@ export default function QuranSettingsPanel({ open, onClose }: QuranSettingsPanel
           {/* Translation toggle + font size */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <p className="text-xs uppercase tracking-widest text-gray-400 font-semibold">Translation</p>
+              <p className="text-xs text-gray-400 font-semibold">Translation</p>
               <button
                 onClick={() => settings.setShowTranslation(!settings.showTranslation)}
                 className={`relative w-11 h-6 rounded-full transition-colors ${
@@ -139,7 +139,7 @@ export default function QuranSettingsPanel({ open, onClose }: QuranSettingsPanel
 
           {/* Translation language */}
           <div>
-            <p className="text-xs uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2">
+            <p className="text-xs text-gray-400 font-semibold mb-3 flex items-center gap-2">
               <FaLanguage className="text-gold-500" /> Translation Language
             </p>
             <PremiumSelect
@@ -152,7 +152,7 @@ export default function QuranSettingsPanel({ open, onClose }: QuranSettingsPanel
 
           {/* Reciter */}
           <div>
-            <p className="text-xs uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2">
+            <p className="text-xs text-gray-400 font-semibold mb-3 flex items-center gap-2">
               <FaHeadphones className="text-gold-500" /> Reciter
             </p>
             <PremiumSelect
@@ -165,7 +165,7 @@ export default function QuranSettingsPanel({ open, onClose }: QuranSettingsPanel
 
           {/* Tafsir edition */}
           <div>
-            <p className="text-xs uppercase tracking-widest text-gray-400 font-semibold mb-3 flex items-center gap-2">
+            <p className="text-xs text-gray-400 font-semibold mb-3 flex items-center gap-2">
               <FaBookOpen className="text-gold-500" /> Tafseer Edition
             </p>
             <PremiumSelect

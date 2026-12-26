@@ -65,7 +65,7 @@ export default function NaatVideoSection() {
     >
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 text-gold-500 text-xs uppercase tracking-widest font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 text-gold-500 text-xs font-semibold mb-3">
             <FaMicrophone /> Naat Shareef
           </div>
           <h2 className="text-gold-500 text-4xl md:text-5xl font-bold mb-4">

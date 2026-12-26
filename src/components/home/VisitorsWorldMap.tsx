@@ -180,7 +180,7 @@ export default function VisitorsWorldMap() {
               >
                 <span className="text-gold-500 text-sm">{s.icon}</span>
                 <span className="text-white text-lg font-bold tabular-nums tabular-nums leading-none">{s.value}</span>
-                <span className="text-gray-500 text-[10px] uppercase tracking-wide leading-tight">{s.label}</span>
+                <span className="text-gray-500 text-[10px] tracking-wide leading-tight">{s.label}</span>
               </div>
             ))}
           </div>
@@ -254,7 +254,7 @@ export default function VisitorsWorldMap() {
           {/* Top countries + live activity */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-auto">
             <div>
-              <p className="text-gray-500 text-[11px] uppercase tracking-wider mb-2 font-semibold">Top Countries</p>
+              <p className="text-gray-500 text-[11px] mb-2 font-semibold">Top Countries</p>
               {stats && stats.topCountries.length > 0 ? (
                 <div className="space-y-1.5">
                   {stats.topCountries.slice(0, 5).map((c) => {
@@ -280,7 +280,7 @@ export default function VisitorsWorldMap() {
             </div>
 
             <div>
-              <p className="text-gray-500 text-[11px] uppercase tracking-wider mb-2 font-semibold">Recent Activity</p>
+              <p className="text-gray-500 text-[11px] mb-2 font-semibold">Recent Activity</p>
               {stats && stats.recentVisitors.length > 0 ? (
                 <div className="space-y-1.5">
                   {stats.recentVisitors.slice(0, 5).map((v, i) => (

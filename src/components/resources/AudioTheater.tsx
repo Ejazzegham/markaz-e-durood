@@ -327,7 +327,7 @@ export default function AudioTheater({
 
             {/* Title / meta */}
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 text-gold-500 text-[11px] font-semibold uppercase tracking-wide">
+              <div className="flex items-center gap-1.5 text-gold-500 text-[11px] font-semibold tracking-wide">
                 <FaHeadphonesAlt className="text-[10px]" /> Now Playing
               </div>
               <h2 className="mt-1 text-lg md:text-xl font-bold text-white leading-snug line-clamp-2">{active.title}</h2>

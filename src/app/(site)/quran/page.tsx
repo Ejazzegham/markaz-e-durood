@@ -58,7 +58,7 @@ export default function QuranHomePage() {
                   </span>
                 ))}
               </span>
-              <span className="mt-auto flex items-center justify-center gap-2 rounded bg-gradient-to-r from-gold-400 to-gold-600 py-3 text-sm font-bold uppercase text-green-950">
+              <span className="mt-auto flex items-center justify-center gap-2 rounded bg-gradient-to-r from-gold-400 to-gold-600 py-3 text-sm font-bold text-green-950">
                 {action} <FaArrowRight className="transition-transform group-hover:translate-x-1" />
               </span>
             </span>

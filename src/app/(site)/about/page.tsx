@@ -83,7 +83,7 @@ export default function About() {
             {/* Our Vision Badge */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-gold-500/10 border border-gold-500/20">
               <FaHeart className="text-gold-500 text-xs" />
-              <span className="text-gold-500 text-xs font-medium tracking-wider">OUR VISION</span>
+              <span className="text-gold-500 text-xs font-medium tracking-wider">Our Vision</span>
             </div>
 
             <h2 className="text-3xl md:text-4xl font-bold text-white leading-tight">

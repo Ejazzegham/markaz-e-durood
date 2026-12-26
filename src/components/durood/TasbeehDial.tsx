@@ -273,8 +273,8 @@ export default function TasbeehDial({ count, onTap }: Props) {
             <rect className="td-pg" x={112 + s * 66} y="266" width={Math.max(0, Math.min(1, (lit - s * SECTION) / SECTION)) * 60} height="6" rx="3" fill={`url(#td-m-${KINDS[s]})`} style={{ transition: 'width .3s' }} />
           </g>
         ))}
-        <text x="200" y="304" textAnchor="middle" fill="#ffffff" fillOpacity=".4" fontSize="10.5" fontWeight="700" letterSpacing="3.2">
-          TAP TO COUNT
+        <text x="200" y="304" textAnchor="middle" fill="#ffffff" fillOpacity=".4" fontSize="10.5" fontWeight="700" letterSpacing="0.3">
+          Tap to Count
         </text>
       </svg>
     </button>

@@ -23,7 +23,7 @@ export default function DownloadAppSection() {
         <div className="flex justify-center mb-5">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-gold-500/10 border border-gold-500/20">
             <FaMobileAlt className="text-gold-500 text-xs" />
-            <span className="text-gold-500 text-xs font-medium tracking-wider">GET THE APP</span>
+            <span className="text-gold-500 text-xs font-medium tracking-wider">Get the App</span>
           </div>
         </div>
 
@@ -58,7 +58,7 @@ export default function DownloadAppSection() {
           >
             <FaGooglePlay className="text-white text-2xl shrink-0" />
             <span className="text-left leading-tight">
-              <span className="block text-[10px] text-gray-300">GET IT ON</span>
+              <span className="block text-[10px] text-gray-300">Get It On</span>
               <span className="block text-lg font-semibold text-white -mt-0.5">Google Play</span>
             </span>
           </a>

@@ -292,7 +292,7 @@ export default function YouTubeChannelSection() {
                         )}
                         {item.isShort && (
                           <span className="absolute top-1 left-1 bg-red-600 text-white text-[8px] font-bold px-1 py-0.5 rounded">
-                            SHORT
+                            Short
                           </span>
                         )}
                         <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-medium px-1 py-0.5 rounded">

@@ -139,7 +139,7 @@ export default function SocialConnectSection() {
         <div className="text-center mb-10 sm:mb-14">
           <div className="flex justify-center mb-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-gold-500/10 border border-gold-500/20">
-              <span className="text-gold-400 text-xs font-medium tracking-wider">STAY CONNECTED</span>
+              <span className="text-gold-400 text-xs font-medium tracking-wider">Stay Connected</span>
             </div>
           </div>
 

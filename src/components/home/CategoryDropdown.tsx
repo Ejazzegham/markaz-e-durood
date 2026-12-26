@@ -60,7 +60,7 @@ export default function CategoryDropdown({ value, options, onChange }: Props) {
             <FaStarAndCrescent />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[9px] leading-3 uppercase tracking-[0.2em] text-gray-400">Category</span>
+            <span className="block text-[9px] leading-3 text-gray-400">Category</span>
             <span className="block truncate text-sm font-semibold text-[#ffe27a]">{value}</span>
           </span>
           <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-[#d4af37]">

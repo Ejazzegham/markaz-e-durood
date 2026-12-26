@@ -153,10 +153,10 @@ export default function LiveDuroodCounter({
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-60" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
           </span>
-          <span className="text-[#ff8a8a] text-[10px] font-extrabold tracking-[0.1em]">LIVE</span>
+          <span className="text-[#ff8a8a] text-[10px] font-extrabold tracking-[0.1em]">Live</span>
         </span>
-        <span className={`flex-1 min-w-0 truncate text-white/70 text-[10px] sm:text-[11px] ${wide ? 'md:text-sm' : ''} uppercase tracking-wider`}>
-          Durood Shareef sent worldwide
+        <span className={`flex-1 min-w-0 truncate text-white/70 text-[10px] sm:text-[11px] ${wide ? 'md:text-sm' : ''}`}>
+          Durood Shareef Sent Worldwide
         </span>
         {justAdded > 0 && (
           <span key={tickKey} className="text-green-400 text-xs font-extrabold animate-fadeIn">
@@ -172,12 +172,12 @@ export default function LiveDuroodCounter({
         <>
           <div className={wide ? 'flex flex-col gap-2 mt-3 md:flex-row md:gap-1.5' : ''}>
             <div className={`flex gap-1.5 ${wide ? 'md:flex-[3]' : 'mt-3'}`}>
-              <UnitBlock digits={p.arab} label="ARAB" color={BLOCK_COLORS.arab} animate={animate} dim={p.arab === '0'} wide={wide} />
-              <UnitBlock digits={p.crore} label="CRORE" color={BLOCK_COLORS.crore} animate={animate} wide={wide} />
-              <UnitBlock digits={p.lakh} label="LAKH" color={BLOCK_COLORS.lakh} animate={animate} wide={wide} />
+              <UnitBlock digits={p.arab} label="Arab" color={BLOCK_COLORS.arab} animate={animate} dim={p.arab === '0'} wide={wide} />
+              <UnitBlock digits={p.crore} label="Crore" color={BLOCK_COLORS.crore} animate={animate} wide={wide} />
+              <UnitBlock digits={p.lakh} label="Lakh" color={BLOCK_COLORS.lakh} animate={animate} wide={wide} />
             </div>
             <div className={`flex gap-1.5 ${wide ? 'md:flex-[2]' : 'mt-2'}`}>
-              <UnitBlock digits={p.rest} label="THOUSANDS" color={BLOCK_COLORS.rest} animate={animate} comma wide={wide} />
+              <UnitBlock digits={p.rest} label="Thousands" color={BLOCK_COLORS.rest} animate={animate} comma wide={wide} />
             </div>
           </div>
           <div className={`flex justify-between mt-3 text-xs ${wide ? 'md:text-sm' : ''}`}>

@@ -182,7 +182,7 @@ export default function Contact() {
                 <div className="p-2 rounded-lg bg-gold-500/10 border border-gold-500/20">
                   <FaPaperPlane className="text-gold-500 text-sm" />
                 </div>
-                <h2 className="text-xl font-bold text-white">Send us a Message</h2>
+                <h2 className="text-xl font-bold text-white">Send Us a Message</h2>
               </div>
 
               {submitted ? (

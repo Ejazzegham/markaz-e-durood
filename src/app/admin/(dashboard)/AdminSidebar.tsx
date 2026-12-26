@@ -178,7 +178,7 @@ export default function AdminSidebar({
         ))}
 
         <div className="flex items-center gap-2 px-3 pt-4 pb-1.5">
-          <span className="text-[10px] uppercase tracking-widest text-gray-600 font-semibold">Markaz-e-Naat</span>
+          <span className="text-[10px] text-gray-600 font-semibold">Markaz-e-Naat</span>
           <div className="flex-1 h-px bg-white/10"></div>
         </div>
         {naatCenterNavItems.map((item) => (
@@ -193,7 +193,7 @@ export default function AdminSidebar({
         ))}
 
         <div className="flex items-center gap-2 px-3 pt-4 pb-1.5">
-          <span className="text-[10px] uppercase tracking-widest text-gray-600 font-semibold">Content</span>
+          <span className="text-[10px] text-gray-600 font-semibold">Content</span>
           <div className="flex-1 h-px bg-white/10"></div>
         </div>
         {contentNavItems.map((item) => (

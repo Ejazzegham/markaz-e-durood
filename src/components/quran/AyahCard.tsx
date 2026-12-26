@@ -164,7 +164,7 @@ export default function AyahCard({ ayah, surahNumber, surahName, isPlaying, isLo
       {tafsirOpen && (
         <div className={`mt-4 rounded-xl p-4 ${t.tafsirBg}`}>
           <div className="flex items-center justify-between mb-2">
-            <span className={`text-[11px] uppercase tracking-widest font-semibold ${t.metaText}`}>
+            <span className={`text-[11px] font-semibold ${t.metaText}`}>
               Tafseer — {tafsirMeta?.label ?? 'Commentary'}
             </span>
             <button onClick={() => setTafsirOpen(false)} className={`${t.metaText} hover:opacity-70`}>

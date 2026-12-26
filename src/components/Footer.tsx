@@ -65,7 +65,7 @@ export default function Footer() {
               />
               <div>
                 <h3 className="text-lg sm:text-2xl font-bold text-white tracking-wide">
-                  MARKAZ E DUROOD
+                  Markaz e Durood
                 </h3>
               
               </div>
@@ -118,7 +118,7 @@ export default function Footer() {
           {/* Quick Links */}
           <div>
             <h4 className="text-lg font-bold text-white mb-5 relative">
-              QUICK LINKS
+              Quick Links
               <span className="absolute left-0 bottom-0 w-10 h-0.5 bg-gold-500 mt-2"></span>
             </h4>
             <ul className="space-y-2.5">
@@ -147,7 +147,7 @@ export default function Footer() {
           {/* Resources */}
           <div>
             <h4 className="text-lg font-bold text-white mb-5 relative">
-              RESOURCES
+              Resources
               <span className="absolute left-0 bottom-0 w-10 h-0.5 bg-gold-500 mt-2"></span>
             </h4>
             <ul className="space-y-2.5">
@@ -176,7 +176,7 @@ export default function Footer() {
           {/* Contact Info */}
           <div className="col-span-2 md:col-span-1">
             <h4 className="text-lg font-bold text-white mb-5 relative">
-              CONTACT INFO
+              Contact Info
               <span className="absolute left-0 bottom-0 w-10 h-0.5 bg-gold-500 mt-2"></span>
             </h4>
             <ul className="space-y-4">

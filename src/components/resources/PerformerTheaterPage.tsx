@@ -125,7 +125,7 @@ export default function PerformerTheaterPage({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <AccentIcon className="text-gold-500 text-sm flex-shrink-0" />
-                      <span className="text-[10px] uppercase tracking-widest text-gold-500/80 font-semibold">
+                      <span className="text-[10px] text-gold-500/80 font-semibold">
                         {kindLabel}
                       </span>
                     </div>

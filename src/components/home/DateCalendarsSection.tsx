@@ -32,7 +32,7 @@ function CalendarCard({ icon, label, day, monthYear, subtitle, footer, tone, del
         <div className="p-2 rounded-lg bg-gold-500/10 border border-gold-500/20 text-gold-500 text-sm shrink-0">
           {icon}
         </div>
-        <p className="text-gray-300 text-xs sm:text-sm font-semibold uppercase tracking-wider truncate">{label}</p>
+        <p className="text-gray-300 text-xs sm:text-sm font-semibold truncate">{label}</p>
       </div>
 
       <div className="flex items-baseline gap-2 flex-wrap">

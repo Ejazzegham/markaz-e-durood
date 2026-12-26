@@ -219,8 +219,8 @@ export default function Home() {
         {/* Content */}
         <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
           <div className="max-w-3xl text-center pt-3 sm:pt-4">
-            <h2 className="hero-title text-gold-500 text-4xl sm:text-5xl md:text-6xl font-black uppercase mb-4 sm:mb-6">
-              MARKAZ E DUROOD
+            <h2 className="hero-title text-gold-500 text-4xl sm:text-5xl md:text-6xl font-black mb-4 sm:mb-6">
+              Markaz e Durood
             </h2>
 
             <p className="text-gray-300 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl mx-auto">
