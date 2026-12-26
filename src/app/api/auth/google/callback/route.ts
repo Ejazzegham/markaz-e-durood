@@ -3,16 +3,20 @@ import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { getDb } from '@/lib/db/firestore'
 import { signAdminToken, USER_COOKIE_NAME } from '@/lib/auth/jwt'
+import { APP_REDIRECT, signAppCode } from '@/lib/auth/appCode'
 
 export const dynamic = 'force-dynamic'
 
 /** Google sends the visitor back here: find or create the account, then sign in. */
 export async function GET(request: NextRequest) {
   const { origin, searchParams } = request.nextUrl
-  const fail = (reason = 'google') => NextResponse.redirect(`${origin}/account/login?error=${reason}`)
+  let app: string | undefined
+  const fail = (reason = 'google') =>
+    NextResponse.redirect(app ? `${APP_REDIRECT}?error=${reason}` : `${origin}/account/login?error=${reason}`)
 
   try {
     const saved = JSON.parse(request.cookies.get('google_oauth')?.value || '{}')
+    app = saved.app
     const code = searchParams.get('code')
     if (!code || !saved.state || searchParams.get('state') !== saved.state) return fail()
 
@@ -71,6 +75,12 @@ export async function GET(request: NextRequest) {
         updatedAt: now,
       })
       user = { id: ref.id, name, email, role: 'USER' }
+    }
+
+    if (app) {
+      const handover = NextResponse.redirect(`${APP_REDIRECT}?code=${await signAppCode(user.id, app)}`)
+      handover.cookies.set('google_oauth', '', { path: '/api/auth/google', maxAge: 0 })
+      return handover
     }
 
     const token = await signAdminToken({ userId: user.id, email, name: user.name, role: user.role as any }, '30d')
