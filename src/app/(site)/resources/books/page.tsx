@@ -19,7 +19,7 @@ import {
   FaCrown,
   FaSpinner
 } from 'react-icons/fa'
-import BookSlider from '@/components/BookSlider'
+import BookRing from '@/components/BookRing'
 import { bookCover } from '@/lib/bookCover'
 
 export default function BooksResources() {
@@ -48,9 +48,9 @@ export default function BooksResources() {
       .finally(() => setLoading(false))
   }, [])
 
-  // Featured subset (top rated) for the rotating 3D carousel
-  const featuredBooks = useMemo(
-    () => [...allBooks].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured)).slice(0, 8),
+  // Every book goes in the 3D ring, featured ones first
+  const ringBooks = useMemo(
+    () => [...allBooks].sort((a, b) => Number(!!b.isFeatured) - Number(!!a.isFeatured)),
     [allBooks]
   )
   
@@ -159,7 +159,7 @@ export default function BooksResources() {
 </PageHeading>
 
         {/* ============================================
-            FEATURED COLLECTION - 3D ROTATING CAROUSEL
+            BOOK RING - 3D BOOKS IN A CIRCLE
             ============================================ */}
         <div className="relative mb-14">
           <div className="flex items-center justify-center gap-3 mb-2">
@@ -168,13 +168,13 @@ export default function BooksResources() {
             <div className="w-8 sm:w-12 h-px bg-gradient-to-l from-transparent to-gold-500/50"></div>
           </div>
           <h2 className="text-center text-xl sm:text-2xl font-bold text-white mb-1">
-            Featured <span className="text-gold-500">Collection</span>
+            Book <span className="text-gold-500">Collection</span>
           </h2>
           <p className="text-center text-gray-500 text-xs sm:text-sm mb-6">
-            Our top-rated picks — use the arrows or tap a book to open it
+            Tap a book to bring it forward, then tap it again to see the back
           </p>
 
-          <BookSlider books={featuredBooks} variant="shelf" />
+          <BookRing books={ringBooks} />
         </div>
 
         {/* ============================================

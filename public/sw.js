@@ -2,7 +2,7 @@
 // Network-first for pages (so content is always fresh), with an offline
 // fallback page. Static assets (icons, fonts, images) are cached after
 // first use. API, admin and non-GET requests are never touched.
-const VERSION = 'v7'; // bumped: background Durood sending
+const VERSION = 'v8'; // bumped: clears stale development files
 const STATIC_CACHE = `med-static-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png', '/logo.png'];
@@ -61,6 +61,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // In local development file names never change, so a cached copy goes stale and breaks the page.
+  if (['localhost', '127.0.0.1'].includes(url.hostname) && url.pathname.startsWith('/_next/')) return;
   const path = url.pathname;
   const own = url.origin === self.location.origin;
   let reply;
