@@ -17,33 +17,40 @@ interface VisitorRow {
   lastSeenAt: Date
 }
 
+// midnight in Pakistan (or STATS_TZ_OFFSET_MINUTES), the same as the counter
 function startOfDay(d: Date) {
-  const x = new Date(d)
-  x.setHours(0, 0, 0, 0)
-  return x
+  const offset = (Number(process.env.STATS_TZ_OFFSET_MINUTES ?? 300) || 0) * 60 * 1000
+  const day = 24 * 60 * 60 * 1000
+  return new Date(Math.floor((d.getTime() + offset) / day) * day - offset)
 }
 
 async function computeVisitorStats() {
   {
     const db = getDb()
+    // Registered members only. The response keeps its old field names
+    // ("visitors") so that apps already installed go on working.
     const snap = await db
-      .collection('siteVisitors')
-      .select('country', 'countryCode', 'city', 'latitude', 'longitude', 'visitCount', 'firstSeenAt', 'lastSeenAt')
+      .collection('users')
+      .where('role', '==', 'USER')
+      .select('country', 'countryCode', 'city', 'latitude', 'longitude', 'isActive', 'createdAt')
       .get()
 
-    const rows: VisitorRow[] = snap.docs.map((doc) => {
-      const d = doc.data()
-      return {
-        country: d.country || 'Unknown',
-        countryCode: d.countryCode || 'XX',
-        city: d.city || '',
-        latitude: typeof d.latitude === 'number' ? d.latitude : 0,
-        longitude: typeof d.longitude === 'number' ? d.longitude : 0,
-        visitCount: d.visitCount || 1,
-        firstSeenAt: d.firstSeenAt?.toDate ? d.firstSeenAt.toDate() : new Date(d.firstSeenAt),
-        lastSeenAt: d.lastSeenAt?.toDate ? d.lastSeenAt.toDate() : new Date(d.lastSeenAt),
-      }
-    })
+    const rows: VisitorRow[] = snap.docs
+      .map((doc) => doc.data())
+      .filter((d) => d.isActive !== false)
+      .map((d) => {
+        const joined = d.createdAt?.toDate ? d.createdAt.toDate() : new Date(d.createdAt)
+        return {
+          country: d.country || 'Unknown',
+          countryCode: d.countryCode || 'XX',
+          city: d.city || '',
+          latitude: typeof d.latitude === 'number' ? d.latitude : 0,
+          longitude: typeof d.longitude === 'number' ? d.longitude : 0,
+          visitCount: 1,
+          firstSeenAt: joined,
+          lastSeenAt: joined,
+        }
+      })
 
     const todayStart = startOfDay(new Date())
 
@@ -98,8 +105,9 @@ async function computeVisitorStats() {
       .sort((a, b) => b.count - a.count)
       .slice(0, 400)
 
-    // Recent-activity ticker — most recently active visitors.
-    const recentVisitors = [...rows]
+    // Recently joined members (city only, never names).
+    const recentVisitors = rows
+      .filter((r) => r.countryCode !== 'XX')
       .sort((a, b) => b.lastSeenAt.getTime() - a.lastSeenAt.getTime())
       .slice(0, 8)
       .map((r) => ({
@@ -126,10 +134,10 @@ const VISITORS_TTL_SECONDS = envSeconds('VISITORS_CACHE_SECONDS', 900)
 
 export async function GET() {
   try {
-    const { value } = await cached('visitors:stats', VISITORS_TTL_SECONDS * 1000, computeVisitorStats)
+    const { value } = await cached('members:stats', VISITORS_TTL_SECONDS * 1000, computeVisitorStats)
     return NextResponse.json(value, { headers: cacheHeaders(VISITORS_TTL_SECONDS) })
   } catch (error) {
     console.error('Visitor stats error:', error)
-    return NextResponse.json({ error: 'Something went wrong loading visitor stats.' }, { status: 500 })
+    return NextResponse.json({ error: 'Something went wrong loading member stats.' }, { status: 500 })
   }
 }

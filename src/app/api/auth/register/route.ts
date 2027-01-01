@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { allow, clientIp, tooMany } from '@/lib/security/rateLimit'
 import { getDb } from '@/lib/db/firestore'
+import { claimEmail, findUserByEmail, releaseEmail } from '@/lib/members/email'
+import { saveMemberLocation } from '@/lib/members/location'
 import { signAdminToken, USER_COOKIE_NAME } from '@/lib/auth/jwt'
 
 export async function POST(request: NextRequest) {
@@ -30,18 +32,17 @@ export async function POST(request: NextRequest) {
     const users = db.collection('users')
     const normalizedEmail = String(email).trim().toLowerCase()
 
-    const existing = await users.where('email', '==', normalizedEmail).limit(1).get()
-    if (!existing.empty) {
-      return NextResponse.json(
-        { error: 'An account with this email already exists.' },
-        { status: 409 }
-      )
-    }
+    const taken = () =>
+      NextResponse.json({ error: 'An account with this email already exists. Please sign in.' }, { status: 409 })
+    if (await findUserByEmail(normalizedEmail)) return taken()
 
     const hashedPassword = await bcrypt.hash(password, 10)
     const now = new Date()
 
-    const ref = await users.add({
+    const ref = users.doc()
+    // reserve the email first: of two sign-ups at the same moment only one gets it
+    if (!(await claimEmail(normalizedEmail, ref.id))) return taken()
+    await ref.set({
       name: String(name).trim(),
       email: normalizedEmail,
       password: hashedPassword,
@@ -50,7 +51,11 @@ export async function POST(request: NextRequest) {
       totalSubmissions: 0,
       createdAt: now,
       updatedAt: now,
+    }).catch(async (error) => {
+      await releaseEmail(normalizedEmail, ref.id)
+      throw error
     })
+    await saveMemberLocation(ref.id, clientIp(request))
 
     const token = await signAdminToken({
       userId: ref.id,

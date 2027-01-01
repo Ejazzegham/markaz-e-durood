@@ -2,6 +2,9 @@ import { randomBytes } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { getDb } from '@/lib/db/firestore'
+import { claimEmail, findUserByEmail, releaseEmail } from '@/lib/members/email'
+import { saveMemberLocation } from '@/lib/members/location'
+import { clientIp } from '@/lib/security/rateLimit'
 import { signAdminToken, USER_COOKIE_NAME } from '@/lib/auth/jwt'
 import { APP_REDIRECT, signAppCode } from '@/lib/auth/appCode'
 
@@ -45,8 +48,7 @@ export async function GET(request: NextRequest) {
     const email = String(profile.email).trim().toLowerCase()
     const name = String(profile.name || email.split('@')[0]).trim()
     const users = getDb().collection('users')
-    const snap = await users.where('email', '==', email).limit(1).get()
-    const doc = snap.docs[0]
+    const doc = await findUserByEmail(email)
     // A random password nobody knows. "Forgot Password" can set a real one.
     const newPassword = () => bcrypt.hash(randomBytes(32).toString('hex'), 10)
     const now = new Date()
@@ -61,9 +63,11 @@ export async function GET(request: NextRequest) {
         // Sign-up never checked who owns the email, so retire the old password
         await doc.ref.update({ googleId: profile.sub, password: await newPassword(), updatedAt: now })
       }
-      user = { id: doc.id, name: data.name, email, role: data.role }
+      user = { id: doc.id, name: data.name, email: data.email, role: data.role }
     } else {
-      const ref = await users.add({
+      const ref = users.doc()
+      if (!(await claimEmail(email, ref.id))) return fail()
+      await ref.set({
         name,
         email,
         password: await newPassword(),
@@ -73,9 +77,14 @@ export async function GET(request: NextRequest) {
         totalSubmissions: 0,
         createdAt: now,
         updatedAt: now,
+      }).catch(async (error) => {
+        await releaseEmail(email, ref.id)
+        throw error
       })
       user = { id: ref.id, name, email, role: 'USER' }
     }
+
+    await saveMemberLocation(user.id, clientIp(request))
 
     if (app) {
       const handover = NextResponse.redirect(`${APP_REDIRECT}?code=${await signAppCode(user.id, app)}`)
@@ -83,7 +92,7 @@ export async function GET(request: NextRequest) {
       return handover
     }
 
-    const token = await signAdminToken({ userId: user.id, email, name: user.name, role: user.role as any }, '30d')
+    const token = await signAdminToken({ userId: user.id, email: user.email, name: user.name, role: user.role as any }, '30d')
     const response = NextResponse.redirect(new URL(saved.from || '/', origin))
     response.cookies.set(USER_COOKIE_NAME, token, {
       httpOnly: true,

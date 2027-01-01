@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
+import { findUserByEmail } from '@/lib/members/email'
+import { saveMemberLocation } from '@/lib/members/location'
 import { allow, clientIp, tooMany } from '@/lib/security/rateLimit'
-import { getDb } from '@/lib/db/firestore'
 import { signAdminToken, USER_COOKIE_NAME } from '@/lib/auth/jwt'
 
 export async function POST(request: NextRequest) {
@@ -17,10 +18,9 @@ export async function POST(request: NextRequest) {
     if (!(await allow(`login-ip:${ip}`, 60, 900)) || !(await allow(`login:${ip}:${normalizedEmail}`, 10, 900))) {
       return tooMany()
     }
-    const db = getDb()
 
-    const snap = await db.collection('users').where('email', '==', normalizedEmail).limit(1).get()
-    const doc = snap.docs[0]
+    const found = await findUserByEmail(normalizedEmail)
+    const doc = found
     const user = doc ? ({ id: doc.id, ...doc.data() } as any) : null
 
     if (!user || !user.isActive) {
@@ -31,6 +31,8 @@ export async function POST(request: NextRequest) {
     if (!passwordMatches) {
       return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 })
     }
+
+    await saveMemberLocation(user.id, ip)
 
     // "Remember me" extends both the signed token's own expiry and the
     // cookie's maxAge to 30 days. Unchecked, the token/cookie last a normal

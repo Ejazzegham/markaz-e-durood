@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { getDb } from '@/lib/db/firestore'
+import { claimEmail, emailKey, findUserByEmail, releaseEmail } from '@/lib/members/email'
 import { signAdminToken, USER_COOKIE_NAME } from '@/lib/auth/jwt'
 import { requireUser } from '@/lib/auth/requireUser'
 
@@ -79,8 +80,8 @@ export async function POST(request: NextRequest) {
         if (!ok) {
           return NextResponse.json({ error: 'Current password is incorrect.' }, { status: 401 })
         }
-        const taken = await db.collection('users').where('email', '==', email).limit(1).get()
-        if (!taken.empty && taken.docs[0].id !== auth.userId) {
+        const other = await findUserByEmail(email)
+        if ((other && other.id !== auth.userId) || !(await claimEmail(email, auth.userId))) {
           return NextResponse.json(
             { error: 'An account with this email already exists.' },
             { status: 409 }
@@ -99,6 +100,10 @@ export async function POST(request: NextRequest) {
 
     update.updatedAt = new Date()
     await ref.update(update)
+    // the old address is free again (unless it is only a Gmail variation of the new one)
+    if (update.email && emailKey(update.email) !== emailKey(current.email)) {
+      await releaseEmail(current.email, auth.userId)
+    }
 
     const user = {
       id: doc.id,

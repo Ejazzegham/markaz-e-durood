@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getDb } from '@/lib/db/firestore'
+import { findUserByEmail } from '@/lib/members/email'
 import { generateResetToken } from '@/lib/auth/resetToken'
 import { isMailConfigured, sendPasswordResetEmail } from '@/lib/auth/mailer'
 import { allow, clientIp, tooMany } from '@/lib/security/rateLimit'
@@ -25,11 +25,7 @@ export async function POST(request: NextRequest) {
     if (!(await allow(`forgot-ip:${clientIp(request)}`, 10, 900)) || !(await allow(`forgot:${normalizedEmail}`, 3, 900))) {
       return tooMany()
     }
-    const db = getDb()
-    const users = db.collection('users')
-
-    const snap = await users.where('email', '==', normalizedEmail).limit(1).get()
-    const doc = snap.docs[0]
+    const doc = await findUserByEmail(normalizedEmail)
 
     // Always return the same success message whether or not the account
     // exists, so this endpoint can't be used to check which emails are
@@ -52,9 +48,9 @@ export async function POST(request: NextRequest) {
     const configured = process.env.NEXT_PUBLIC_SITE_URL
     const useConfigured = configured && !(process.env.NODE_ENV === 'production' && configured.includes('localhost'))
     const siteUrl = useConfigured ? configured.replace(/\/$/, '') : request.nextUrl.origin
-    const resetUrl = `${siteUrl}/account/reset-password?token=${rawToken}&email=${encodeURIComponent(normalizedEmail)}`
+    const resetUrl = `${siteUrl}/account/reset-password?token=${rawToken}&email=${encodeURIComponent(user.email)}`
 
-    await sendPasswordResetEmail(normalizedEmail, user.name, resetUrl)
+    await sendPasswordResetEmail(user.email, user.name, resetUrl)
 
     return genericSuccess
   } catch (error) {

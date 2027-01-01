@@ -121,14 +121,14 @@ export default function VisitorsWorldMap() {
 
   const statCards = useMemo(
     () => [
-      { icon: <FaUsers />, label: 'Total Visitors', value: stats ? formatNumber(stats.totalVisitors) : '—' },
+      { icon: <FaUsers />, label: 'Registered Members', value: stats ? formatNumber(stats.totalVisitors) : '—' },
       { icon: <FaFlag />, label: 'Countries Reached', value: stats ? formatNumber(stats.totalCountries) : '—' },
-      { icon: <FaBolt />, label: 'New Today', value: stats ? formatNumber(stats.newToday) : '—' },
+      { icon: <FaBolt />, label: 'Joined Today', value: stats ? formatNumber(stats.newToday) : '—' },
     ],
     [stats]
   )
 
-  const hasData = !!stats && stats.totalVisitors > 0
+  const hasData = !!stats && stats.markers.length > 0
 
   // Only markers on the near hemisphere should render — a raw projection
   // of a far-side point would otherwise get mirrored onto the visible
@@ -148,8 +148,8 @@ export default function VisitorsWorldMap() {
             <FaGlobeAmericas className="text-sm" />
           </div>
           <div>
-            <h3 className="text-white font-bold text-lg leading-tight">Visitors Worldwide</h3>
-            <p className="text-gray-100 text-[11px]">Every Durood lover, live on the map</p>
+            <h3 className="text-white font-bold text-lg leading-tight">Members Worldwide</h3>
+            <p className="text-gray-100 text-[11px]">Every registered Durood lover on the map</p>
           </div>
         </div>
 
@@ -164,11 +164,11 @@ export default function VisitorsWorldMap() {
 
       {loading ? (
         <div className="flex items-center justify-center py-14 text-gray-100 text-sm gap-2">
-          <FaSpinner className="animate-spin" /> Loading visitor data...
+          <FaSpinner className="animate-spin" /> Loading members...
         </div>
       ) : failed ? (
         <div className="flex items-center justify-center py-14 text-gray-100 text-sm text-center px-6">
-          Visitor map is temporarily unavailable — please check back shortly.
+          Member map is temporarily unavailable — please check back shortly.
         </div>
       ) : (
         <>
@@ -221,7 +221,7 @@ export default function VisitorsWorldMap() {
                   <Marker key={i} coordinates={[m.lng, m.lat]}>
                     <title>
                       {(m.city ? `${m.city}, ` : '') + m.country} — {formatNumber(m.count)}{' '}
-                      {m.count === 1 ? 'visitor' : 'visitors'}
+                      {m.count === 1 ? 'member' : 'members'}
                     </title>
                     <circle r={r + 3} fill="#D4AF37" opacity={0.3} className="animate-ping" />
                     <circle r={r} fill="#D4AF37" stroke="#7a5b0e" strokeWidth={0.6} />
@@ -233,7 +233,7 @@ export default function VisitorsWorldMap() {
             {!hasData && (
               <div className="absolute inset-0 flex items-center justify-center bg-green-950/70 px-6">
                 <p className="text-gray-100 text-xs text-center max-w-xs">
-                  You&apos;re helping start this map — every new visitor from now on will appear here in real time.
+                  Register or sign in to put your city on the map.
                 </p>
               </div>
             )}
@@ -279,7 +279,7 @@ export default function VisitorsWorldMap() {
             </div>
 
             <div>
-              <p className="text-[#ffe08a] text-sm mb-2 font-bold border-b border-gold-500/40 pb-1">Recent Activity</p>
+              <p className="text-[#ffe08a] text-sm mb-2 font-bold border-b border-gold-500/40 pb-1">Recently Joined</p>
               {stats && stats.recentVisitors.length > 0 ? (
                 <div className="space-y-1.5">
                   {stats.recentVisitors.slice(0, 5).map((v, i) => (
@@ -294,7 +294,7 @@ export default function VisitorsWorldMap() {
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-200 text-xs">No activity yet.</p>
+                <p className="text-gray-200 text-xs">No members on the map yet.</p>
               )}
             </div>
           </div>
