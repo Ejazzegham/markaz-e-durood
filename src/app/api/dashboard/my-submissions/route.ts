@@ -17,12 +17,13 @@ export async function GET(request: NextRequest) {
     const snap = await db
       .collection('duroodSubmissions')
       .where('userId', '==', payload.userId)
-      .orderBy('createdAt', 'desc')
-      .limit(50)
-      .get()
+      .get() // sorted below, so no Firestore index is needed
 
     let totalCount = 0
-    const submissions = snap.docs.map((doc) => {
+    const newest = snap.docs
+      .sort((a, b) => (b.data().createdAt?.toMillis?.() ?? 0) - (a.data().createdAt?.toMillis?.() ?? 0))
+      .slice(0, 50)
+    const submissions = newest.map((doc) => {
       const d = doc.data()
       totalCount += d.duroodCount || 0
       return {

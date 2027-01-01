@@ -56,7 +56,9 @@ function Screen({ initial }: { initial: Mode }) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const redirectTo = searchParams.get('from') || '/'
+  // only ever go to a page on this website after signing in
+  const from = searchParams.get('from') || '/'
+  const redirectTo = /^\/(?![\/\\])[\w\-./?=&%]*$/.test(from) ? from : '/'
   const googleError = searchParams.get('error')
   const [mode, setMode] = useState<Mode>(initial)
   const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' })

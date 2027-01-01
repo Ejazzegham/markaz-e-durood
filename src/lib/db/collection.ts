@@ -29,11 +29,20 @@ export function collection(name: string) {
       for (const [field, value] of Object.entries(opts.where || {})) {
         query = query.where(field, '==', value)
       }
-      if (opts.orderBy?.createdAt) {
-        query = query.orderBy('createdAt', opts.orderBy.createdAt)
+      // where + orderBy on different fields needs a hand-made Firestore index,
+      // so filtered lists are sorted here instead.
+      const filtered = Object.keys(opts.where || {}).length > 0
+      const order = opts.orderBy?.createdAt
+      if (order && !filtered) {
+        query = query.orderBy('createdAt', order)
       }
       const snap = await query.get()
-      return snap.docs.map((doc) => toPlainObject(doc.id, doc.data()))
+      const items = snap.docs.map((doc) => toPlainObject(doc.id, doc.data()))
+      if (order && filtered) {
+        const sign = order === 'desc' ? -1 : 1
+        items.sort((a, b) => sign * (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()))
+      }
+      return items
     },
 
     async findUnique(id: string) {

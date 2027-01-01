@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
+import { allow, clientIp, tooMany } from '@/lib/security/rateLimit'
 import { getDb } from '@/lib/db/firestore'
 import { signAdminToken, USER_COOKIE_NAME } from '@/lib/auth/jwt'
 
@@ -12,6 +13,10 @@ export async function POST(request: NextRequest) {
     }
 
     const normalizedEmail = String(email).trim().toLowerCase()
+    const ip = clientIp(request)
+    if (!(await allow(`login-ip:${ip}`, 60, 900)) || !(await allow(`login:${ip}:${normalizedEmail}`, 10, 900))) {
+      return tooMany()
+    }
     const db = getDb()
 
     const snap = await db.collection('users').where('email', '==', normalizedEmail).limit(1).get()

@@ -16,7 +16,12 @@ export async function GET(
   const config = adminModels[params.model]
   const item = await config.delegate.findUnique(params.id)
 
-  if (!item) {
+  // drafts and unanswered questions stay private
+  const hidden =
+    ((params.model === 'blog' || params.model === 'news') && item?.isPublished !== true) ||
+    (params.model === 'faq' && item?.isActive !== true)
+
+  if (!item || hidden) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 

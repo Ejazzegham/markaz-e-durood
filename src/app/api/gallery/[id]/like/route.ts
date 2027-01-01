@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getDb } from '@/lib/db/firestore'
+import { allow, clientIp, tooMany } from '@/lib/security/rateLimit'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +14,7 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   try {
+    if (!(await allow(`like:${clientIp(request)}`, 60, 600))) return tooMany()
     const body = await request.json().catch(() => ({}))
     const action: 'like' | 'unlike' = body?.action === 'unlike' ? 'unlike' : 'like'
 

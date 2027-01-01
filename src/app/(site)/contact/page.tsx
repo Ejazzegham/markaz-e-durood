@@ -27,17 +27,29 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [error, setError] = useState('')
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    
-    // Simulate form submission
-    setTimeout(() => {
+    setError('')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) throw new Error(data?.error || 'Your message could not be sent. Please try again.')
       setSubmitted(true)
-      setLoading(false)
       setFormData({ name: '', email: '', subject: '', message: '' })
       setTimeout(() => setSubmitted(false), 5000)
-    }, 1500)
+    } catch (err) {
+      // the typed text stays in the form, so nothing is lost
+      setError(err instanceof TypeError ? 'No connection. Please try again.' : (err as Error).message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -202,6 +214,7 @@ export default function Contact() {
                       <input
                         type="text"
                         value={formData.name}
+                      maxLength={80}
                         onChange={(e) => setFormData({...formData, name: e.target.value})}
                         className="w-full px-4 py-2.5 bg-green-950 border border-gold-500/20 rounded-lg focus:border-gold-500 outline-none text-white transition"
                         placeholder="Enter your name"
@@ -215,6 +228,7 @@ export default function Contact() {
                       <input
                         type="email"
                         value={formData.email}
+                      maxLength={120}
                         onChange={(e) => setFormData({...formData, email: e.target.value})}
                         className="w-full px-4 py-2.5 bg-green-950 border border-gold-500/20 rounded-lg focus:border-gold-500 outline-none text-white transition"
                         placeholder="your@email.com"
@@ -230,6 +244,7 @@ export default function Contact() {
                     <input
                       type="text"
                       value={formData.subject}
+                      maxLength={150}
                       onChange={(e) => setFormData({...formData, subject: e.target.value})}
                       className="w-full px-4 py-2.5 bg-green-950 border border-gold-500/20 rounded-lg focus:border-gold-500 outline-none text-white transition"
                       placeholder="What is this about?"
@@ -244,12 +259,15 @@ export default function Contact() {
                     <textarea
                       rows={5}
                       value={formData.message}
+                      maxLength={3000}
                       onChange={(e) => setFormData({...formData, message: e.target.value})}
                       className="w-full px-4 py-2.5 bg-green-950 border border-gold-500/20 rounded-lg focus:border-gold-500 outline-none text-white transition resize-none"
                       placeholder="Write your message here..."
                       required
                     />
                   </div>
+
+                  {error && <p role="alert" className="text-red-300 text-sm text-center">{error}</p>}
 
                   <button
                     type="submit"

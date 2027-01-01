@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
+import { allow, clientIp, tooMany } from '@/lib/security/rateLimit'
 import { getDb } from '@/lib/db/firestore'
 import { signAdminToken, ADMIN_COOKIE_NAME } from '@/lib/auth/jwt'
 
@@ -9,6 +10,11 @@ export async function POST(request: NextRequest) {
 
     if (!email || !password) {
       return NextResponse.json({ error: 'Email and password are required' }, { status: 400 })
+    }
+
+    const ip = clientIp(request)
+    if (!(await allow(`admin-login-ip:${ip}`, 30, 900)) || !(await allow(`admin-login:${ip}:${String(email).toLowerCase()}`, 8, 900))) {
+      return tooMany()
     }
 
     const snap = await getDb().collection('users').where('email', '==', email).limit(1).get()

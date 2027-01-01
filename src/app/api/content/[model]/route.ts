@@ -1,6 +1,7 @@
 import { ensureDuroods } from '@/lib/duroodPages'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { allow, clientIp, tooMany } from '@/lib/security/rateLimit'
 import { ensureBooks } from '@/lib/books'
 import { adminModels, isValidModelKey } from '@/lib/admin/models'
 import { cached, cacheHeaders, envSeconds } from '@/lib/cache/ttlCache'
@@ -93,6 +94,7 @@ export async function POST(
     if (!parsed.success) {
       return NextResponse.json({ error: 'Please enter a valid question.' }, { status: 400 })
     }
+    if (!(await allow(`ask:${clientIp(request)}`, 5, 600))) return tooMany()
 
     const { collection } = await import('@/lib/db/collection')
     const created = await collection('faqs').create({

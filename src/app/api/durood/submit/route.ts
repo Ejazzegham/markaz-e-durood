@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { Timestamp } from 'firebase-admin/firestore'
 import { getDb } from '@/lib/db/firestore'
+import { allow } from '@/lib/security/rateLimit'
 import { USER_COOKIE_NAME, verifyAdminToken } from '@/lib/auth/jwt'
 import { geolocateIp } from '@/lib/geo/ipGeolocate'
 import { primeCache } from '@/lib/cache/ttlCache'
@@ -73,15 +73,8 @@ export async function POST(request: NextRequest) {
       new Promise<null>((resolve) => setTimeout(() => resolve(null), 1200)),
     ]).catch(() => null)
 
-    // Lightweight abuse guard: block rapid-fire repeat submissions from the
-    // same IP rather than requiring a full account/login system.
-    const threeSecondsAgo = Timestamp.fromDate(new Date(Date.now() - 3000))
-    const recentSnap = await submissions
-      .where('ipAddress', '==', ipAddress)
-      .where('createdAt', '>=', threeSecondsAgo)
-      .limit(1)
-      .get()
-    if (!recentSnap.empty) {
+    // Abuse guard: one send per 3 seconds from the same connection.
+    if (!(await allow(`durood:${ipAddress}`, 1, 3))) {
       return NextResponse.json(
         { error: 'Please wait a moment before submitting again.' },
         { status: 429 }

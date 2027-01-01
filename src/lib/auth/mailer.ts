@@ -7,7 +7,7 @@ declare global {
   var __mailTransporter: ReturnType<typeof nodemailer.createTransport> | undefined
 }
 
-function isMailConfigured(): boolean {
+export function isMailConfigured(): boolean {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
 }
 
@@ -33,6 +33,7 @@ export async function sendPasswordResetEmail(to: string, name: string, resetUrl:
   // site owner has added real credentials to .env), log the link instead of
   // silently failing so the flow can still be tested end-to-end.
   if (!isMailConfigured()) {
+    if (process.env.NODE_ENV === 'production') throw new Error('SMTP is not configured')
     console.warn(
       '[mailer] SMTP is not configured — set SMTP_HOST / SMTP_USER / SMTP_PASS in .env to send real emails.\n' +
         `[mailer] Password reset link for ${to}: ${resetUrl}`

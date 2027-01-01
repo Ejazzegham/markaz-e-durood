@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getDb } from '@/lib/db/firestore'
 import { generateResetToken } from '@/lib/auth/resetToken'
-import { sendPasswordResetEmail } from '@/lib/auth/mailer'
+import { isMailConfigured, sendPasswordResetEmail } from '@/lib/auth/mailer'
+import { allow, clientIp, tooMany } from '@/lib/security/rateLimit'
 
 export async function POST(request: NextRequest) {
   try {
@@ -11,7 +12,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Please enter your email address.' }, { status: 400 })
     }
 
+    // Never say "sent" when no email can be sent (checked before looking up the
+    // account, so it reveals nothing about who is registered).
+    if (process.env.NODE_ENV === 'production' && !isMailConfigured()) {
+      return NextResponse.json(
+        { error: 'Password reset by email is not available yet. Please contact us.' },
+        { status: 503 }
+      )
+    }
+
     const normalizedEmail = email.trim().toLowerCase()
+    if (!(await allow(`forgot-ip:${clientIp(request)}`, 10, 900)) || !(await allow(`forgot:${normalizedEmail}`, 3, 900))) {
+      return tooMany()
+    }
     const db = getDb()
     const users = db.collection('users')
 
@@ -36,7 +49,9 @@ export async function POST(request: NextRequest) {
       updatedAt: new Date(),
     })
 
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || `${request.nextUrl.origin}`
+    const configured = process.env.NEXT_PUBLIC_SITE_URL
+    const useConfigured = configured && !(process.env.NODE_ENV === 'production' && configured.includes('localhost'))
+    const siteUrl = useConfigured ? configured.replace(/\/$/, '') : request.nextUrl.origin
     const resetUrl = `${siteUrl}/account/reset-password?token=${rawToken}&email=${encodeURIComponent(normalizedEmail)}`
 
     await sendPasswordResetEmail(normalizedEmail, user.name, resetUrl)

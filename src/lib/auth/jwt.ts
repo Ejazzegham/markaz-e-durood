@@ -1,12 +1,10 @@
 import { SignJWT, jwtVerify } from 'jose'
+import { jwtSecret } from './secret'
 
 // Runs in both the Node.js API routes and the Edge middleware, so we use
 // `jose` here rather than the `jsonwebtoken` package (which needs Node APIs
 // that aren't available in the Edge runtime that middleware.ts runs on).
 
-const secret = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'markaz-e-durood-dev-secret-change-me'
-)
 
 export interface AdminTokenPayload {
   userId: string
@@ -23,12 +21,12 @@ export async function signAdminToken(
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(expiresIn)
-    .sign(secret)
+    .sign(jwtSecret())
 }
 
 export async function verifyAdminToken(token: string): Promise<AdminTokenPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, secret)
+    const { payload } = await jwtVerify(token, jwtSecret())
     return payload as unknown as AdminTokenPayload
   } catch {
     return null

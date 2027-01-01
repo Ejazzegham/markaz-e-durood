@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
+import { allow, clientIp, tooMany } from '@/lib/security/rateLimit'
 import { getDb } from '@/lib/db/firestore'
 import { signAdminToken, USER_COOKIE_NAME } from '@/lib/auth/jwt'
 
@@ -22,6 +23,8 @@ export async function POST(request: NextRequest) {
     if (password !== confirmPassword) {
       return NextResponse.json({ error: 'Passwords do not match.' }, { status: 400 })
     }
+
+    if (!(await allow(`register:${clientIp(request)}`, 10, 3600))) return tooMany()
 
     const db = getDb()
     const users = db.collection('users')

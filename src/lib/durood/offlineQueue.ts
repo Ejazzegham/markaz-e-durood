@@ -17,7 +17,7 @@ export interface QueuedDurood extends DuroodPayload {
 }
 export type SendResult =
   | { status: 'sent'; data: any }
-  | { status: 'queued' }
+  | { status: 'queued'; reason: 'offline' | 'busy' | 'server' }
   | { status: 'rejected'; error: string };
 
 const KEY = 'markaz-durood-queue';
@@ -84,9 +84,10 @@ async function post(item: QueuedDurood): Promise<SendResult> {
     // Only a real reply from our server counts (not a Wi-Fi login page).
     if (res.ok && (data?.submission || data?.duplicate)) return { status: 'sent', data };
     if (res.status === 400) return { status: 'rejected', error: data?.error || 'Could not submit.' };
-    return { status: 'queued' }; // busy or server trouble: try again later
+    // try again later, and remember why
+    return { status: 'queued', reason: res.status === 429 ? 'busy' : res.ok ? 'offline' : 'server' };
   } catch {
-    return { status: 'queued' }; // no internet
+    return { status: 'queued', reason: 'offline' }; // no internet
   } finally {
     clearTimeout(timer);
   }
@@ -112,6 +113,8 @@ export async function sendDurood(payload: DuroodPayload): Promise<SendResult> {
     else if (!saved) return { status: 'rejected', error: 'No internet, and this device could not save it.' };
     // Sent (or safely saved to send later): today's Durood reminder is done.
     if (result.status !== 'rejected') markRecitedToday();
+    // refused only for being too quick: try again in a few seconds
+    if (result.status === 'queued' && result.reason === 'busy') setTimeout(flushQueue, GAP_MS);
     return result;
   } finally {
     inFlight.delete(item.clientId);

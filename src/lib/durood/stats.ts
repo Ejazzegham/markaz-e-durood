@@ -33,10 +33,9 @@ const RECENT_N = 20
 const KEEP_DAYS = 400
 const MAX_CATEGORIES = 500
 
-// "Today / this week / this month" follow the server clock (UTC on Vercel).
-// To make the day roll over at midnight in your own time zone, set
-// STATS_TZ_OFFSET_MINUTES in your environment (Pakistan = 300).
-const TZ_MINUTES = Number(process.env.STATS_TZ_OFFSET_MINUTES) || 0
+// "Today / this week / this month" roll over at midnight in Pakistan (UTC+5).
+// Set STATS_TZ_OFFSET_MINUTES to use another time zone.
+const TZ_MINUTES = Number(process.env.STATS_TZ_OFFSET_MINUTES ?? 300) || 0
 
 const shifted = (d: Date) => new Date(d.getTime() + TZ_MINUTES * 60000)
 export const dayKey = (d: Date) => shifted(d).toISOString().slice(0, 10)

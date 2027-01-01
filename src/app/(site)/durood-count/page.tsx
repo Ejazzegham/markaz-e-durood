@@ -2,6 +2,7 @@
 import PageHeading from '@/components/PageHeading'
 
 import { sendDurood } from '@/lib/durood/offlineQueue'
+import { queuedMessage } from '@/lib/durood/queuedMessage'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import {
   ResponsiveContainer,
@@ -116,6 +117,8 @@ interface Stats {
   }
 }
 
+const COUNT_KEY = 'markaz-durood-count'
+
 export default function DuroodCount() {
   const [stats, setStats] = useState<Stats | null>(null)
   const [cats, setCats] = useState<CatTotal[]>([])
@@ -182,6 +185,23 @@ export default function DuroodCount() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // ----- the unsent count survives a refresh or leaving the page -----
+  const [restored, setRestored] = useState(false)
+  const restoreStarted = useRef(false)
+  useEffect(() => {
+    if (restoreStarted.current) return
+    restoreStarted.current = true
+    try {
+      const saved = Math.floor(Number(localStorage.getItem(COUNT_KEY)))
+      if (saved > 0) setLocalCount((c) => Math.min(MAX_DUROOD, c + saved))
+    } catch {}
+    setRestored(true)
+  }, [])
+  useEffect(() => {
+    if (!restored) return
+    try { localStorage.setItem(COUNT_KEY, String(localCount)) } catch {}
+  }, [restored, localCount])
+
   // ----- tasbeeh dial -----
   const buzz = (ms: number | number[]) => {
     try { if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(ms) } catch {}
@@ -197,7 +217,7 @@ export default function DuroodCount() {
     else if (next % 11 === 0) buzz(18)
     else buzz(8)
     setSubmitError('')
-    setLocalCount(next)
+    setLocalCount((c) => Math.min(MAX_DUROOD, c + 1))
   }
 
   // Custom amount box — lets someone type any number (e.g. 786 or 5,000)
@@ -317,7 +337,7 @@ export default function DuroodCount() {
       setStats(snapshot.stats)
       setCats(snapshot.cats)
       setRecent(snapshot.recent)
-      setSubmitMessage('Saved on this device. It will be sent automatically when internet is available.')
+      setSubmitMessage(queuedMessage(result.reason))
       return
     }
     // The server sends back the fresh numbers with its reply, so the
