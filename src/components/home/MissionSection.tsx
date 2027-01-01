@@ -95,11 +95,11 @@ export default function MissionSection() {
             </svg>
             <div className="relative min-h-[420px] flex-1 bg-gradient-to-b from-gold-400 to-gold-600 sm:min-h-[560px]" style={{ clipPath: 'url(#mehrab)' }}>
               <div className="absolute inset-1.5" style={{ clipPath: 'url(#mehrab)' }}>
-                <img src="/mission/founder-mehrab.jpg" alt="Hazrat Sakhi Sultan Fiaz ul Hassan Sarwari Qadri" className="h-full w-full object-cover object-top" />
+                <img src="/mission/founder-mehrab.jpg" alt="Hazrat Peer Sultan Fiaz ul Hassan Qadri" className="h-full w-full object-cover object-top" />
               </div>
             </div>
             <figcaption className="mt-3 text-center">
-              <p className="font-semibold text-white">Hazrat Sakhi Sultan Fiaz ul Hassan Sarwari Qadri</p>
+              <p className="font-semibold text-white">Hazrat Peer Sultan Fiaz ul Hassan Qadri</p>
               <p className="text-xs text-gold-500">Founder, Markaz e Durood</p>
             </figcaption>
           </figure>
