@@ -3,6 +3,8 @@ import { FieldValue } from 'firebase-admin/firestore'
 import { getDb } from '@/lib/db/firestore'
 import { geolocateIp } from '@/lib/geo/ipGeolocate'
 import { hashIp } from '@/lib/geo/hashIp'
+import { saveMemberLocation } from '@/lib/members/location'
+import { USER_COOKIE_NAME, verifyAdminToken } from '@/lib/auth/jwt'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,6 +23,9 @@ function getClientIp(request: NextRequest): string {
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request)
+    const token = request.cookies.get(USER_COOKIE_NAME)?.value
+    const member = token ? await verifyAdminToken(token) : null
+    if (member) await saveMemberLocation(member.userId, ip)
     const docId = hashIp(ip)
     const db = getDb()
     const ref = db.collection('siteVisitors').doc(docId)

@@ -43,6 +43,8 @@ const FIELDS: {
   },
 ]
 
+import AppVersionField from './AppVersionField'
+
 export default function AdminAppLinksPage() {
   const [links, setLinks] = useState<Links>({ playStoreUrl: '', iosUrl: '', desktopUrl: '', msStoreUrl: '' })
   const [loading, setLoading] = useState(true)
@@ -122,6 +124,7 @@ export default function AdminAppLinksPage() {
           </button>
         </form>
       )}
+      <AppVersionField />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getDb } from '@/lib/db/firestore'
+import { fillMissingLocations } from '@/lib/members/location'
 import { cached, cacheHeaders, envSeconds } from '@/lib/cache/ttlCache'
 
 // Without this, Next.js would cache the response at build time and the
@@ -32,11 +33,13 @@ async function computeVisitorStats() {
     const snap = await db
       .collection('users')
       .where('role', '==', 'USER')
-      .select('country', 'countryCode', 'city', 'latitude', 'longitude', 'isActive', 'createdAt')
+      .select('country', 'countryCode', 'city', 'latitude', 'longitude', 'isActive', 'createdAt', 'locationChecked')
       .get()
 
+    const filled = await fillMissingLocations(snap.docs)
+
     const rows: VisitorRow[] = snap.docs
-      .map((doc) => doc.data())
+      .map((doc) => ({ ...doc.data(), ...filled.get(doc.id) }) as any)
       .filter((d) => d.isActive !== false)
       .map((d) => {
         const joined = d.createdAt?.toDate ? d.createdAt.toDate() : new Date(d.createdAt)
